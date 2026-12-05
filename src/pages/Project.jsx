@@ -4,6 +4,7 @@ import { projects } from '../data/projects.js'
 import Reveal from '../components/Reveal.jsx'
 import Gallery from '../components/Gallery.jsx'
 import NotFound from './NotFound.jsx'
+import { UserMsg } from '../components/Turn.jsx'
 
 export default function Project() {
   const { slug } = useParams()
@@ -16,6 +17,9 @@ export default function Project() {
 
   return (
     <article className="case">
+      <div className="case-ask container">
+        <UserMsg>{t('Berätta om', 'Tell me about')} {project.name}</UserMsg>
+      </div>
       <header className="case-hero container">
         <Link className="back-link" to="/" state={{ section: 'projekt', at: Date.now() }}>
           ← {t('Alla projekt', 'All projects')}

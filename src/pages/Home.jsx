@@ -1,36 +1,30 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
-import Reveal from '../components/Reveal.jsx'
+import Turn, { UserMsg, BotMsg, reducedMotion } from '../components/Turn.jsx'
 import ProjectCard from '../components/ProjectCard.jsx'
-import AskMe from '../components/AskMe.jsx'
 import {
-  profile, stats, principles, featured, socials, work, education, story, skillGroups, marquee,
+  profile, stats, principles, featured, socials, work, education, story, skillGroups,
 } from '../data/profile.js'
 import { projects } from '../data/projects.js'
+import { topics, fallback, findTopic } from '../data/assistant.js'
 
 export default function Home() {
   const { t } = useSettings()
-  // WCAG 2.2.2: rörlig dekoration ska gå att pausa
-  const [paused, setPaused] = useState(false)
   const label = (s) => (typeof s === 'string' ? s : t(s))
 
   return (
-    <div className={`home${paused ? ' is-paused' : ''}`}>
-      {/* ---------- Hero ---------- */}
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-grain" aria-hidden="true" />
-        <div className="container hero-grid">
+    <div className="thread">
+      {/* ---------- Vem är My? ---------- */}
+      <Turn id="start" question={t('Vem är du?', 'Who are you?')} instant className="turn-hero">
+        <div className="hero-card">
           <div className="hero-text">
             <p className="status">
               <span className="dot" aria-hidden="true" />
               {t(profile.now)}
             </p>
-            <h1 id="hero-title">
-              <span className="hero-prompt" aria-hidden="true">
-                <span className="hero-prompt-q">{t('Vem är du?', 'Who are you?')}</span>
-              </span>
-              <span className="hero-hi">{t('Hej, jag heter', "Hi, I'm")}</span>
+            <h1>
+              <span className="hero-hi">{t('Hej! Jag heter', "Hi! I'm")}</span>
               My Brindesjö<span className="accent">.</span>
             </h1>
             <p className="hero-role">{t(profile.role)}</p>
@@ -38,221 +32,275 @@ export default function Home() {
               {t('Jag gillar när saker blir enkla –', 'I like it when things get simple –')}{' '}
               <em>{t('för alla.', 'for everyone.')}</em>
             </p>
-            <p className="hero-intro">{t(profile.intro)}</p>
-            <div className="actions">
-              <Link className="btn btn-lime" to="/" state={{ section: 'case', at: Date.now() }}>
-                {t('Se mitt arbete', 'See my work')} <span aria-hidden="true">↓</span>
-              </Link>
-              <Link className="btn btn-outline-light" to="/" state={{ section: 'kontakt', at: Date.now() }}>
-                {t('Kontakta mig', 'Get in touch')}
-              </Link>
-            </div>
           </div>
-
           <div className="hero-visual">
             <div className="arch">
-              <img
-                src={img('Me/profilePicture.webp')}
-                alt={t('Illustrerat porträtt av My', 'Illustrated portrait of My')}
-                width="440" height="440"
-              />
+              <img src={img('Me/profilePicture.webp')} alt={t('Illustrerat porträtt av My', 'Illustrated portrait of My')} width="320" height="400" />
             </div>
-            <SpinBadge text={t('Tillgängligt först · Sedan enkelt · Sedan effektivt · ', 'Accessible first · Then simple · Then efficient · ')} />
             <span className="sticker sticker-a" aria-hidden="true">WCAG ✓</span>
             <span className="sticker sticker-b" aria-hidden="true">UX × AI</span>
           </div>
         </div>
-
-        <div className="container">
-          <ul className="stats">
-            {stats.map((s, i) => (
-              <li key={i}>
-                <strong>{s.value}</strong>
-                <span>{t(s.label)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ---------- Rullande band ---------- */}
-      <div className="marquee">
-        <div className="marquee-track" aria-hidden="true">
-          {[0, 1].map((k) => (
-            <ul key={k}>
-              {marquee.map((m) => <li key={label(m)}>{label(m)}</li>)}
-            </ul>
+        <p className="answer-lead">{t(profile.intro)}</p>
+        <ul className="stats">
+          {stats.map((s, i) => (
+            <li key={i}>
+              <strong>{s.value}</strong>
+              <span>{t(s.label)}</span>
+            </li>
           ))}
-        </div>
-        <button className="motion-btn" onClick={() => setPaused((v) => !v)} aria-pressed={paused}>
-          {paused ? t('Starta animationer', 'Play animations') : t('Pausa animationer', 'Pause animations')}
-        </button>
-      </div>
+        </ul>
+      </Turn>
 
-      {/* ---------- Chattassistent ---------- */}
-      <AskMe paused={paused} />
-
-      {/* ---------- Prioriteringar ---------- */}
-      <section className="section container principles" aria-labelledby="principles-title">
-        <Reveal className="section-head">
-          <p className="eyebrow">{t('Så arbetar jag', 'How I work')}</p>
-          <h2 id="principles-title">
-            {t('Mina prioriteringar är', 'My priorities are')} <em>{t('tydliga', 'clear')}</em>.
-          </h2>
-        </Reveal>
+      {/* ---------- Arbetssätt ---------- */}
+      <Turn id="arbetssatt" question={t('Hur arbetar du?', 'How do you work?')}>
+        <h2>{t('Mina prioriteringar är', 'My priorities are')} <em>{t('tydliga', 'clear')}</em>:</h2>
         <ol className="principle-list">
           {principles.map((p, i) => (
-            <Reveal as="li" key={i} delay={i * 90}>
+            <li key={i}>
               <span className="principle-num" aria-hidden="true">0{i + 1}</span>
               <h3>{t(p.title)}</h3>
               <p>{t(p.text)}</p>
-            </Reveal>
+            </li>
           ))}
         </ol>
-      </section>
+      </Turn>
 
       {/* ---------- Utvalt case ---------- */}
-      <section id="case" className="section featured" aria-labelledby="case-title">
-        <div className="container">
-          <Reveal className="featured-head">
-            <p className="eyebrow">{t(featured.eyebrow)}</p>
-            <h2 id="case-title">{t(featured.title)}</h2>
-            <p className="featured-sub">{t(featured.subtitle)}</p>
-            <ol className="steps">
-              {featured.steps.map((s, i) => (
-                <li key={i}><span aria-hidden="true">{i + 1}</span>{t(s)}</li>
-              ))}
-            </ol>
-          </Reveal>
-
-          <div className="featured-grid">
-            <Reveal className="mock" delay={80} aria-hidden="true">
-              <ChatMock />
-            </Reveal>
-            <Reveal className="featured-points" delay={160}>
-              <h3>{t('Det här gjorde jag', 'What I did')}</h3>
-              <ul>
-                {featured.points.map((p, i) => <li key={i}>{t(p)}</li>)}
-              </ul>
-              <ul className="chips chips-dark" aria-label={t('Tekniker', 'Technologies')}>
-                {featured.tags.map((tag) => <li key={label(tag)}>{label(tag)}</li>)}
-              </ul>
-            </Reveal>
-          </div>
-
-          <Reveal as="figure" className="quote">
-            <blockquote>
-              <p>”{t(featured.quote.text)}”</p>
-            </blockquote>
+      <Turn id="case" question={t('Vad har du gjort på Jordbruksverket?', 'What have you done at Jordbruksverket?')}>
+        <p>{t('Det här är mitt största arbete hittills:', 'This is my biggest piece of work so far:')}</p>
+        <article className="case-card">
+          <p className="eyebrow">{t(featured.eyebrow)}</p>
+          <h2>{t(featured.title)}</h2>
+          <p className="case-sub">{t(featured.subtitle)}</p>
+          <ol className="steps" aria-label={t('Process', 'Process')}>
+            {featured.steps.map((s, i) => (
+              <li key={i}><span aria-hidden="true">{i + 1}</span>{t(s)}</li>
+            ))}
+          </ol>
+          <h3 className="case-points-title">{t('Det här gjorde jag', 'What I did')}</h3>
+          <ul className="case-points">
+            {featured.points.map((p, i) => <li key={i}>{t(p)}</li>)}
+          </ul>
+          <ul className="chips chips-dark" aria-label={t('Tekniker', 'Technologies')}>
+            {featured.tags.map((tag) => <li key={label(tag)}>{label(tag)}</li>)}
+          </ul>
+          <figure className="quote">
+            <blockquote><p>”{t(featured.quote.text)}”</p></blockquote>
             <figcaption>— {t(featured.quote.by)}</figcaption>
-          </Reveal>
-        </div>
-      </section>
+          </figure>
+        </article>
+      </Turn>
 
       {/* ---------- Projekt ---------- */}
-      <section id="projekt" className="section container" aria-labelledby="projects-title">
-        <Reveal className="section-head split-head">
-          <div>
-            <p className="eyebrow">{t('Fler arbeten', 'More work')}</p>
-            <h2 id="projects-title">{t('Projekt', 'Projects')}</h2>
-          </div>
-          <p className="muted">
-            {t('Från skiss och moodboard till prototyp och kod.', 'From sketch and mood board to prototype and code.')}
-          </p>
-        </Reveal>
+      <Turn id="projekt" question={t('Visa dina projekt', 'Show me your projects')}>
+        <h2>{t('Projekt', 'Projects')}</h2>
+        <p>{t('Här är fler arbeten – från skiss och moodboard till prototyp och kod. Klicka för att läsa hela caset.', 'Here is more work – from sketch and mood board to prototype and code. Click to read the full case.')}</p>
         <div className="project-grid">
-          {projects.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 2) * 90}>
-              <ProjectCard project={p} index={i} />
-            </Reveal>
-          ))}
+          {projects.map((p, i) => <ProjectCard key={p.slug} project={p} index={i} />)}
         </div>
-      </section>
+      </Turn>
 
       {/* ---------- Från stall till skärm ---------- */}
-      <section id="om-mig" className="section story" aria-labelledby="story-title">
-        <div className="container story-grid">
-          <Reveal className="story-photo">
+      <Turn id="om-mig" question={t('Berätta om din bakgrund', 'Tell me about your background')}>
+        <div className="story-grid">
+          <div className="story-photo">
             <img src={img('Me/my.webp')} alt={t('My tillsammans med en häst i en hage', 'My with a horse in a paddock')} loading="lazy" />
-            <span className="photo-tag">{t('Stall → skärm', 'Stable → screen')}</span>
-          </Reveal>
-          <Reveal className="story-text" delay={100}>
-            <p className="eyebrow">{t('Om mig', 'About me')}</p>
-            <h2 id="story-title">{t(story.title)}</h2>
+            <span className="photo-tag" aria-hidden="true">{t('Stall → skärm', 'Stable → screen')}</span>
+          </div>
+          <div className="story-text">
+            <h2>{t(story.title)}</h2>
             {story.paragraphs.map((p, i) => <p key={i}>{t(p)}</p>)}
             <ul className="traits">
               {story.traits.map((tr, i) => <li key={i}>{t(tr)}</li>)}
             </ul>
-          </Reveal>
+          </div>
         </div>
-        <div className="container extras">
+        <div className="extras">
           {story.extras.map((e, i) => (
-            <Reveal as="article" key={i} className="extra" delay={i * 80}>
+            <article key={i} className="extra">
               <h3>{t(e.title)}</h3>
               <p>{t(e.text)}</p>
-            </Reveal>
+            </article>
           ))}
         </div>
-      </section>
+      </Turn>
 
       {/* ---------- Erfarenhet ---------- */}
-      <section id="erfarenhet" className="section container" aria-labelledby="exp-title">
-        <Reveal className="section-head">
-          <p className="eyebrow">{t('Bakgrund', 'Background')}</p>
-          <h2 id="exp-title">{t('Erfarenhet', 'Experience')}</h2>
-        </Reveal>
+      <Turn id="erfarenhet" question={t('Var har du jobbat och studerat?', 'Where have you worked and studied?')}>
+        <h2>{t('Erfarenhet', 'Experience')}</h2>
         <div className="timeline-grid">
           <Timeline title={t('Arbetsliv', 'Work')} items={work} />
           <Timeline title={t('Utbildning', 'Education')} items={education} />
         </div>
-      </section>
+      </Turn>
 
       {/* ---------- Kompetenser ---------- */}
-      <section id="kompetenser" className="section container" aria-labelledby="skills-title">
-        <Reveal className="section-head">
-          <p className="eyebrow">{t('Verktygslådan', 'Toolbox')}</p>
-          <h2 id="skills-title">{t('Kompetenser', 'Skills')}</h2>
-        </Reveal>
+      <Turn id="kompetenser" question={t('Vilka verktyg och tekniker kan du?', 'Which tools and technologies do you know?')}>
+        <h2>{t('Kompetenser', 'Skills')}</h2>
         <div className="bento">
           {skillGroups.map((g, i) => (
-            <Reveal key={i} className={`bento-card bento-${i}`} delay={i * 60}>
+            <div key={i} className={`bento-card bento-${i}`}>
               <h3>{t(g.title)}</h3>
               <ul className="chips">
                 {g.items.map((s) => <li key={label(s)}>{label(s)}</li>)}
               </ul>
-            </Reveal>
+            </div>
           ))}
-          <Reveal className="bento-card bento-lang" delay={300}>
+          <div className="bento-card bento-lang">
             <h3>{t('Språk', 'Languages')}</h3>
             <p><strong>{t('Svenska', 'Swedish')}</strong> {t('modersmål', 'native')}</p>
             <p><strong>{t('Engelska', 'English')}</strong> {t('goda kunskaper', 'proficient')}</p>
-          </Reveal>
+          </div>
         </div>
-      </section>
+      </Turn>
 
       {/* ---------- Kontakt ---------- */}
-      <section id="kontakt" className="contact" aria-labelledby="contact-title">
-        <div className="container">
-          <Reveal>
-            <p className="eyebrow">{t('Kontakt', 'Contact')}</p>
-            <h2 id="contact-title">
-              {t('Ska vi göra något', "Let's make something")}{' '}
-              <em>{t('enkelt', 'simple')}</em> {t('tillsammans?', 'together?')}
-            </h2>
-            <a className="contact-mail" href={`mailto:${profile.email}`}>
-              {profile.email} <span aria-hidden="true">↗</span>
-            </a>
-            <div className="actions">
-              {socials.filter((s) => s.href.startsWith('http')).map((s) => (
-                <a key={s.name} className="btn btn-outline-light" href={s.href} target="_blank" rel="noreferrer">
-                  {s.name} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          </Reveal>
+      <Turn id="kontakt" question={t('Hur når jag dig?', 'How do I reach you?')}>
+        <div className="contact-card">
+          <h2>
+            {t('Ska vi göra något', "Let's make something")}{' '}
+            <em>{t('enkelt', 'simple')}</em> {t('tillsammans?', 'together?')}
+          </h2>
+          <p>{t('Jag är öppen för nya möjligheter och samarbeten. Mejla mig gärna!', 'I am open to new opportunities and collaborations. Feel free to email me!')}</p>
+          <a className="contact-mail" href={`mailto:${profile.email}`}>
+            {profile.email} <span aria-hidden="true">↗</span>
+          </a>
+          <div className="actions">
+            {socials.filter((s) => s.href.startsWith('http')).map((s) => (
+              <a key={s.name} className="btn btn-outline-light" href={s.href} target="_blank" rel="noreferrer">
+                {s.name} <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
         </div>
-      </section>
+      </Turn>
+
+      <LiveChat />
     </div>
+  )
+}
+
+// Frågor som besökaren ställer själv, plus skrivfältet längst ned
+function LiveChat() {
+  const { t } = useSettings()
+  const { state } = useLocation()
+  const [turns, setTurns] = useState([]) // { id, question, topic, answered }
+  const [streaming, setStreaming] = useState(null) // { id, count }
+  const [thinking, setThinking] = useState(false)
+  const [input, setInput] = useState('')
+  const inputRef = useRef(null)
+  const endRef = useRef(null)
+  const nextId = useRef(1)
+  const instant = reducedMotion()
+  const busy = thinking || streaming !== null
+
+  // "Ny chatt" i sidopanelen tömmer konversationen
+  useEffect(() => {
+    if (!state?.reset) return
+    setTurns([]); setStreaming(null); setThinking(false); setInput('')
+    inputRef.current?.focus({ preventScroll: true })
+  }, [state?.reset])
+
+  // Skrivanimation ord för ord
+  useEffect(() => {
+    if (!streaming) return
+    const turn = turns.find((x) => x.id === streaming.id)
+    if (!turn) return setStreaming(null)
+    const total = t(turn.topic ? turn.topic.answer : fallback).split(' ').length
+    if (instant || streaming.count >= total) return setStreaming(null)
+    const timer = setTimeout(() => setStreaming((s) => s && { ...s, count: s.count + 1 }), 30)
+    return () => clearTimeout(timer)
+  }, [streaming, turns, instant, t])
+
+  // Följ med nedåt när en ny fråga ställs och medan svaret skrivs
+  useEffect(() => {
+    if (turns.length) endRef.current?.scrollIntoView({ block: 'end', behavior: instant ? 'auto' : 'smooth' })
+  }, [turns.length, thinking, instant])
+  useEffect(() => {
+    if (streaming && streaming.count % 8 === 0) endRef.current?.scrollIntoView({ block: 'end' })
+  }, [streaming])
+
+  const ask = (question, topic = findTopic(question)) => {
+    if (busy || !question.trim()) return
+    const id = nextId.current++
+    setTurns((x) => [...x, { id, question: question.trim(), topic, answered: false }])
+    setInput('')
+    setThinking(true)
+    setTimeout(() => {
+      setTurns((x) => x.map((tr) => (tr.id === id ? { ...tr, answered: true } : tr)))
+      setThinking(false)
+      setStreaming({ id, count: 0 })
+    }, instant ? 0 : 650)
+  }
+
+  const asked = turns.map((x) => x.topic?.id)
+  const suggestions = topics.filter((tp) => !asked.includes(tp.id)).slice(0, 3)
+
+  return (
+    <>
+      <div className="live" role="log" aria-live="polite" aria-label={t('Dina frågor', 'Your questions')}>
+        {turns.map((tr) => {
+          const full = t(tr.topic ? tr.topic.answer : fallback)
+          const isStreaming = streaming?.id === tr.id
+          const shown = isStreaming ? full.split(' ').slice(0, streaming.count).join(' ') : full
+          return (
+            <div key={tr.id} className="turn is-done">
+              <UserMsg>{tr.question}</UserMsg>
+              {tr.answered ? (
+                <BotMsg>
+                  <p>
+                    <span className="sr-only">{full}</span>
+                    <span aria-hidden="true">{shown}{isStreaming && <span className="caret" />}</span>
+                  </p>
+                  {tr.topic?.action && !isStreaming && (
+                    <Link className="msg-action" to="/" state={{ section: tr.topic.action.section, at: Date.now() }}>
+                      {t(tr.topic.action.label)} →
+                    </Link>
+                  )}
+                </BotMsg>
+              ) : (
+                <BotMsg typing />
+              )}
+            </div>
+          )
+        })}
+        <div ref={endRef} className="live-end" />
+      </div>
+
+      <div className="composer-wrap">
+        <div className="composer">
+          {suggestions.length > 0 && (
+            <ul className="suggestions" aria-label={t('Förslag på frågor', 'Suggested questions')}>
+              {suggestions.map((tp) => (
+                <li key={tp.id}>
+                  <button onClick={() => ask(t(tp.question), tp)} disabled={busy}>{t(tp.question)}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form className="composer-form" onSubmit={(e) => { e.preventDefault(); ask(input) }}>
+            <label htmlFor="ask-input" className="sr-only">{t('Fråga My-assistenten', 'Ask the My assistant')}</label>
+            <input
+              id="ask-input"
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t('Fråga något om My…', 'Ask something about My…')}
+              autoComplete="off"
+              maxLength={200}
+            />
+            <button type="submit" disabled={busy || !input.trim()} aria-label={t('Skicka', 'Send')}>↑</button>
+          </form>
+          <p className="disclaimer">
+            {t(
+              'My-assistenten svarar med förskrivna svar och är ingen språkmodell. Inget du skriver sparas eller skickas.',
+              'The My assistant replies with pre-written answers and is not a language model. Nothing you type is stored or sent.'
+            )}
+          </p>
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -260,13 +308,13 @@ function Timeline({ title, items }) {
   const { t } = useSettings()
   const label = (s) => (typeof s === 'string' ? s : t(s))
   return (
-    <Reveal className="timeline">
+    <div className="timeline">
       <h3>{title}</h3>
       <ol>
         {items.map((item, i) => (
           <li key={i}>
             {item.logo
-              ? <img src={img(item.logo)} alt="" width="48" height="48" loading="lazy" />
+              ? <img src={img(item.logo)} alt="" width="44" height="44" loading="lazy" />
               : <span className="tl-mono" aria-hidden="true">{item.initials}</span>}
             <div>
               <p className="tl-date">{t(item.date)}</p>
@@ -277,51 +325,6 @@ function Timeline({ title, items }) {
           </li>
         ))}
       </ol>
-    </Reveal>
-  )
-}
-
-// Roterande rund text runt en stjärna (dekoration, texten finns även i sidan)
-function SpinBadge({ text }) {
-  return (
-    <div className="spin-badge" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <path id="circle-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
-        </defs>
-        <text>
-          <textPath href="#circle-path" textLength="485">{text}</textPath>
-        </text>
-      </svg>
-      <span className="spin-core">✦</span>
-    </div>
-  )
-}
-
-// Illustrativ skiss av ett AI-chattgränssnitt (ingen riktig skärmdump)
-function ChatMock() {
-  return (
-    <div className="chat">
-      <div className="chat-top">
-        <span className="chat-dots"><i /><i /><i /></span>
-        <span className="chat-title">AI-assistent</span>
-        <span className="chat-pill">Inkognito</span>
-      </div>
-      <div className="chat-body">
-        <div className="bubble bubble-user">Sammanfatta rådgivningsbrevet i tre punkter</div>
-        <div className="bubble bubble-ai">
-          <span className="line w90" /><span className="line w70" /><span className="line w80" />
-        </div>
-        <div className="diff">
-          <span className="diff-del">− Ni ska åtgärda bristerna.</span>
-          <span className="diff-add">+ Så här kan du åtgärda bristerna:</span>
-        </div>
-      </div>
-      <div className="chat-bottom">
-        <div className="tokenbar"><span /></div>
-        <span className="chat-input">Skriv en fråga…</span>
-        <span className="chat-send">↑</span>
-      </div>
     </div>
   )
 }
