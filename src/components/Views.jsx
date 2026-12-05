@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
+import Icon from './Icon.jsx'
 import { img, useSettings } from '../settings.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
@@ -90,7 +92,7 @@ function Projects() {
               <span className="attachment-name">{p.name}</span>
               <span className="attachment-meta">{t(p.type)}</span>
             </span>
-            <span className="attachment-open" aria-hidden="true">{t('Öppna', 'Open')}</span>
+            <span className="attachment-open" aria-hidden="true"><Icon name="arrowRight" size={16} /></span>
           </Link>
         </li>
       ))}
@@ -141,12 +143,47 @@ function Skills() {
   const { t } = useSettings()
   const label = useLabel()
   return (
+    <>
     <ul>
       {skillGroups.map((g, i) => (
         <li key={i}><strong>{t(g.title)}:</strong> {g.items.map(label).join(', ')}</li>
       ))}
       <li><strong>{t('Språk', 'Languages')}:</strong> {t('svenska (modersmål), engelska (goda kunskaper)', 'Swedish (native), English (proficient)')}</li>
     </ul>
+    <h3>{t('Exempel: en tillgänglig ikonknapp', 'Example: an accessible icon button')}</h3>
+    <p>{t('Ikonen döljs för skärmläsare och knappen får i stället ett tydligt namn och ett läge:', 'The icon is hidden from screen readers, and the button gets a clear name and state instead:')}</p>
+    <CodeBlock lang="jsx" code={t(codeSv, codeEn)} />
+    </>
+  )
+}
+
+const codeSv = `<button aria-pressed={listening} onClick={toggleMic}>
+  <MicIcon aria-hidden="true" />
+  <span className="sr-only">Röstinmatning</span>
+</button>`
+const codeEn = codeSv.replace('Röstinmatning', 'Voice input')
+
+function CodeBlock({ lang, code }) {
+  const { t } = useSettings()
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch { /* urklipp ej tillgängligt */ }
+  }
+  return (
+    <div className="code-block">
+      <div className="code-head">
+        <span>{lang}</span>
+        <button onClick={copy}>
+          <Icon name={copied ? 'check' : 'copy'} size={14} />
+          {copied ? t('Kopierat', 'Copied') : t('Kopiera kod', 'Copy code')}
+        </button>
+      </div>
+      <pre tabIndex={0} aria-label={t('Kodexempel', 'Code example')}><code>{code}</code></pre>
+    </div>
   )
 }
 

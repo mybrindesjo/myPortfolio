@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router'
 import { useSettings } from '../settings.jsx'
 import { useChat, answerText } from '../chat.jsx'
 import View from '../components/Views.jsx'
-import { topics, topicById, starters, fallback } from '../data/assistant.js'
+import Icon from '../components/Icon.jsx'
+import { topicById, starters, fallback } from '../data/assistant.js'
 
 export default function Home() {
   const { t } = useSettings()
@@ -28,8 +29,8 @@ export default function Home() {
   // "/" fokuserar skrivfältet
   useEffect(() => {
     const onKey = (e) => {
-      const tag = document.activeElement?.tagName
-      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(tag)) {
+      const el = document.activeElement
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el?.tagName) && !el?.isContentEditable) {
         e.preventDefault()
         inputRef.current?.focus()
       }
@@ -40,39 +41,36 @@ export default function Home() {
 
   return (
     <div className={`chat${empty ? ' is-empty' : ''}`}>
-      {empty ? <Welcome /> : <Conversation onAsk={askTopic} />}
-
-      <Composer inputRef={inputRef} onTool={askTopic} />
-
-      {empty && (
-        <ul className="chips" aria-label={t('Förslag', 'Suggestions')}>
-          {starters.map((id) => (
-            <li key={id}>
-              <button className="chip" onClick={() => askTopic(id)}>
-                <span aria-hidden="true">{topicById[id].icon}</span> {t(topicById[id].question)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {empty ? <Welcome onAsk={askTopic} /> : <Conversation onAsk={askTopic} />}
+      <Composer inputRef={inputRef} />
     </div>
   )
 }
 
-function Welcome() {
+function Welcome({ onAsk }) {
   const { t } = useSettings()
-  const h = new Date().getHours()
-  const hello = h < 5 ? t('God natt', 'Good night')
-    : h < 10 ? t('God morgon', 'Good morning')
-    : h < 18 ? t('Hej', 'Hello')
-    : t('God kväll', 'Good evening')
-
   return (
     <div className="welcome">
-      <h1>
-        <span className="welcome-hello"><span className="spark" aria-hidden="true">✦</span> {hello}!</span>
-        {t('Vad vill du veta om My?', 'What would you like to know about My?')}
-      </h1>
+      <span className="welcome-mark" aria-hidden="true"><Icon name="star" size={22} /></span>
+      <h1>{t('Vad vill du veta om My?', 'What would you like to know about My?')}</h1>
+      <p className="welcome-intro">
+        {t(
+          'Jag är en assistent som svarar på frågor om My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
+          'I’m an assistant that answers questions about My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI.'
+        )}
+      </p>
+      <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
+      <ul className="prompt-grid">
+        {starters.map(({ id, blurb }) => (
+          <li key={id}>
+            <button className="prompt-card" onClick={() => onAsk(id)}>
+              <Icon name={topicById[id].icon} />
+              <span className="prompt-title">{t(topicById[id].question)}</span>
+              <span className="prompt-blurb">{t(blurb)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -89,7 +87,7 @@ function Conversation({ onAsk }) {
     lastRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [messages.length])
 
-  // Visa "hoppa ned"-knappen när man har scrollat upp
+  // Visa "till senaste"-knappen när man har scrollat upp
   useEffect(() => {
     const onScroll = () => {
       const fromBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight
@@ -106,7 +104,7 @@ function Conversation({ onAsk }) {
 
   return (
     <div className="conversation">
-      <h1 className="sr-only">{t('My Brindesjö – portfolio', 'My Brindesjö – portfolio')}</h1>
+      <h1 className="sr-only">{t('Samtal med My-assistenten', 'Conversation with the My assistant')}</h1>
       <div className="sr-only" aria-live="polite">{announce}</div>
       {messages.map((m) => (
         <Message key={m.id} m={m} isLast={m === last} ref={m === last ? lastRef : null} onAsk={onAsk} />
@@ -114,15 +112,18 @@ function Conversation({ onAsk }) {
       {!atBottom && (
         <button
           className="to-bottom"
+          title={t('Till senaste meddelandet', 'Jump to latest message')}
           onClick={() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })}
         >
           <span className="sr-only">{t('Till senaste meddelandet', 'Jump to latest message')}</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+          <Icon name="arrowDown" size={17} />
         </button>
       )}
     </div>
   )
 }
+
+const fileSize = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
 
 function Message({ m, isLast, ref, onAsk }) {
   const { t } = useSettings()
@@ -132,27 +133,46 @@ function Message({ m, isLast, ref, onAsk }) {
   const done = m.status === 'done'
 
   return (
-    <article className="exchange" id={`fraga-${m.id}`} ref={ref} aria-label={m.question}>
-      <div className="msg-user"><span className="sr-only">{t('Du:', 'You:')} </span>{m.question}</div>
+    <article className="exchange" ref={ref} aria-label={m.question || t('Bifogad fil', 'Attached file')}>
+      <div className="msg-user">
+        <h2 className="sr-only">{t('Du skrev', 'You wrote')}</h2>
+        {m.files?.length > 0 && (
+          <ul className="file-list" aria-label={t('Bifogade filer', 'Attached files')}>
+            {m.files.map((f, i) => (
+              <li key={i} className="file-chip">
+                <Icon name="file" size={16} />
+                <span className="file-name">{f.name}</span>
+                <span className="file-size">{fileSize(f.size)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {m.question && <p className="bubble">{m.question}</p>}
+      </div>
       <div className="msg-bot">
-        <span className="avatar" aria-hidden="true">✦</span>
+        <span className="avatar" aria-hidden="true"><Icon name="star" size={15} /></span>
         <div className="bot-body">
+          <h2 className="sr-only">{t('Assistenten svarade', 'The assistant replied')}</h2>
           {m.status === 'thinking' ? (
-            <p className="thinking">{t('Tänker…', 'Thinking…')}</p>
+            <p className="typing">
+              <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+              <span className="sr-only">{t('Assistenten skriver…', 'The assistant is typing…')}</span>
+            </p>
           ) : (
             <>
               <p className="answer">
-                <span className="sr-only">{t('Assistenten:', 'Assistant:')} {full}</span>
+                <span className="sr-only">{full}</span>
                 <span aria-hidden="true">{shown}{m.status === 'streaming' && <span className="caret" />}</span>
               </p>
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} />}
               {done && <Actions text={full} isLast={isLast} />}
               {done && isLast && (
-                <ul className="follow-ups" aria-label={t('Följdfrågor', 'Follow-up questions')}>
+                <ul className="follow-ups" aria-label={t('Föreslagna följdfrågor', 'Suggested follow-up questions')}>
                   {data.followUps.map((id) => (
                     <li key={id}>
                       <button onClick={() => onAsk(id)}>
-                        <span aria-hidden="true">↳</span> {t(topicById[id].question)}
+                        {t(topicById[id].question)}
+                        <Icon name="arrowRight" size={15} />
                       </button>
                     </li>
                   ))}
@@ -197,81 +217,78 @@ function Actions({ text, isLast }) {
   }
 
   const status = copied ? t('Svaret är kopierat', 'Answer copied')
-    : rating ? t('Tack för feedbacken! Inget skickas, men i ett riktigt AI-system skulle den förbättra svaren.', 'Thanks for the feedback! Nothing is sent, but in a real AI system it would improve the answers.')
+    : rating ? t('Tack för feedbacken!', 'Thanks for the feedback!')
     : ''
 
   return (
     <div className="actions-row">
-      <ActionBtn label={copied ? t('Kopierat', 'Copied') : t('Kopiera', 'Copy')} onClick={copy}>
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </ActionBtn>
+      <ActionBtn label={copied ? t('Kopierat', 'Copied') : t('Kopiera', 'Copy')} onClick={copy} icon={copied ? 'check' : 'copy'} />
       {canSpeak && (
-        <ActionBtn label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking}>
-          {speaking ? <StopIcon /> : <SpeakerIcon />}
-        </ActionBtn>
+        <ActionBtn label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
       )}
-      <ActionBtn label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'}>
-        <ThumbIcon />
-      </ActionBtn>
-      <ActionBtn label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'}>
-        <ThumbIcon down />
-      </ActionBtn>
-      {isLast && (
-        <ActionBtn label={t('Generera om', 'Regenerate')} onClick={regenerate}>
-          <RetryIcon />
-        </ActionBtn>
-      )}
+      <ActionBtn label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
+      <ActionBtn label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumb" flip />
+      {isLast && <ActionBtn label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
       <span className="action-status" role="status">{status}</span>
     </div>
   )
 }
 
-function ActionBtn({ label, onClick, pressed, children }) {
+function ActionBtn({ label, onClick, pressed, icon, flip }) {
   return (
     <button className="icon-action" onClick={onClick} aria-pressed={pressed} title={label}>
-      {children}
+      <Icon name={icon} size={16} style={flip ? { transform: 'scaleY(-1)' } : undefined} />
       <span className="sr-only">{label}</span>
     </button>
   )
 }
 
-function Composer({ inputRef, onTool }) {
+const MAX_FILES = 5
+
+function Composer({ inputRef }) {
   const { t, lang } = useSettings()
   const { ask, stop, busy, mode } = useChat()
   const [value, setValue] = useState('')
+  const [files, setFiles] = useState([])
+  const [note, setNote] = useState('')
   const [listening, setListening] = useState(false)
-  const [toolsOpen, setToolsOpen] = useState(false)
   const recRef = useRef(null)
-  const toolsRef = useRef(null)
+  const fileRef = useRef(null)
   const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+  const canSend = !busy && (value.trim() || files.length)
 
   // Väx med texten, max ~6 rader
   useEffect(() => {
     const el = inputRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 180)}px`
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`
   }, [value, inputRef])
 
   useEffect(() => () => recRef.current?.abort(), [])
 
-  // Stäng verktygsmenyn vid klick utanför eller Esc
-  useEffect(() => {
-    if (!toolsOpen) return
-    const onDown = (e) => { if (!toolsRef.current?.contains(e.target)) setToolsOpen(false) }
-    const onKey = (e) => {
-      if (e.key === 'Escape') { setToolsOpen(false); toolsRef.current?.querySelector('.tools-btn')?.focus() }
-    }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [toolsOpen])
-
   const send = () => {
-    if (busy || !value.trim()) return
+    if (!canSend) return
     recRef.current?.stop()
-    ask(value)
+    ask(value, undefined, files.map(({ name, size }) => ({ name, size })))
     setValue('')
+    setFiles([])
+    setNote('')
+  }
+
+  // Bara namn och storlek används – filens innehåll läses aldrig
+  const addFiles = (list) => {
+    const next = [...files, ...Array.from(list)].slice(0, MAX_FILES)
+    setFiles(next)
+    setNote(next.length === MAX_FILES
+      ? t(`Max ${MAX_FILES} filer`, `Max ${MAX_FILES} files`)
+      : t(`${next.length} fil(er) bifogade`, `${next.length} file(s) attached`))
+    inputRef.current?.focus()
+  }
+  const removeFile = (i) => {
+    setFiles((f) => f.filter((_, j) => j !== i))
+    setNote(t('Filen är borttagen', 'File removed'))
+    inputRef.current?.focus()
   }
 
   // Röstinmatning med webbläsarens taligenkänning
@@ -290,8 +307,28 @@ function Composer({ inputRef, onTool }) {
 
   return (
     <div className="composer-wrap">
-      <form className={`composer${listening ? ' is-listening' : ''}`} onSubmit={(e) => { e.preventDefault(); send() }}>
-        <label htmlFor="ask-input" className="sr-only">{t('Fråga My-assistenten', 'Ask the My assistant')}</label>
+      <form
+        className={`composer${listening ? ' is-listening' : ''}`}
+        onSubmit={(e) => { e.preventDefault(); send() }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}
+      >
+        {files.length > 0 && (
+          <ul className="file-list" aria-label={t('Bifogade filer', 'Attached files')}>
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`} className="file-chip">
+                <Icon name="file" size={16} />
+                <span className="file-name">{f.name}</span>
+                <span className="file-size">{fileSize(f.size)}</span>
+                <button type="button" className="file-remove" onClick={() => removeFile(i)} title={t('Ta bort', 'Remove')}>
+                  <span className="sr-only">{t('Ta bort', 'Remove')} {f.name}</span>
+                  <Icon name="close" size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label htmlFor="ask-input" className="sr-only">{t('Skriv ett meddelande till My-assistenten', 'Write a message to the My assistant')}</label>
         <textarea
           id="ask-input"
           ref={inputRef}
@@ -299,84 +336,56 @@ function Composer({ inputRef, onTool }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() }
           }}
           placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga vad som helst om My', 'Ask anything about My')}
-          maxLength={300}
+          aria-describedby="composer-hint"
+          maxLength={500}
         />
         <div className="composer-bar">
-          <div className="tools" ref={toolsRef}>
-            <button
-              type="button"
-              className="tools-btn"
-              aria-expanded={toolsOpen}
-              aria-controls="tools-menu"
-              onClick={() => setToolsOpen((v) => !v)}
-              title={t('Verktyg', 'Tools')}
-            >
-              <PlusIcon />
-              <span className="sr-only">{t('Verktyg', 'Tools')}</span>
-            </button>
-            {toolsOpen && (
-              <ul id="tools-menu" className="tools-menu">
-                {topics.filter((tp) => tp.id !== 'about-bot').map((tp) => (
-                  <li key={tp.id}>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => { setToolsOpen(false); onTool(tp.id) }}
-                    >
-                      <span className="tool-icon" aria-hidden="true">{tp.icon}</span>
-                      {t(tp.question)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
+          />
+          <button
+            type="button"
+            className="icon-action"
+            onClick={() => fileRef.current?.click()}
+            disabled={files.length >= MAX_FILES}
+            title={t('Bifoga fil', 'Attach file')}
+          >
+            <Icon name="clip" />
+            <span className="sr-only">{t('Bifoga fil', 'Attach file')}</span>
+          </button>
           <span className="composer-model" aria-hidden="true">{mode === 'mini' ? 'My Mini' : 'My Pro'}</span>
+          <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
           {Recognition && (
-            <button type="button" className="icon-action mic" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning', 'Voice input')}>
-              <MicIcon />
+            <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning', 'Voice input')}>
+              <Icon name="mic" />
               <span className="sr-only">{listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning', 'Voice input')}</span>
             </button>
           )}
           {busy ? (
-            <button type="button" className="send stop" onClick={stop}>
+            <button type="button" className="send is-stop" onClick={stop} title={t('Stoppa', 'Stop')}>
               <span className="sr-only">{t('Stoppa svaret', 'Stop the answer')}</span>
               <span className="stop-icon" aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" className="send" disabled={!value.trim()}>
+            <button type="submit" className="send" disabled={!canSend} title={t('Skicka', 'Send')}>
               <span className="sr-only">{t('Skicka', 'Send')}</span>
-              <ArrowIcon />
+              <Icon name="arrowUp" size={18} />
             </button>
           )}
         </div>
       </form>
-      <p className="disclaimer">
-        {t('My-assistenten svarar med förskrivna svar och kan inte allt. Inget du skriver sparas.', 'The My assistant uses pre-written answers and can’t answer everything. Nothing you type is stored.')}
+      <p className="disclaimer" id="composer-hint">
+        <span className="kbd-hint"><kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Shift</kbd> + <kbd>Enter</kbd> {t('ny rad', 'new line')} · </span>
+        {t('Förskrivna svar – inget du skriver eller bifogar sparas.', 'Pre-written answers – nothing you type or attach is stored.')}
       </p>
     </div>
   )
 }
-
-const Svg = ({ children, size = 16, ...rest }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
-    {children}
-  </svg>
-)
-const ArrowIcon = () => <Svg size={18} strokeWidth="2.2"><path d="M12 19V5M5 12l7-7 7 7" /></Svg>
-const PlusIcon = () => <Svg size={19}><path d="M12 5v14M5 12h14" /></Svg>
-const CopyIcon = () => <Svg><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></Svg>
-const CheckIcon = () => <Svg><path d="M5 12.5l4.5 4.5L19 7" /></Svg>
-const SpeakerIcon = () => <Svg><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></Svg>
-const StopIcon = () => <Svg><rect x="6" y="6" width="12" height="12" rx="2" /></Svg>
-const RetryIcon = () => <Svg><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></Svg>
-const MicIcon = () => <Svg size={18}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Svg>
-const ThumbIcon = ({ down }) => (
-  <Svg style={down ? { transform: 'scaleY(-1)' } : undefined}>
-    <path d="M7 10v11H4V10h3Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7" />
-  </Svg>
-)

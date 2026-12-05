@@ -5,7 +5,7 @@
 export const topics = [
   {
     id: 'who',
-    icon: '👋',
+    icon: 'user',
     question: { sv: 'Vem är My?', en: 'Who is My?' },
     keywords: ['vem', 'who', 'om dig', 'about', 'presentera', 'introduce', 'hej', 'hello'],
     answer: {
@@ -17,7 +17,7 @@ export const topics = [
   },
   {
     id: 'ragnar',
-    icon: '✦',
+    icon: 'star',
     question: { sv: 'Vad har hon gjort på Jordbruksverket?', en: 'What has she done at Jordbruksverket?' },
     keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant', 'nuvarande', 'current'],
     answer: {
@@ -29,7 +29,7 @@ export const topics = [
   },
   {
     id: 'principles',
-    icon: '♿',
+    icon: 'access',
     question: { sv: 'Hur arbetar hon med tillgänglighet?', en: 'How does she work with accessibility?' },
     keywords: ['wcag', 'tillgäng', 'accessib', 'a11y', 'skärmläsare', 'screen reader', 'tangentbord', 'keyboard', 'dos', 'inkluder', 'inclusive', 'arbetar', 'arbetssätt', 'how do you work', 'how does she work', 'prioriter', 'priorit'],
     answer: {
@@ -41,7 +41,7 @@ export const topics = [
   },
   {
     id: 'projects',
-    icon: '◧',
+    icon: 'folder',
     question: { sv: 'Visa hennes projekt', en: 'Show her projects' },
     keywords: ['projekt', 'project', 'portfolio', 'buildboard', 'stalltid', 'todo', 'exempel', 'example', 'visa', 'show', 'arbeten', 'work samples'],
     answer: {
@@ -53,7 +53,7 @@ export const topics = [
   },
   {
     id: 'experience',
-    icon: '◷',
+    icon: 'briefcase',
     question: { sv: 'Var har hon jobbat och studerat?', en: 'Where has she worked and studied?' },
     keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen'],
     answer: {
@@ -65,7 +65,7 @@ export const topics = [
   },
   {
     id: 'skills',
-    icon: '⌘',
+    icon: 'code',
     question: { sv: 'Vilka tekniker kan hon?', en: 'Which technologies does she know?' },
     keywords: ['teknik', 'tech', 'kompetens', 'skill', 'react', 'typescript', 'javascript', 'figma', 'kod', 'code', 'verktyg', 'tool', 'stack', 'css', 'html', 'kan hon', 'kan du'],
     answer: {
@@ -77,7 +77,7 @@ export const topics = [
   },
   {
     id: 'background',
-    icon: '🐴',
+    icon: 'leaf',
     question: { sv: 'Vad har hästar med UX att göra?', en: 'What do horses have to do with UX?' },
     keywords: ['häst', 'horse', 'landslag', 'national team', 'vm', 'sportkörning', 'carriage', 'stall', 'stable', 'bakgrund', 'background', 'fritid', 'hobby', 'personlig', 'personal'],
     answer: {
@@ -89,7 +89,7 @@ export const topics = [
   },
   {
     id: 'uxai',
-    icon: '◎',
+    icon: 'cpu',
     question: { sv: 'Vad är UX för AI?', en: 'What is UX for AI?' },
     keywords: ['ux för ai', 'ux for ai', 'prompt', 'llm', 'generativ', 'generative', 'agent'],
     answer: {
@@ -100,7 +100,7 @@ export const topics = [
   },
   {
     id: 'contact',
-    icon: '✉',
+    icon: 'mail',
     question: { sv: 'Hur kontaktar jag henne?', en: 'How do I contact her?' },
     keywords: ['kontakt', 'contact', 'mejl', 'mail', 'e-post', 'email', 'anställ', 'hire', 'rekryt', 'recruit', 'linkedin', 'github', 'ring', 'call', 'nå henne', 'reach'],
     answer: {
@@ -112,7 +112,7 @@ export const topics = [
   },
   {
     id: 'about-bot',
-    icon: '?',
+    icon: 'help',
     question: { sv: 'Är du en riktig AI?', en: 'Are you a real AI?' },
     keywords: ['riktig', 'real', 'bot', 'du en ai', 'you an ai', 'gpt', 'claude', 'fungerar', 'how do you work', 'integritet', 'privacy', 'sparas', 'stored'],
     answer: {
@@ -133,8 +133,24 @@ export const fallback = {
   followUps: ['who', 'ragnar', 'contact'],
 }
 
-// Startsidans förslagskort
-export const starters = ['who', 'ragnar', 'projects', 'background']
+// Svar när någon bifogar en fil. Filen läses aldrig och lämnar inte webbläsaren.
+export const attachmentTopic = {
+  id: 'attachment',
+  answer: {
+    sv: 'Tack för filen! Jag är en enkel assistent med förskrivna svar, så jag kan inte läsa bilagor – och filen lämnar aldrig din webbläsare. Vill du att My ska titta på något? Mejla henne gärna.',
+    en: "Thanks for the file! I'm a simple assistant with pre-written answers, so I can't read attachments – and the file never leaves your browser. Want My to take a look at something? Feel free to email her.",
+  },
+  view: 'contact',
+  followUps: ['contact', 'about-bot'],
+}
+
+// Startsidans förslagskort, med en kort beskrivning
+export const starters = [
+  { id: 'who', blurb: { sv: 'En kort presentation', en: 'A short introduction' } },
+  { id: 'ragnar', blurb: { sv: 'AI-assistenten Ragnar', en: 'The AI assistant Ragnar' } },
+  { id: 'projects', blurb: { sv: 'Fall från idé till kod', en: 'Cases from idea to code' } },
+  { id: 'background', blurb: { sv: 'Från stallet till UX', en: 'From the stables to UX' } },
+]
 
 // Hitta det ämne som matchar flest (och längst) nyckelord
 export function findTopic(text) {

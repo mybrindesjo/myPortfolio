@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
 import { projects } from '../data/projects.js'
 import Gallery from '../components/Gallery.jsx'
+import Icon from '../components/Icon.jsx'
 
 // Projektet öppnas i en "canvas" bredvid chatten, som i många AI-verktyg
 export default function ProjectPanel({ slug }) {
@@ -41,7 +42,7 @@ export default function ProjectPanel({ slug }) {
         <span className="canvas-kind">{t('Projekt', 'Project')}</span>
         <button className="icon-btn ghost" onClick={close}>
           <span className="sr-only">{t('Stäng projektet', 'Close project')}</span>
-          <span aria-hidden="true">✕</span>
+          <Icon name="close" />
         </button>
       </header>
 
@@ -75,7 +76,7 @@ export default function ProjectPanel({ slug }) {
                   <div className="link-row">
                     {s.links.map((l) => (
                       <a key={l.href} className="pill-link" href={l.href} target="_blank" rel="noreferrer">
-                        {t(l.label)} <span aria-hidden="true">↗</span>
+                        {t(l.label)} <Icon name="external" size={14} />
                       </a>
                     ))}
                   </div>
@@ -105,7 +106,7 @@ function ProjectNav({ index }) {
           <span className="muted small">{t('Nästa projekt', 'Next project')}</span>
           <span className="card-title">{next.name}</span>
         </span>
-        <span className="go" aria-hidden="true">→</span>
+        <span className="go" aria-hidden="true"><Icon name="arrowRight" size={16} /></span>
       </Link>
     </nav>
   )

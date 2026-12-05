@@ -20,6 +20,8 @@ export function SettingsProvider({ children }) {
   const value = {
     theme,
     lang,
+    setTheme,
+    setLang,
     toggleTheme: () => setTheme((v) => (v === 'light' ? 'dark' : 'light')),
     toggleLang: () => setLang((v) => (v === 'sv' ? 'en' : 'sv')),
     // t({ sv, en }) eller t('svensk', 'english')

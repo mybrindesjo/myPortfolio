@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../settings.jsx'
 import { useChat, models } from '../chat.jsx'
+import Icon from './Icon.jsx'
 
 // Modellväljare i toppfältet. Radioknappar i en utfällbar meny.
 export default function ModelMenu() {
@@ -27,7 +28,7 @@ export default function ModelMenu() {
       <button className="model-btn" aria-expanded={open} aria-controls="model-list" onClick={() => setOpen((v) => !v)}>
         <span className="sr-only">{t('Välj modell, vald:', 'Choose model, selected:')} </span>
         My-assistenten <span className="model-tag">{current.name}</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg>
+        <Icon name="chevron" size={15} />
       </button>
       {open && (
         <fieldset id="model-list" className="model-list">
@@ -46,7 +47,7 @@ export default function ModelMenu() {
                 <span className="model-name">{m.name}{m.disabled && <span className="soon">{t('Snart', 'Soon')}</span>}</span>
                 <span className="model-desc">{t(m.desc)}</span>
               </span>
-              <span className="model-check" aria-hidden="true">✓</span>
+              <span className="model-check"><Icon name="check" size={16} /></span>
             </label>
           ))}
         </fieldset>

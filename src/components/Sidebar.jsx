@@ -1,9 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
+import Icon from './Icon.jsx'
+
+// Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
+const DAY = 86400000
+function groupOf(at) {
+  const start = new Date().setHours(0, 0, 0, 0)
+  if (at >= start) return 'today'
+  if (at >= start - DAY) return 'yesterday'
+  if (at >= start - 7 * DAY) return 'week'
+  return 'older'
+}
+const groupNames = {
+  today: { sv: 'Idag', en: 'Today' },
+  yesterday: { sv: 'Igår', en: 'Yesterday' },
+  week: { sv: 'Senaste 7 dagarna', en: 'Previous 7 days' },
+  older: { sv: 'Äldre', en: 'Older' },
+}
 
 export default function Sidebar({ open, onClose, onCollapse }) {
   const { t } = useSettings()
@@ -14,12 +31,18 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
   const q = query.trim().toLowerCase()
   const match = (text) => !q || text.toLowerCase().includes(q)
-  const currentTitle = messages[0]?.question
-  const chats = archive.filter((c) => match(c.title))
+
+  // Aktuellt samtal först, sedan historiken – grupperat per datum
+  const current = messages.length
+    ? { id: 'current', title: messages[0].question || messages[0].files?.[0]?.name, at: messages[messages.length - 1].at }
+    : null
+  const chats = [current, ...archive].filter((c) => c && match(c.title))
+  const groups = Object.keys(groupNames)
+    .map((g) => ({ g, items: chats.filter((c) => groupOf(c.at) === g) }))
+    .filter((x) => x.items.length)
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
   const foundProjects = projects.filter((p) => match(p.name))
-  const showCurrent = currentTitle && match(currentTitle)
-  const nothing = q && !showCurrent && !chats.length && !found.length && !foundProjects.length
+  const nothing = q && !chats.length && !found.length && !foundProjects.length
 
   // Chatten visas även när ett projekt är öppet i canvasen
   const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
@@ -28,126 +51,170 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
   const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); done() }
-  const open_ = (id) => { openChat(id); goHome(); done() }
+  const select = (c) => { if (c.id !== 'current') openChat(c.id); goHome(); done() }
 
   return (
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
         <button className="brand" onClick={startNew}>
           <span className="brand-mark" aria-hidden="true">my<i>.</i></span>
-          <span className="brand-name">My Brindesjö</span>
+          <span className="sr-only">{t('My Brindesjö – ny chatt', 'My Brindesjö – new chat')}</span>
         </button>
-        <button className="icon-btn ghost desktop-only" onClick={onCollapse}>
+        <button className="icon-btn desktop-only" onClick={onCollapse} title={t('Dölj sidopanelen', 'Hide sidebar')}>
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
-          <PanelIcon />
+          <Icon name="panel" />
         </button>
-        <button className="icon-btn ghost mobile-only" onClick={onClose}>
+        <button className="icon-btn mobile-only" onClick={onClose}>
           <span className="sr-only">{t('Stäng meny', 'Close menu')}</span>
-          <span aria-hidden="true">✕</span>
+          <Icon name="close" />
         </button>
       </div>
 
-      <button className="new-chat" onClick={startNew}>
-        <EditIcon /> {t('Ny chatt', 'New chat')}
+      <button className="side-action" onClick={startNew}>
+        <Icon name="edit" /> {t('Ny chatt', 'New chat')}
       </button>
-
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
-        <SearchIcon />
+        <Icon name="search" size={17} />
         <input
           id="side-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Sök i chattar', 'Search chats')}
+          placeholder={t('Sök', 'Search')}
           autoComplete="off"
         />
       </div>
-      {nothing && <p className="side-empty" role="status">{t('Inga träffar', 'No results')}</p>}
 
-      {(showCurrent || chats.length > 0) && (
-        <nav aria-label={t('Chattar', 'Chats')}>
-          <p className="sidebar-label">{t('Chattar', 'Chats')}</p>
-          <ul className="side-list">
-            {showCurrent && (
-              <li>
-                <button aria-current="true" onClick={() => { goHome(); done() }}>
-                  <span className="label">{currentTitle}</span>
-                </button>
-              </li>
-            )}
-            {chats.map((c) => (
-              <li key={c.id} className="chat-item">
-                <button onClick={() => open_(c.id)} disabled={busy}>
-                  <span className="label">{c.title}</span>
-                </button>
-                <button className="chat-delete" onClick={() => { deleteChat(c.id); document.getElementById('side-search')?.focus() }}>
-                  <span className="sr-only">{t('Ta bort chatten', 'Delete chat')} {c.title}</span>
-                  <span aria-hidden="true">✕</span>
-                </button>
-              </li>
+      <div className="sidebar-scroll">
+        {nothing && <p className="side-empty" role="status">{t('Inga träffar', 'No results')}</p>}
+
+        {groups.length > 0 && (
+          <nav aria-label={t('Chatthistorik', 'Chat history')}>
+            {groups.map(({ g, items }) => (
+              <section key={g} aria-labelledby={`grp-${g}`}>
+                <h2 id={`grp-${g}`} className="sidebar-label">{t(groupNames[g])}</h2>
+                <ul className="side-list">
+                  {items.map((c) => (
+                    <li key={c.id} className="chat-item">
+                      <button
+                        onClick={() => select(c)}
+                        aria-current={c.id === 'current' ? 'true' : undefined}
+                        disabled={busy && c.id !== 'current'}
+                      >
+                        <span className="label">{c.title}</span>
+                      </button>
+                      {c.id !== 'current' && (
+                        <button
+                          className="chat-delete"
+                          title={t('Ta bort', 'Delete')}
+                          onClick={() => { deleteChat(c.id); document.getElementById('side-search')?.focus() }}
+                        >
+                          <span className="sr-only">{t('Ta bort chatten', 'Delete chat')} {c.title}</span>
+                          <Icon name="trash" size={15} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
-        </nav>
-      )}
+          </nav>
+        )}
 
-      {found.length > 0 && (
-        <nav aria-label={t('Utforska', 'Explore')}>
-          <p className="sidebar-label">{t('Utforska', 'Explore')}</p>
-          <ul className="side-list">
-            {found.map((tp) => (
-              <li key={tp.id}>
-                <button onClick={() => askTopic(tp)} disabled={busy}>
-                  <span className="side-icon" aria-hidden="true">{tp.icon}</span>
-                  <span className="label">{t(tp.question)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+        {found.length > 0 && (
+          <nav aria-labelledby="side-explore">
+            <h2 id="side-explore" className="sidebar-label">{t('Utforska', 'Explore')}</h2>
+            <ul className="side-list">
+              {found.map((tp) => (
+                <li key={tp.id}>
+                  <button onClick={() => askTopic(tp)} disabled={busy}>
+                    <Icon name={tp.icon} size={17} />
+                    <span className="label">{t(tp.question)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
-      {foundProjects.length > 0 && (
-        <nav aria-label={t('Projekt', 'Projects')}>
-          <p className="sidebar-label">{t('Projekt', 'Projects')}</p>
-          <ul className="side-list">
-            {foundProjects.map((p) => (
-              <li key={p.slug}>
-                <Link to={`/projekt/${p.slug}`} onClick={onClose} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
-                  <span className="side-thumb" style={{ background: p.color }} aria-hidden="true">
-                    <img src={img(p.logo)} alt="" />
-                  </span>
-                  <span className="label">{p.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      <div className="sidebar-bottom">
-        <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
-        <div>
-          <p className="profile-name">My Brindesjö</p>
-          <p className="profile-role">UX/UI · Frontend · WCAG</p>
-        </div>
+        {foundProjects.length > 0 && (
+          <nav aria-labelledby="side-projects">
+            <h2 id="side-projects" className="sidebar-label">{t('Projekt', 'Projects')}</h2>
+            <ul className="side-list">
+              {foundProjects.map((p) => (
+                <li key={p.slug}>
+                  <Link to={`/projekt/${p.slug}`} onClick={onClose} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
+                    <span className="side-thumb" style={{ background: p.color }} aria-hidden="true">
+                      <img src={img(p.logo)} alt="" />
+                    </span>
+                    <span className="label">{p.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
+
+      <Profile />
     </aside>
   )
 }
 
-export const PanelIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-    <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
-  </svg>
-)
-const EditIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-  </svg>
-)
-const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-  </svg>
-)
+// Profil längst ned, med inställningar (tema och språk)
+function Profile() {
+  const { t, theme, lang, setTheme, setLang } = useSettings()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); ref.current?.querySelector('.profile-btn')?.focus() }
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey, true)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey, true) }
+  }, [open])
+
+  return (
+    <div className="sidebar-bottom" ref={ref}>
+      {open && (
+        <div id="settings" className="settings-pop">
+          <fieldset>
+            <legend>{t('Tema', 'Theme')}</legend>
+            <Choice name="theme" value="light" current={theme} onChange={setTheme} icon="sun" label={t('Ljust', 'Light')} />
+            <Choice name="theme" value="dark" current={theme} onChange={setTheme} icon="moon" label={t('Mörkt', 'Dark')} />
+          </fieldset>
+          <fieldset>
+            <legend>{t('Språk', 'Language')}</legend>
+            <Choice name="lang" value="sv" current={lang} onChange={setLang} icon="globe" label="Svenska" />
+            <Choice name="lang" value="en" current={lang} onChange={setLang} icon="globe" label="English" />
+          </fieldset>
+        </div>
+      )}
+      <button className="profile-btn" aria-expanded={open} aria-controls="settings" onClick={() => setOpen((v) => !v)}>
+        <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
+        <span className="profile-text">
+          <span className="profile-name">My Brindesjö</span>
+          <span className="profile-role">UX/UI · Frontend · WCAG</span>
+        </span>
+        <Icon name="settings" size={17} />
+        <span className="sr-only">– {t('inställningar', 'settings')}</span>
+      </button>
+    </div>
+  )
+}
+
+function Choice({ name, value, current, onChange, icon, label }) {
+  return (
+    <label className="choice">
+      <input type="radio" name={name} value={value} checked={current === value} onChange={() => onChange(value)} />
+      <Icon name={icon} size={16} />
+      <span>{label}</span>
+      <Icon name="check" size={16} style={{ marginLeft: 'auto' }} />
+    </label>
+  )
+}

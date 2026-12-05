@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useSettings } from './settings.jsx'
-import { fallback, findTopic } from './data/assistant.js'
+import { attachmentTopic, fallback, findTopic } from './data/assistant.js'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.
@@ -25,8 +25,8 @@ export function answerText(t, m) {
 
 export function ChatProvider({ children }) {
   const { t } = useSettings()
-  const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, topic, mode, status, count }
-  const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, messages }
+  const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count }
+  const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
   const nextId = useRef(1)
   const timer = useRef(null)
@@ -45,11 +45,13 @@ export function ChatProvider({ children }) {
     )
   }
 
-  const ask = useCallback((question, topic = findTopic(question)) => {
+  // files: [{ name, size }] – bara namn och storlek, filen läses aldrig
+  const ask = useCallback((question, topic, files = []) => {
     const q = question.trim()
-    if (!q || busy) return
+    if ((!q && !files.length) || busy) return
+    const match = topic ?? (q ? findTopic(q) : null) ?? (files.length ? attachmentTopic : null)
     const id = nextId.current++
-    setMessages((m) => [...m, { id, question: q, topic, mode, status: 'thinking', count: 0 }])
+    setMessages((m) => [...m, { id, question: q, files, topic: match, mode, status: 'thinking', count: 0, at: Date.now() }])
     startAnswer(id)
   }, [busy, mode])
 
@@ -70,7 +72,7 @@ export function ChatProvider({ children }) {
 
   // Fliktiteln följer samtalet
   useEffect(() => {
-    document.title = messages.length ? `${messages[0].question} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
+    document.title = messages[0]?.question ? `${messages[0].question} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
   }, [messages])
 
   const stop = () => {
@@ -82,7 +84,8 @@ export function ChatProvider({ children }) {
   const stash = (list) => {
     if (!list.length) return
     const done = list.map((m) => ({ ...m, status: 'done' }))
-    setArchive((a) => [{ id: `c${done[0].id}`, title: done[0].question, messages: done }, ...a])
+    const title = done[0].question || done[0].files?.[0]?.name || '…'
+    setArchive((a) => [{ id: `c${done[0].id}`, title, at: done[done.length - 1].at, messages: done }, ...a])
   }
 
   const newChat = () => {
