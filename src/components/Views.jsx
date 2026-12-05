@@ -120,18 +120,18 @@ function Experience() {
   return (
     <>
       <h3>{t('Arbetsliv', 'Work')}</h3>
-      <Table items={work} />
+      <Table items={work} label={t('Arbetsliv', 'Work')} />
       <h3>{t('Utbildning', 'Education')}</h3>
-      <Table items={education} />
+      <Table items={education} label={t('Utbildning', 'Education')} />
     </>
   )
 }
 
-function Table({ items }) {
+function Table({ items, label: name }) {
   const { t } = useSettings()
   const label = useLabel()
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={t('Tabell', 'Table')}>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={name}>
       <table>
         <thead>
           <tr>

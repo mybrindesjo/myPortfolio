@@ -1,0 +1,107 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+// Granska sidan mot WCAG 2.2 A och AA med axe
+async function audit(page, name) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze()
+  const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+  expect(summary, `Tillgänglighetsfel i läget "${name}"`).toEqual([])
+}
+
+const ask = async (page, text) => {
+  await page.locator('#ask-input').fill(text)
+  await page.locator('#ask-input').press('Enter')
+  await expect(page.locator('.actions-row').last()).toBeVisible()
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+})
+
+test('startsidan', async ({ page }) => {
+  await audit(page, 'startsidan')
+})
+
+test('mörkt läge', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('theme', 'dark'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await audit(page, 'mörkt läge')
+  await ask(page, 'Var har hon jobbat?')
+  await audit(page, 'mörkt läge med svar')
+})
+
+test('svar med tabeller, listor och kod', async ({ page }) => {
+  await ask(page, 'Var har hon jobbat och studerat?')
+  await ask(page, 'Vilka tekniker kan hon?')
+  await expect(page.locator('.code-block')).toBeVisible()
+  await audit(page, 'svar')
+})
+
+test('matchning mot jobbannons', async ({ page }) => {
+  await page.locator('.prompt-card', { hasText: 'Matcha' }).click()
+  await page.getByRole('button', { name: 'Prova med en exempelannons' }).click()
+  await expect(page.locator('.badge').first()).toBeVisible()
+  await audit(page, 'matchning')
+})
+
+test('inkognito och preferenser', async ({ page, isMobile }) => {
+  if (isMobile) await page.getByRole('button', { name: 'Öppna meny' }).click()
+  await page.getByRole('button', { name: 'Inkognito chatt' }).click()
+  await expect(page.locator('.notice')).toBeVisible()
+  await page.getByRole('button', { name: /Preferenser/ }).click()
+  await expect(page.getByRole('switch').first()).toBeVisible()
+  await audit(page, 'inkognito med preferenser')
+})
+
+test('projekt i canvas', async ({ page }) => {
+  await ask(page, 'Visa hennes projekt')
+  await page.locator('.attachment').first().click()
+  await expect(page.locator('#canvas-title')).toBeFocused()
+  await audit(page, 'canvas')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.canvas')).toHaveCount(0)
+})
+
+test('röntgenläge', async ({ page }) => {
+  await page.getByRole('button', { name: /Röntgen/ }).click()
+  await expect(page.locator('.xray-panel')).toBeVisible()
+  await audit(page, 'röntgenläge')
+})
+
+test.describe('tangentbord', () => {
+  test.skip(({ isMobile }) => isMobile, 'Tangentbordstester körs på desktop')
+
+  test('hoppa-länken leder till skrivfältet', async ({ page }) => {
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Hoppa till skrivfältet' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#ask-input')).toBeFocused()
+  })
+
+  test('"/" fokuserar skrivfältet och Enter skickar', async ({ page }) => {
+    await page.locator('body').press('/')
+    await expect(page.locator('#ask-input')).toBeFocused()
+    await page.keyboard.type('Vem är My?')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.exchange')).toHaveCount(1)
+  })
+
+  test('Esc stänger menyer och fokus går tillbaka', async ({ page }) => {
+    const model = page.locator('.model-btn')
+    await model.click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#model-list')).toHaveCount(0)
+    await expect(model).toBeFocused()
+
+    const profile = page.locator('.profile-btn')
+    await profile.click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#settings')).toHaveCount(0)
+    await expect(profile).toBeFocused()
+  })
+})
