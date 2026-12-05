@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useMatch } from 'react-router'
 import Sidebar, { PanelIcon } from './Sidebar.jsx'
+import ModelMenu from './ModelMenu.jsx'
+import ProjectPanel from '../pages/Project.jsx'
 import { useSettings } from '../settings.jsx'
 
-// Appskal i stil med ett AI-gränssnitt: sidopanel + samtalsyta
+// Appskal i stil med ett AI-gränssnitt: sidopanel + samtal + canvas
 export default function Layout() {
-  const { pathname } = useLocation()
   const { t, lang, theme, toggleLang, toggleTheme } = useSettings()
+  const projectMatch = useMatch('/projekt/:slug')
   const [open, setOpen] = useState(false) // mobilmeny
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
   useEffect(() => { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open') }, [collapsed])
-  useEffect(() => { if (pathname !== '/') window.scrollTo(0, 0) }, [pathname])
 
   // Stäng mobilmenyn med Esc
   useEffect(() => {
@@ -21,13 +22,16 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
+  const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
+
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
         {t('Hoppa till innehållet', 'Skip to content')}
       </a>
 
-      <Sidebar open={open} onClose={() => setOpen(false)} onCollapse={() => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }} />
+      <Sidebar open={open} onClose={() => setOpen(false)} onCollapse={collapse} />
       <div className="backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
 
       <div className="app-main">
@@ -37,14 +41,12 @@ export default function Layout() {
             <PanelIcon />
           </button>
           {collapsed && (
-            <button className="icon-btn ghost expand-toggle" onClick={() => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }}>
+            <button className="icon-btn ghost expand-toggle" onClick={expand}>
               <span className="sr-only">{t('Visa sidopanelen', 'Show sidebar')}</span>
               <PanelIcon />
             </button>
           )}
-          <p className="model">
-            My-assistenten <span className="model-tag">{t('Portfolio', 'Portfolio')}</span>
-          </p>
+          <ModelMenu />
           <div className="toggles">
             <button className="icon-btn ghost text" onClick={toggleLang} aria-label={t('Byt till engelska', 'Switch to Swedish')}>
               <span aria-hidden="true">{lang === 'sv' ? 'EN' : 'SV'}</span>
@@ -63,6 +65,8 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
     </div>
   )
 }

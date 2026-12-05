@@ -406,3 +406,97 @@ main { flex: 1; display: flex; flex-direction: column; }
 .side-list .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar > * { min-width: 0; }
 .side-list { grid-template-columns: minmax(0, 1fr); }
+
+/* =========================================================
+   Generella AI-funktioner
+   ========================================================= */
+
+/* Modellväljare */
+.model-menu { position: relative; margin-left: 0.25rem; }
+.model-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.6rem; border-radius: 10px;
+  font-weight: 600; font-size: 1rem; transition: background-color 0.15s;
+}
+.model-btn:hover, .model-btn[aria-expanded='true'] { background: var(--hover); }
+.model-btn svg { color: var(--muted); }
+.model-list {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: 280px; margin: 0; padding: 0.35rem;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.25);
+  animation: rise 0.15s ease both;
+}
+.model-option {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem;
+  padding: 0.55rem 0.7rem; border-radius: 10px; cursor: pointer; position: relative;
+}
+.model-option:hover:not(.is-disabled) { background: var(--soft); }
+.model-option input { position: absolute; opacity: 0; pointer-events: none; }
+.model-option:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: -2px; }
+.model-option > span:first-of-type { display: grid; }
+.model-name { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.92rem; }
+.model-desc { font-size: 0.8rem; color: var(--muted); }
+.model-check { visibility: hidden; color: var(--text); font-weight: 700; }
+.model-option:has(input:checked) .model-check { visibility: visible; }
+.model-option.is-disabled { cursor: not-allowed; opacity: 0.55; }
+.soon { padding: 0.05rem 0.4rem; border-radius: 6px; background: var(--soft); font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+
+/* Skrivfält med verktygsrad */
+.composer { flex-direction: column; align-items: stretch; gap: 0.15rem; padding: 0.65rem 0.6rem 0.55rem 1.1rem; border-radius: 24px; }
+.composer textarea { padding: 0.3rem 0.4rem 0.3rem 0; }
+.composer-bar { display: flex; align-items: center; gap: 0.3rem; }
+.composer-model { margin-right: auto; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--soft); font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.mic { width: 36px; height: 36px; justify-content: center; padding: 0; border-radius: 50%; }
+.composer.is-listening { border-color: #d9534f; box-shadow: 0 0 0 4px rgb(217 83 79 / 0.15); }
+.composer.is-listening .mic { background: #d9534f; color: #fff; }
+.kbd-hint kbd {
+  display: inline-block; padding: 0 0.35rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+  font-family: var(--mono); font-size: 0.7rem; line-height: 1.5;
+}
+@media (max-width: 600px) { .kbd-hint { display: none; } }
+
+/* Svarsåtgärder */
+.actions-row { align-items: center; flex-wrap: wrap; gap: 0.1rem; }
+.icon-action { min-width: 30px; height: 30px; justify-content: center; }
+.icon-action[aria-pressed='true'] { background: var(--soft); color: var(--text); }
+.action-status { margin-left: 0.4rem; font-size: 0.78rem; color: var(--muted); }
+
+/* Sök i sidopanelen */
+.side-search {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0.15rem 0 0.25rem; padding: 0 0.65rem; border-radius: 10px;
+  color: var(--muted); transition: background-color 0.15s;
+}
+.side-search:focus-within { background: var(--hover); }
+.side-search input {
+  flex: 1; min-width: 0; padding: 0.5rem 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem;
+}
+.side-search input:focus-visible { outline: none; }
+.side-search:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: -2px; }
+.side-search input::placeholder { color: var(--muted); }
+.side-empty { margin: 0.5rem 0.65rem; font-size: 0.85rem; color: var(--muted); }
+
+/* Canvas för projekt */
+.app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr) min(600px, 46vw); }
+.app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr) min(640px, 50vw); }
+.canvas {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); background: var(--surface); animation: slide-in 0.3s ease both;
+}
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
+.canvas-bar { display: flex; align-items: center; justify-content: space-between; height: var(--topbar); padding: 0 0.75rem 0 1.25rem; border-bottom: 1px solid var(--line); flex: none; }
+.canvas-kind { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.canvas-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem 1.5rem 3rem; }
+.canvas h2 { font-size: 1.6rem; margin: 0; }
+.canvas h2:focus { outline: none; }
+.canvas h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.1rem; }
+.canvas .case-section { margin-top: 1.25rem; padding-top: 1.5rem; }
+.canvas .gallery { grid-template-columns: 1fr 1fr; }
+.canvas .tags { margin-bottom: 0.5rem; }
+
+@media (max-width: 1100px) {
+  .app.has-canvas, .app.has-canvas.is-collapsed { grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+  .app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+  .canvas { position: fixed; inset: 0 0 0 auto; z-index: 50; width: min(100%, 640px); box-shadow: -20px 0 60px rgb(0 0 0 / 0.2); }
+}
+@media (max-width: 900px) {
+  .app.has-canvas, .app.has-canvas.is-collapsed { grid-template-columns: 1fr; }
+  .canvas { width: 100%; }
+}
