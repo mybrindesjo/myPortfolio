@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="My Brindesjö – UX/UI-designer och frontendutvecklare." />
+    <meta name="theme-color" content="#1f3d2b" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>My Brindesjö – UX/UI-designer & frontendutvecklare</title>
+    <script>
+      // Sätt tema innan sidan ritas så att den inte blinkar vid mörkt läge
+      try {
+        var t = localStorage.getItem('theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

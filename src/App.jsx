@@ -1,0 +1,23 @@
+import { HashRouter, Routes, Route } from 'react-router'
+import { SettingsProvider } from './settings.jsx'
+import Layout from './components/Layout.jsx'
+import Home from './pages/Home.jsx'
+import Project from './pages/Project.jsx'
+import NotFound from './pages/NotFound.jsx'
+
+// HashRouter (#/projekt/stalltid) fungerar på GitHub Pages utan serverinställningar.
+export default function App() {
+  return (
+    <SettingsProvider>
+      <HashRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="projekt/:slug" element={<Project />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </SettingsProvider>
+  )
+}
