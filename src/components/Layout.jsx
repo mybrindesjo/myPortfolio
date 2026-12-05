@@ -3,6 +3,7 @@ import { Outlet, useMatch } from 'react-router'
 import Sidebar from './Sidebar.jsx'
 import ModelMenu from './ModelMenu.jsx'
 import Icon from './Icon.jsx'
+import XRay from './XRay.jsx'
 import ProjectPanel from '../pages/Project.jsx'
 import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
@@ -10,7 +11,7 @@ import { topicById } from '../data/assistant.js'
 
 // Appskal: sidopanel + samtal + canvas för projekt
 export default function Layout() {
-  const { t } = useSettings()
+  const { t, xray, setXray } = useSettings()
   const projectMatch = useMatch('/projekt/:slug')
   const { messages } = useChat()
   const [toast, setToast] = useState('')
@@ -65,6 +66,9 @@ export default function Layout() {
             </button>
           )}
           <ModelMenu />
+          <button className="share-btn xray-btn" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
+            <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
+          </button>
           {messages.length > 0 && (
             <button className="share-btn" onClick={share}>
               <Icon name="share" size={16} /> <span className="share-label">{t('Dela', 'Share')}</span>
@@ -78,6 +82,7 @@ export default function Layout() {
       </div>
 
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
+      {xray && <XRay />}
       <div className={`toast${toast ? ' is-visible' : ''}`} role="status">{toast}</div>
     </div>
   )

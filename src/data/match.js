@@ -1,0 +1,208 @@
+// Matchning mot en jobbannons. Allt körs lokalt i webbläsaren:
+// annonsen jämförs med nyckelord för Mys kompetenser – inget skickas eller sparas.
+// Bevisen bygger bara på det som står i hennes CV och case.
+
+const competences = [
+  {
+    id: 'ux',
+    label: { sv: 'UX och användarbehov', en: 'UX and user needs' },
+    keywords: ['ux', 'user experience', 'användarupplevelse', 'användarcentr', 'user-cent', 'user cent', 'användarbehov', 'user needs', 'user research', 'användarresearch', 'användbarhet', 'usability', 'användartest', 'user test'],
+    evidence: { sv: 'Expertgranskning av Ragnar och användartester i BuildBoard.', en: 'Expert review of Ragnar and usability testing in BuildBoard.' },
+    link: { project: 'buildboard' },
+  },
+  {
+    id: 'ui',
+    label: { sv: 'UI, interaktionsdesign och prototyper', en: 'UI, interaction design and prototyping' },
+    keywords: ['ui', 'gränssnitt', 'interface', 'interaktionsdesign', 'interaction design', 'visuell design', 'visual design', 'wirefram', 'prototyp', 'prototyping'],
+    evidence: { sv: 'Wireframes, prototyper och visuell design för Stalltid och BuildBoard.', en: 'Wireframes, prototypes and visual design for Stalltid and BuildBoard.' },
+    link: { project: 'stalltid' },
+  },
+  {
+    id: 'figma',
+    label: { sv: 'Figma', en: 'Figma' },
+    keywords: ['figma'],
+    evidence: { sv: 'Figma i alla designprojekt, även Figma Make. Ragnars nya gränssnitt designades i Figma.', en: 'Figma in every design project, including Figma Make. Ragnar’s new interface was designed in Figma.' },
+    link: { project: 'stalltid' },
+  },
+  {
+    id: 'designsystem',
+    label: { sv: 'Designsystem', en: 'Design systems' },
+    keywords: ['designsystem', 'design system', 'komponentbibliotek', 'component librar'],
+    evidence: { sv: 'Designsystem finns bland hennes kompetenser. Ragnar fick en enhetlig komponentstruktur.', en: 'Design systems are among her skills. Ragnar got a consistent component structure.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'a11y',
+    label: { sv: 'Tillgänglighet (WCAG)', en: 'Accessibility (WCAG)' },
+    keywords: ['wcag', 'tillgänglig', 'accessib', 'a11y', 'dos-lag', 'skärmläsar', 'screen reader', 'inkluder', 'inclusive', 'universell utformning'],
+    evidence: { sv: 'WCAG-granskning och åtgärdsplan för Ragnar, plus tangentbords- och skärmläsarstöd.', en: 'WCAG audit and action plan for Ragnar, plus keyboard and screen reader support.' },
+    link: { topic: 'principles' },
+  },
+  {
+    id: 'ai',
+    label: { sv: 'AI och UX för AI', en: 'AI and UX for AI' },
+    keywords: ['ai', 'artificiell intelligens', 'artificial intelligence', 'llm', 'språkmodell', 'language model', 'genai', 'generativ', 'generative', 'prompt', 'chatbot', 'maskininlärning', 'machine learning'],
+    evidence: { sv: 'Frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb.', en: 'Frontend for the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab.' },
+    link: { topic: 'ragnar' },
+  },
+  {
+    id: 'react',
+    label: { sv: 'React', en: 'React' },
+    keywords: ['react'],
+    evidence: { sv: 'Ragnar är byggt i React, liksom Todo App och den här portfolion.', en: 'Ragnar is built in React, as are Todo App and this portfolio.' },
+    link: { topic: 'ragnar' },
+  },
+  {
+    id: 'ts',
+    label: { sv: 'TypeScript', en: 'TypeScript' },
+    keywords: ['typescript', 'ts'],
+    evidence: { sv: 'Ragnars frontend är skriven i TypeScript.', en: 'Ragnar’s frontend is written in TypeScript.' },
+    link: { topic: 'ragnar' },
+  },
+  {
+    id: 'web',
+    label: { sv: 'HTML, CSS och JavaScript', en: 'HTML, CSS and JavaScript' },
+    keywords: ['html', 'css', 'javascript', 'js', 'frontend', 'front-end', 'webbutveckl', 'web develop'],
+    evidence: { sv: 'Grunden i alla hennes utvecklingsprojekt, från första portfolion till Ragnar.', en: 'The foundation of all her development projects, from her first portfolio to Ragnar.' },
+    link: { project: 'first-portfolio' },
+  },
+  {
+    id: 'responsive',
+    label: { sv: 'Responsiv design', en: 'Responsive design' },
+    keywords: ['responsiv', 'responsive', 'mobile first', 'mobil först'],
+    evidence: { sv: 'Responsiva gränssnitt i alla webbprojekt.', en: 'Responsive interfaces in every web project.' },
+    link: { project: 'first-portfolio' },
+  },
+  {
+    id: 'tailwind',
+    label: { sv: 'Tailwind', en: 'Tailwind' },
+    keywords: ['tailwind'],
+    evidence: { sv: 'Tailwind finns bland hennes frontendkompetenser.', en: 'Tailwind is among her frontend skills.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'reactnative',
+    label: { sv: 'React Native', en: 'React Native' },
+    keywords: ['react native'],
+    evidence: { sv: 'React Native finns bland hennes frontendkompetenser.', en: 'React Native is among her frontend skills.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'node',
+    label: { sv: 'Node.js', en: 'Node.js' },
+    keywords: ['node.js', 'nodejs', 'node'],
+    evidence: { sv: 'Node.js finns bland hennes kompetenser.', en: 'Node.js is among her skills.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'api',
+    label: { sv: 'API-integration', en: 'API integration' },
+    keywords: ['api', 'rest-api', 'rest api', 'restful', 'graphql'],
+    evidence: { sv: 'API-integration finns bland hennes kompetenser och i Ragnar-caset.', en: 'API integration is among her skills and part of the Ragnar case.' },
+    link: { topic: 'ragnar' },
+  },
+  {
+    id: 'git',
+    label: { sv: 'Git och versionshantering', en: 'Git and version control' },
+    keywords: ['git', 'github', 'gitlab', 'versionshanter', 'version control'],
+    evidence: { sv: 'Git, GitHub och GitLab i det dagliga arbetet.', en: 'Git, GitHub and GitLab in daily work.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'agile',
+    label: { sv: 'Agilt arbete', en: 'Agile' },
+    keywords: ['agil', 'agile', 'scrum', 'kanban', 'sprint'],
+    evidence: { sv: 'Agilt, iterativt arbete i Jordbruksverkets AI-labb.', en: 'Agile, iterative work in the Swedish Board of Agriculture’s AI lab.' },
+    link: { topic: 'experience' },
+  },
+  {
+    id: 'collab',
+    label: { sv: 'Samarbete och kommunikation', en: 'Collaboration and communication' },
+    keywords: ['samarbet', 'collaborat', 'tvärfunktion', 'cross-functional', 'kommunikat', 'communicat', 'stakeholder', 'intressent'],
+    evidence: { sv: 'Tvärfunktionellt samarbete och handledning – och erfarenhet från landslagsmiljö.', en: 'Cross-functional teamwork and mentoring – and experience from a national team environment.' },
+    link: { topic: 'background' },
+  },
+  {
+    id: 'public',
+    label: { sv: 'Offentlig sektor', en: 'Public sector' },
+    keywords: ['offentlig', 'myndighet', 'public sector', 'government', 'kommunal', 'kommunen', 'kommuner', 'regionen', 'region '],
+    evidence: { sv: 'Arbetar på en statlig myndighet, Jordbruksverket.', en: 'Works at a government agency, the Swedish Board of Agriculture.' },
+    link: { topic: 'experience' },
+  },
+  {
+    id: 'docs',
+    label: { sv: 'Kravställning och dokumentation', en: 'Requirements and documentation' },
+    keywords: ['kravställ', 'requirements gathering', 'requirement analysis', 'dokumentation', 'documentation'],
+    evidence: { sv: 'Kravställning och dokumentation, t.ex. WCAG-åtgärdsplanen för Ragnar.', en: 'Requirements and documentation, e.g. the WCAG action plan for Ragnar.' },
+    link: { topic: 'principles' },
+  },
+  {
+    id: 'security',
+    partial: true,
+    label: { sv: 'DevOps och säkerhet', en: 'DevOps and security' },
+    keywords: ['devsecops', 'devops', 'ci/cd', 'säkerhet', 'security'],
+    evidence: { sv: 'Läser DevSecOps med säkerhetsinriktning på halvfart.', en: 'Studying DevSecOps with a security focus part-time.' },
+    link: { topic: 'experience' },
+  },
+  {
+    id: 'python',
+    partial: true,
+    label: { sv: 'Python', en: 'Python' },
+    keywords: ['python'],
+    evidence: { sv: 'Grundläggande kunskaper i Python.', en: 'Basic knowledge of Python.' },
+    link: { topic: 'skills' },
+  },
+  {
+    id: 'lang',
+    label: { sv: 'Svenska och engelska', en: 'Swedish and English' },
+    keywords: ['svenska', 'swedish', 'engelska', 'english'],
+    evidence: { sv: 'Svenska som modersmål, goda kunskaper i engelska.', en: 'Native Swedish, proficient English.' },
+    link: { topic: 'skills' },
+  },
+]
+
+// Vanliga krav som inte nämns i Mys CV – visas ärligt som luckor
+const gaps = ['Angular', 'Vue', 'Svelte', 'Java', 'C#', '.NET', 'PHP', 'Kotlin', 'Swift', 'Flutter', 'AWS', 'Azure', 'Kubernetes', 'Adobe XD', 'Sketch']
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// Korta ord (ui, ai, ts, js) måste vara hela ord, längre får vara början på ett ord
+const hit = (text, kw) => {
+  const tail = kw.length <= 3 || /[^\p{L}]$/u.test(kw) ? '(?![\\p{L}\\p{N}])' : ''
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${esc(kw)}${tail}`, 'iu').test(text)
+}
+
+const signals = ['vi söker', 'du är', 'du har', 'meriterande', 'kvalifikation', 'arbetsuppgifter', 'tjänsten', 'we are looking', 'you have', 'you are', 'requirements', 'qualifications', 'responsibilities', 'nice to have', 'the role']
+
+export function analyzeJobAd(text) {
+  const found = competences.filter((c) => c.keywords.some((k) => hit(text, k)))
+  const missing = gaps.filter((g) => hit(text, g.toLowerCase()))
+  const senior = /senior|\b([3-9]|1\d)\+?\s*(års|år |years)/i.test(text)
+  const full = found.filter((c) => !c.partial).length
+  const partial = found.filter((c) => c.partial).length
+
+  const answer = {
+    sv: found.length
+      ? `Jag hittade ${found.length + missing.length} kompetenser i annonsen. My har erfarenhet av ${full}${partial ? `, delvis av ${partial}` : ''}${missing.length ? ` och ${missing.length} nämns inte i hennes CV` : ''}. Här är genomgången – jämförelsen görs i din webbläsare och inget skickas eller sparas.`
+      : 'Jag hittade inga tydliga kompetenskrav i texten. Prova att klistra in hela annonsen, gärna med avsnitten om krav och meriter.',
+    en: found.length
+      ? `I found ${found.length + missing.length} skills in the job ad. My has experience of ${full}${partial ? `, partly of ${partial}` : ''}${missing.length ? ` and ${missing.length} are not mentioned in her CV` : ''}. Here is the breakdown – the comparison runs in your browser and nothing is sent or stored.`
+      : 'I couldn’t find any clear skill requirements in the text. Try pasting the whole job ad, including the requirements section.',
+  }
+
+  return { found, missing, senior, answer }
+}
+
+// Är texten en jobbannons? Lång text med typiska annonsord eller flera kompetenser.
+export function isJobAd(text) {
+  if (text.length < 160) return false
+  const lower = text.toLowerCase()
+  const signal = signals.some((s) => lower.includes(s))
+  const count = competences.filter((c) => c.keywords.some((k) => hit(text, k))).length
+  return signal ? count >= 2 : count >= 4
+}
+
+// Exempelannons för den som vill prova (påhittad)
+export const sampleAd = {
+  sv: 'UX/UI-designer till digitala tjänster i offentlig sektor. Vi söker dig som har erfarenhet av användarcentrerad design, prototyper i Figma och användartester. Du har goda kunskaper om tillgänglighet och WCAG samt erfarenhet av frontendutveckling i React och TypeScript. Meriterande är erfarenhet av AI-tjänster, designsystem, agilt arbete och Angular.',
+  en: 'UX/UI designer for digital public sector services. We are looking for someone with experience of user-centred design, prototyping in Figma and usability testing. You have solid knowledge of accessibility and WCAG and experience of frontend development in React and TypeScript. Nice to have: experience of AI services, design systems, agile work and Angular.',
+}

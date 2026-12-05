@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useSettings } from './settings.jsx'
-import { attachmentTopic, fallback, findTopic } from './data/assistant.js'
+import { attachmentTopic, fallback, findTopic, matchTopic } from './data/assistant.js'
+import { analyzeJobAd, isJobAd } from './data/match.js'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.
@@ -42,7 +43,7 @@ export const CONTEXT_LIMIT = 4000
 
 // Texten som ska visas för ett svar, beroende på modell
 export function answerText(t, m) {
-  const full = t((m.topic ?? fallback).answer)
+  const full = t(m.answer ?? (m.topic ?? fallback).answer)
   if (m.mode !== 'mini') return full
   return full.split(/(?<=[.!?])\s/)[0]
 }
@@ -80,9 +81,16 @@ export function ChatProvider({ children }) {
   const ask = useCallback((question, topic, files = []) => {
     const q = question.trim()
     if ((!q && !files.length) || busy) return
-    const match = topic ?? (q ? findTopic(q) : null) ?? (files.length ? attachmentTopic : null)
     const id = nextId.current++
-    setMessages((m) => [...m, { id, question: q, files, topic: match, mode, status: 'thinking', count: 0, at: Date.now() }])
+    const msg = { id, question: q, files, mode, status: 'thinking', count: 0, at: Date.now() }
+    // En inklistrad jobbannons jämförs med Mys kompetenser
+    if (!topic && isJobAd(q)) {
+      const result = analyzeJobAd(q)
+      Object.assign(msg, { topic: matchTopic, match: result, answer: result.answer })
+    } else {
+      msg.topic = topic ?? (q ? findTopic(q) : null) ?? (files.length ? attachmentTopic : null)
+    }
+    setMessages((m) => [...m, msg])
     startAnswer(id)
   }, [busy, mode])
 
@@ -115,7 +123,8 @@ export function ChatProvider({ children }) {
 
   // Fliktiteln följer samtalet
   useEffect(() => {
-    document.title = messages[0]?.question ? `${messages[0].question} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
+    const q = messages[0]?.question
+    document.title = q ? `${q.length > 50 ? `${q.slice(0, 50)}…` : q} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
   }, [messages])
 
   const stop = () => {

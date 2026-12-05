@@ -136,6 +136,23 @@ const fileSize = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))}
 
 const dateFmt = (at, lang) => new Date(at).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
 
+// Långa meddelanden (t.ex. en inklistrad annons) fälls ihop
+function Bubble({ text }) {
+  const { t } = useSettings()
+  const [open, setOpen] = useState(false)
+  const long = text.length > 320
+  return (
+    <div className="bubble">
+      <p>{long && !open ? `${text.slice(0, 280).trim()}…` : text}</p>
+      {long && (
+        <button className="bubble-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? t('Visa mindre', 'Show less') : t('Visa hela', 'Show all')}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Message({ m, isLast, ref, onAsk }) {
   const { t, lang } = useSettings()
   const { prefs } = useChat()
@@ -165,7 +182,7 @@ function Message({ m, isLast, ref, onAsk }) {
             ))}
           </ul>
         )}
-        {m.question && <p className="bubble">{m.question}</p>}
+        {m.question && <Bubble text={m.question} />}
       </div>
       <div className="msg-bot">
         <span className="avatar" aria-hidden="true"><Icon name="star" size={15} /></span>
@@ -182,7 +199,7 @@ function Message({ m, isLast, ref, onAsk }) {
                 <span className="sr-only">{full}</span>
                 <span aria-hidden="true">{shown}{m.status === 'streaming' && <span className="caret" />}</span>
               </p>
-              {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} />}
+              {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
               {done && <Actions text={full} isLast={isLast} />}
               {done && isLast && prefs.followUps && (
                 <ul className="follow-ups" aria-label={t('Föreslagna följdfrågor', 'Suggested follow-up questions')}>
@@ -341,6 +358,7 @@ function Composer({ inputRef }) {
   return (
     <div className="composer-wrap">
       <form
+        aria-label={t('Skriv meddelande', 'Write a message')}
         className={`composer${listening ? ' is-listening' : ''}`}
         onSubmit={(e) => { e.preventDefault(); send() }}
         onDragOver={(e) => e.preventDefault()}
@@ -375,7 +393,7 @@ function Composer({ inputRef }) {
           }}
           placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga vad som helst om My', 'Ask anything about My')}
           aria-describedby="composer-hint"
-          maxLength={500}
+          maxLength={8000}
         />
         <div className="composer-bar">
           <input

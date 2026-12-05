@@ -96,7 +96,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
         {groups.length > 0 && (
           <nav aria-label={t('Chatthistorik', 'Chat history')}>
             {groups.map(({ g, items }) => (
-              <section key={g} aria-labelledby={`grp-${g}`}>
+              <div key={g} role="group" aria-labelledby={`grp-${g}`}>
                 <h2 id={`grp-${g}`} className="sidebar-label">{t(groupNames[g])}</h2>
                 <ul className="side-list">
                   {items.map((c) => (
@@ -121,7 +121,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </div>
             ))}
           </nav>
         )}

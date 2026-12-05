@@ -111,6 +111,30 @@ export const topics = [
     followUps: ['who', 'projects'],
   },
   {
+    id: 'match',
+    icon: 'match',
+    question: { sv: 'Matcha mot en jobbannons', en: 'Match against a job ad' },
+    keywords: ['matcha', 'match', 'jobbannons', 'annons', 'job ad', 'job posting', 'passar hon', 'is she a fit', 'rekryter', 'recruit'],
+    answer: {
+      sv: 'Klistra in en jobbannons i skrivfältet, så jämför jag kraven med Mys erfarenhet – med bevis för varje kompetens och ärliga luckor. Allt sker i din webbläsare, inget skickas eller sparas.',
+      en: "Paste a job ad into the message field and I'll compare the requirements with My's experience – with evidence for each skill and honest gaps. Everything happens in your browser; nothing is sent or stored.",
+    },
+    view: 'matchIntro',
+    followUps: ['skills', 'contact'],
+  },
+  {
+    id: 'xray',
+    icon: 'scan',
+    question: { sv: 'Hur är sidan byggd?', en: 'How is this site built?' },
+    keywords: ['byggd', 'built', 'röntgen', 'x-ray', 'xray', 'landmärk', 'landmark', 'tabbordning', 'tab order', 'rubrikstruktur', 'heading structure', 'hur är sidan', 'this site'],
+    answer: {
+      sv: 'Sidan är byggd i React och Vite, med tillgänglighet från början: landmärken, en logisk rubrikstruktur, tydlig tabbordning och skärmläsarstöd. Slå på röntgenläget så ser du strukturen ovanpå gränssnittet – precis som en skärmläsare uppfattar den.',
+      en: 'The site is built with React and Vite, with accessibility from the start: landmarks, a logical heading structure, a clear tab order and screen reader support. Turn on X-ray mode to see the structure on top of the interface – the way a screen reader perceives it.',
+    },
+    view: 'xray',
+    followUps: ['principles', 'skills'],
+  },
+  {
     id: 'about-bot',
     icon: 'help',
     question: { sv: 'Är du en riktig AI?', en: 'Are you a real AI?' },
@@ -148,9 +172,12 @@ export const attachmentTopic = {
 export const starters = [
   { id: 'who', blurb: { sv: 'En kort presentation', en: 'A short introduction' } },
   { id: 'ragnar', blurb: { sv: 'AI-assistenten Ragnar', en: 'The AI assistant Ragnar' } },
+  { id: 'match', blurb: { sv: 'Passar hon för er tjänst?', en: 'Is she a fit for your role?' } },
   { id: 'projects', blurb: { sv: 'Fall från idé till kod', en: 'Cases from idea to code' } },
-  { id: 'background', blurb: { sv: 'Från stallet till UX', en: 'From the stables to UX' } },
 ]
+
+// Svar på en inklistrad jobbannons (texten räknas ut i src/data/match.js)
+export const matchTopic = { id: 'match-result', view: 'match', followUps: ['contact', 'ragnar'] }
 
 // Hitta det ämne som matchar flest (och längst) nyckelord
 export function findTopic(text) {
