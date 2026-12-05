@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
 import Reveal from '../components/Reveal.jsx'
 import ProjectCard from '../components/ProjectCard.jsx'
+import AskMe from '../components/AskMe.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups, marquee,
 } from '../data/profile.js'
@@ -26,6 +27,9 @@ export default function Home() {
               {t(profile.now)}
             </p>
             <h1 id="hero-title">
+              <span className="hero-prompt" aria-hidden="true">
+                <span className="hero-prompt-q">{t('Vem är du?', 'Who are you?')}</span>
+              </span>
               <span className="hero-hi">{t('Hej, jag heter', "Hi, I'm")}</span>
               My Brindesjö<span className="accent">.</span>
             </h1>
@@ -84,6 +88,9 @@ export default function Home() {
           {paused ? t('Starta animationer', 'Play animations') : t('Pausa animationer', 'Pause animations')}
         </button>
       </div>
+
+      {/* ---------- Chattassistent ---------- */}
+      <AskMe paused={paused} />
 
       {/* ---------- Prioriteringar ---------- */}
       <section className="section container principles" aria-labelledby="principles-title">

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useSettings } from '../settings.jsx'
 
 const sections = [
+  { id: 'fraga', sv: 'Fråga My', en: 'Ask My' },
   { id: 'case', sv: 'Case', en: 'Case' },
   { id: 'projekt', sv: 'Projekt', en: 'Projects' },
   { id: 'om-mig', sv: 'Om mig', en: 'About' },
