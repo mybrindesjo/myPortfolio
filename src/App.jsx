@@ -1,5 +1,6 @@
 import { HashRouter, Routes, Route } from 'react-router'
 import { SettingsProvider } from './settings.jsx'
+import { ChatProvider } from './chat.jsx'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Project from './pages/Project.jsx'
@@ -9,6 +10,7 @@ import NotFound from './pages/NotFound.jsx'
 export default function App() {
   return (
     <SettingsProvider>
+      <ChatProvider>
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -18,6 +20,7 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </ChatProvider>
     </SettingsProvider>
   )
 }

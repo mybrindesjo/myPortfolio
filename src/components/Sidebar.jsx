@@ -1,82 +1,83 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
+import { useChat } from '../chat.jsx'
 import { projects } from '../data/projects.js'
-import { socials } from '../data/profile.js'
+import { topics } from '../data/assistant.js'
 
-// Sektionerna på startsidan, listade som "konversationer"
-export const chats = [
-  { id: 'start', sv: 'Vem är My?', en: 'Who is My?' },
-  { id: 'arbetssatt', sv: 'Hur arbetar du?', en: 'How do you work?' },
-  { id: 'case', sv: 'AI för alla – Ragnar', en: 'AI for everyone – Ragnar' },
-  { id: 'projekt', sv: 'Visa dina projekt', en: 'Show your projects' },
-  { id: 'om-mig', sv: 'Från stall till skärm', en: 'From stable to screen' },
-  { id: 'erfarenhet', sv: 'Erfarenhet & utbildning', en: 'Experience & education' },
-  { id: 'kompetenser', sv: 'Kompetenser', en: 'Skills' },
-  { id: 'kontakt', sv: 'Hur når jag dig?', en: 'How do I reach you?' },
-]
-
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open, onClose, onCollapse }) {
   const { t } = useSettings()
+  const { messages, ask, reset, busy } = useChat()
   const { pathname } = useLocation()
-  const [active, setActive] = useState('start')
+  const navigate = useNavigate()
 
-  // Markera den sektion som syns just nu
-  useEffect(() => {
-    if (pathname !== '/' || !('IntersectionObserver' in window)) return
-    const els = chats.map((c) => document.getElementById(c.id)).filter(Boolean)
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-40% 0px -55% 0px' }
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [pathname])
+  const goHome = () => { if (pathname !== '/') navigate('/') }
+  const focusInput = () => setTimeout(() => document.getElementById('ask-input')?.focus({ preventScroll: true }), 50)
+
+  const newChat = () => { reset(); goHome(); onClose(); focusInput() }
+  const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); onClose(); focusInput() }
+  const jumpTo = (id) => {
+    goHome(); onClose()
+    setTimeout(() => document.getElementById(`fraga-${id}`)?.scrollIntoView({ behavior: 'smooth' }), 60)
+  }
 
   return (
-    <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Konversationer', 'Conversations')}>
+    <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
-        <Link to="/" className="brand" onClick={onClose}>
+        <button className="brand" onClick={newChat}>
           <span className="brand-mark" aria-hidden="true">my<i>.</i></span>
           <span className="brand-name">My Brindesjö</span>
-        </Link>
-        <button className="sidebar-close" onClick={onClose}>
+        </button>
+        <button className="icon-btn ghost desktop-only" onClick={onCollapse}>
+          <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
+          <PanelIcon />
+        </button>
+        <button className="icon-btn ghost mobile-only" onClick={onClose}>
           <span className="sr-only">{t('Stäng meny', 'Close menu')}</span>
           <span aria-hidden="true">✕</span>
         </button>
       </div>
 
-      <Link className="new-chat" to="/" state={{ reset: Date.now() }}>
-        <span aria-hidden="true">＋</span> {t('Ny chatt', 'New chat')}
-      </Link>
+      <button className="new-chat" onClick={newChat}>
+        <PlusIcon /> {t('Ny chatt', 'New chat')}
+      </button>
 
-      <nav aria-label={t('Startsidans delar', 'Sections of the start page')}>
-        <p className="sidebar-label">{t('Idag', 'Today')}</p>
-        <ul className="chat-list">
-          {chats.map((c) => (
-            <li key={c.id}>
-              <Link
-                to="/"
-                state={{ section: c.id, at: Date.now() }}
-                aria-current={pathname === '/' && active === c.id ? 'location' : undefined}
-              >
-                <ChatIcon /> {t(c.sv, c.en)}
-              </Link>
+      {messages.length > 0 && (
+        <nav aria-label={t('Historik', 'History')}>
+          <p className="sidebar-label">{t('Den här chatten', 'This chat')}</p>
+          <ul className="side-list">
+            {messages.map((m) => (
+              <li key={m.id}>
+                <button onClick={() => jumpTo(m.id)}><span className="label">{m.question}</span></button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <nav aria-label={t('Utforska', 'Explore')}>
+        <p className="sidebar-label">{t('Utforska', 'Explore')}</p>
+        <ul className="side-list">
+          {topics.filter((tp) => tp.id !== 'about-bot').map((tp) => (
+            <li key={tp.id}>
+              <button onClick={() => askTopic(tp)} disabled={busy}>
+                <span className="side-icon" aria-hidden="true">{tp.icon}</span>
+                <span className="label">{t(tp.question)}</span>
+              </button>
             </li>
           ))}
         </ul>
       </nav>
 
       <nav aria-label={t('Projekt', 'Projects')}>
-        <p className="sidebar-label">{t('Tidigare projekt', 'Previous projects')}</p>
-        <ul className="chat-list">
+        <p className="sidebar-label">{t('Projekt', 'Projects')}</p>
+        <ul className="side-list">
           {projects.map((p) => (
             <li key={p.slug}>
-              <Link to={`/projekt/${p.slug}`} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
-                <span className="chat-logo" style={{ background: p.color }} aria-hidden="true">
+              <Link to={`/projekt/${p.slug}`} onClick={onClose} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
+                <span className="side-thumb" style={{ background: p.color }} aria-hidden="true">
                   <img src={img(p.logo)} alt="" />
                 </span>
-                {p.name}
+                <span className="label">{p.name}</span>
               </Link>
             </li>
           ))}
@@ -84,29 +85,23 @@ export default function Sidebar({ open, onClose }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <ul className="sidebar-socials">
-          {socials.map((s) => (
-            <li key={s.href}>
-              <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-                {t(s.name, s.nameEn ?? s.name)}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="profile">
-          <img src={img('Me/profilePicture.webp')} alt="" width="36" height="36" />
-          <div>
-            <p className="profile-name">My Brindesjö</p>
-            <p className="profile-role">{t('UX/UI & frontend', 'UX/UI & frontend')}</p>
-          </div>
+        <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
+        <div>
+          <p className="profile-name">My Brindesjö</p>
+          <p className="profile-role">UX/UI · Frontend</p>
         </div>
       </div>
     </aside>
   )
 }
 
-const ChatIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-    <path d="M4 5h16v11H9l-5 4V5Z" />
+export const PanelIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
+  </svg>
+)
+const PlusIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M12 5v14M5 12h14" />
   </svg>
 )
