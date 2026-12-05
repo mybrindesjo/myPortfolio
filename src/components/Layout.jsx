@@ -4,11 +4,27 @@ import Sidebar, { PanelIcon } from './Sidebar.jsx'
 import ModelMenu from './ModelMenu.jsx'
 import ProjectPanel from '../pages/Project.jsx'
 import { useSettings } from '../settings.jsx'
+import { useChat } from '../chat.jsx'
 
 // Appskal i stil med ett AI-gränssnitt: sidopanel + samtal + canvas
 export default function Layout() {
   const { t, lang, theme, toggleLang, toggleTheme } = useSettings()
   const projectMatch = useMatch('/projekt/:slug')
+  const { messages } = useChat()
+  const [toast, setToast] = useState('')
+
+  // Dela: kopiera en länk som startar samma fråga (#/?q=ämne)
+  const share = async () => {
+    const topicId = messages.find((m) => m.topic)?.topic.id
+    const url = `${location.origin}${location.pathname}#/${topicId ? `?q=${topicId}` : ''}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setToast(t('Länken är kopierad', 'Link copied'))
+    } catch {
+      setToast(url)
+    }
+    setTimeout(() => setToast(''), 2500)
+  }
   const [open, setOpen] = useState(false) // mobilmeny
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
@@ -48,6 +64,9 @@ export default function Layout() {
           )}
           <ModelMenu />
           <div className="toggles">
+            <button className="share-btn" onClick={share}>
+              <ShareIcon /> <span className="share-label">{t('Dela', 'Share')}</span>
+            </button>
             <button className="icon-btn ghost text" onClick={toggleLang} aria-label={t('Byt till engelska', 'Switch to Swedish')}>
               <span aria-hidden="true">{lang === 'sv' ? 'EN' : 'SV'}</span>
             </button>
@@ -67,10 +86,16 @@ export default function Layout() {
       </div>
 
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
+      <div className={`toast${toast ? ' is-visible' : ''}`} role="status">{toast}</div>
     </div>
   )
 }
 
+const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+  </svg>
+)
 const MoonIcon = () => (
   <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />

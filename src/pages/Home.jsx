@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useSettings } from '../settings.jsx'
 import { useChat, answerText } from '../chat.jsx'
 import View from '../components/Views.jsx'
-import { topicById, starters, fallback } from '../data/assistant.js'
+import { topics, topicById, starters, fallback } from '../data/assistant.js'
 
 export default function Home() {
   const { t } = useSettings()
   const { messages, ask } = useChat()
+  const [params, setParams] = useSearchParams()
   const inputRef = useRef(null)
   const empty = messages.length === 0
 
@@ -16,7 +18,14 @@ export default function Home() {
     inputRef.current?.focus({ preventScroll: true })
   }
 
-  // "/" fokuserar skrivfältet (som i många AI-verktyg)
+  // Direktlänk: #/?q=ragnar startar den frågan
+  useEffect(() => {
+    const id = params.get('q')
+    if (id && topicById[id] && messages.length === 0) askTopic(id)
+    if (id) setParams({}, { replace: true })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "/" fokuserar skrivfältet
   useEffect(() => {
     const onKey = (e) => {
       const tag = document.activeElement?.tagName
@@ -33,21 +42,17 @@ export default function Home() {
     <div className={`chat${empty ? ' is-empty' : ''}`}>
       {empty ? <Welcome /> : <Conversation onAsk={askTopic} />}
 
-      <Composer inputRef={inputRef} />
+      <Composer inputRef={inputRef} onTool={askTopic} />
 
       {empty && (
-        <ul className="starters" aria-label={t('Förslag', 'Suggestions')}>
-          {starters.map((id) => {
-            const tp = topicById[id]
-            return (
-              <li key={id}>
-                <button className="starter" onClick={() => askTopic(id)}>
-                  <span className="starter-icon" aria-hidden="true">{tp.icon}</span>
-                  {t(tp.question)}
-                </button>
-              </li>
-            )
-          })}
+        <ul className="chips" aria-label={t('Förslag', 'Suggestions')}>
+          {starters.map((id) => (
+            <li key={id}>
+              <button className="chip" onClick={() => askTopic(id)}>
+                <span aria-hidden="true">{topicById[id].icon}</span> {t(topicById[id].question)}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -64,13 +69,10 @@ function Welcome() {
 
   return (
     <div className="welcome">
-      <span className="orb" aria-hidden="true" />
       <h1>
-        {hello}! <span className="welcome-sub">{t('Vad vill du veta om My?', 'What would you like to know about My?')}</span>
+        <span className="welcome-hello"><span className="spark" aria-hidden="true">✦</span> {hello}!</span>
+        {t('Vad vill du veta om My?', 'What would you like to know about My?')}
       </h1>
-      <p className="muted">
-        {t('Jag är en assistent för My Brindesjös portfolio – UX/UI-designer och frontendutvecklare.', "I'm the assistant for My Brindesjö's portfolio – UX/UI designer and frontend developer.")}
-      </p>
     </div>
   )
 }
@@ -80,11 +82,24 @@ function Conversation({ onAsk }) {
   const { messages } = useChat()
   const last = messages[messages.length - 1]
   const lastRef = useRef(null)
+  const [atBottom, setAtBottom] = useState(true)
 
   // Ny fråga: scrolla så att frågan hamnar överst
   useEffect(() => {
     lastRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [messages.length])
+
+  // Visa "hoppa ned"-knappen när man har scrollat upp
+  useEffect(() => {
+    const onScroll = () => {
+      const fromBottom = document.documentElement.scrollHeight - window.scrollY - window.innerHeight
+      setAtBottom(fromBottom < 240)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+  }, [messages])
 
   // Skärmläsare får hela svaret en gång, inte ord för ord
   const announce = last && last.status !== 'thinking' ? answerText(t, last) : ''
@@ -96,6 +111,15 @@ function Conversation({ onAsk }) {
       {messages.map((m) => (
         <Message key={m.id} m={m} isLast={m === last} ref={m === last ? lastRef : null} onAsk={onAsk} />
       ))}
+      {!atBottom && (
+        <button
+          className="to-bottom"
+          onClick={() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })}
+        >
+          <span className="sr-only">{t('Till senaste meddelandet', 'Jump to latest message')}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+        </button>
+      )}
     </div>
   )
 }
@@ -111,10 +135,10 @@ function Message({ m, isLast, ref, onAsk }) {
     <article className="exchange" id={`fraga-${m.id}`} ref={ref} aria-label={m.question}>
       <div className="msg-user"><span className="sr-only">{t('Du:', 'You:')} </span>{m.question}</div>
       <div className="msg-bot">
-        <span className="avatar" aria-hidden="true" />
+        <span className="avatar" aria-hidden="true">✦</span>
         <div className="bot-body">
           {m.status === 'thinking' ? (
-            <p className="thinking">{t('Letar i Mys portfolio…', "Searching My's portfolio…")}</p>
+            <p className="thinking">{t('Tänker…', 'Thinking…')}</p>
           ) : (
             <>
               <p className="answer">
@@ -128,7 +152,7 @@ function Message({ m, isLast, ref, onAsk }) {
                   {data.followUps.map((id) => (
                     <li key={id}>
                       <button onClick={() => onAsk(id)}>
-                        {t(topicById[id].question)} <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">↳</span> {t(topicById[id].question)}
                       </button>
                     </li>
                   ))}
@@ -211,12 +235,14 @@ function ActionBtn({ label, onClick, pressed, children }) {
   )
 }
 
-function Composer({ inputRef }) {
+function Composer({ inputRef, onTool }) {
   const { t, lang } = useSettings()
   const { ask, stop, busy, mode } = useChat()
   const [value, setValue] = useState('')
   const [listening, setListening] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const recRef = useRef(null)
+  const toolsRef = useRef(null)
   const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 
   // Väx med texten, max ~6 rader
@@ -224,10 +250,22 @@ function Composer({ inputRef }) {
     const el = inputRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+    el.style.height = `${Math.min(el.scrollHeight, 180)}px`
   }, [value, inputRef])
 
   useEffect(() => () => recRef.current?.abort(), [])
+
+  // Stäng verktygsmenyn vid klick utanför eller Esc
+  useEffect(() => {
+    if (!toolsOpen) return
+    const onDown = (e) => { if (!toolsRef.current?.contains(e.target)) setToolsOpen(false) }
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setToolsOpen(false); toolsRef.current?.querySelector('.tools-btn')?.focus() }
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [toolsOpen])
 
   const send = () => {
     if (busy || !value.trim()) return
@@ -236,7 +274,7 @@ function Composer({ inputRef }) {
     setValue('')
   }
 
-  // Röstinmatning med webbläsarens taligenkänning (ljudet hanteras av webbläsaren)
+  // Röstinmatning med webbläsarens taligenkänning
   const toggleMic = () => {
     if (listening) { recRef.current?.stop(); return }
     const rec = new Recognition()
@@ -263,11 +301,41 @@ function Composer({ inputRef }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
           }}
-          placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga något om My…', 'Ask anything about My…')}
+          placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga vad som helst om My', 'Ask anything about My')}
           maxLength={300}
         />
         <div className="composer-bar">
+          <div className="tools" ref={toolsRef}>
+            <button
+              type="button"
+              className="tools-btn"
+              aria-expanded={toolsOpen}
+              aria-controls="tools-menu"
+              onClick={() => setToolsOpen((v) => !v)}
+              title={t('Verktyg', 'Tools')}
+            >
+              <PlusIcon />
+              <span className="sr-only">{t('Verktyg', 'Tools')}</span>
+            </button>
+            {toolsOpen && (
+              <ul id="tools-menu" className="tools-menu">
+                {topics.filter((tp) => tp.id !== 'about-bot').map((tp) => (
+                  <li key={tp.id}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => { setToolsOpen(false); onTool(tp.id) }}
+                    >
+                      <span className="tool-icon" aria-hidden="true">{tp.icon}</span>
+                      {t(tp.question)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <span className="composer-model" aria-hidden="true">{mode === 'mini' ? 'My Mini' : 'My Pro'}</span>
+          <span className="spacer" />
           {Recognition && (
             <button type="button" className="icon-action mic" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning', 'Voice input')}>
               <MicIcon />
@@ -288,25 +356,25 @@ function Composer({ inputRef }) {
         </div>
       </form>
       <p className="disclaimer">
-        {t('Förskrivna svar, ingen språkmodell. Inget du skriver sparas.', 'Pre-written answers, not a language model. Nothing you type is stored.')}
-        <span className="kbd-hint" aria-hidden="true"> · <kbd>/</kbd> {t('för att skriva', 'to type')}</span>
+        {t('My-assistenten svarar med förskrivna svar och kan inte allt. Inget du skriver sparas.', 'The My assistant uses pre-written answers and can’t answer everything. Nothing you type is stored.')}
       </p>
     </div>
   )
 }
 
-const Svg = ({ children, size = 15, ...rest }) => (
+const Svg = ({ children, size = 16, ...rest }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
     {children}
   </svg>
 )
 const ArrowIcon = () => <Svg size={18} strokeWidth="2.2"><path d="M12 19V5M5 12l7-7 7 7" /></Svg>
+const PlusIcon = () => <Svg size={19}><path d="M12 5v14M5 12h14" /></Svg>
 const CopyIcon = () => <Svg><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></Svg>
 const CheckIcon = () => <Svg><path d="M5 12.5l4.5 4.5L19 7" /></Svg>
 const SpeakerIcon = () => <Svg><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></Svg>
 const StopIcon = () => <Svg><rect x="6" y="6" width="12" height="12" rx="2" /></Svg>
 const RetryIcon = () => <Svg><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></Svg>
-const MicIcon = () => <Svg size={17}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Svg>
+const MicIcon = () => <Svg size={18}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Svg>
 const ThumbIcon = ({ down }) => (
   <Svg style={down ? { transform: 'scaleY(-1)' } : undefined}>
     <path d="M7 10v11H4V10h3Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7" />

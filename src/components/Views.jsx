@@ -5,10 +5,11 @@ import {
 } from '../data/profile.js'
 import { projects } from '../data/projects.js'
 
-// Rikt innehåll som visas under assistentens textsvar
+// Innehåll under assistentens svar, formaterat som ett klassiskt AI-svar:
+// rubriker, listor, tabeller, citat och "bilagor".
 export default function View({ name }) {
   const V = views[name]
-  return V ? <div className="view"><V /></div> : null
+  return V ? <div className="view prose"><V /></div> : null
 }
 
 const useLabel = () => {
@@ -20,21 +21,16 @@ function Profile() {
   const { t } = useSettings()
   return (
     <>
-      <div className="card profile-card">
-        <img src={img('Me/profilePicture.webp')} alt={t('Illustrerat porträtt av My', 'Illustrated portrait of My')} width="88" height="88" />
-        <div>
-          <p className="card-title">My Brindesjö</p>
-          <p className="muted">{t(profile.role)}</p>
-          <p className="status"><span className="dot" aria-hidden="true" />{t(profile.now)}</p>
-        </div>
-      </div>
-      <ul className="stat-row">
-        {stats.map((s, i) => (
-          <li key={i} className="card">
-            <strong>{s.value}</strong>
-            <span>{t(s.label)}</span>
-          </li>
-        ))}
+      <h3>{t('Snabbfakta', 'Quick facts')}</h3>
+      <ul>
+        <li><strong>{t('Roll:', 'Role:')}</strong> {t(profile.role)}</li>
+        <li><strong>{t('Specialisering:', 'Specialisation:')}</strong> {t('Digital tillgänglighet (WCAG) och UX för AI', 'Digital accessibility (WCAG) and UX for AI')}</li>
+        <li><strong>{t('Just nu:', 'Right now:')}</strong> {t('Jordbruksverkets AI-labb, Jönköping (hybrid)', 'Swedish Board of Agriculture AI lab, Jönköping (hybrid)')}</li>
+        <li><strong>{t('Utbildning:', 'Education:')}</strong> {t('YH-examen UX/UI-designer med frontendkompetens, Chas Academy', 'Higher vocational degree, UX/UI designer with frontend skills, Chas Academy')}</li>
+      </ul>
+      <h3>{t('I siffror', 'In numbers')}</h3>
+      <ul>
+        {stats.map((s, i) => <li key={i}><strong>{s.value}</strong> – {t(s.label)}</li>)}
       </ul>
     </>
   )
@@ -44,59 +40,57 @@ function Case() {
   const { t } = useSettings()
   const label = useLabel()
   return (
-    <article className="card case-view">
-      <p className="overline">{t(featured.eyebrow)}</p>
-      <h3 className="view-title">{t(featured.title)}</h3>
-      <ol className="steps">
-        {featured.steps.map((s, i) => (
-          <li key={i}><span aria-hidden="true">{i + 1}</span>{t(s)}</li>
-        ))}
+    <>
+      <h3>{t(featured.title)}</h3>
+      <p><strong>{t('Process:', 'Process:')}</strong></p>
+      <ol>
+        {featured.steps.map((s, i) => <li key={i}>{t(s)}</li>)}
       </ol>
-      <ul className="check-list">
+      <p><strong>{t('Det här gjorde hon:', 'What she did:')}</strong></p>
+      <ul>
         {featured.points.map((p, i) => <li key={i}>{t(p)}</li>)}
       </ul>
-      <ul className="tags" aria-label={t('Tekniker', 'Technologies')}>
-        {featured.tags.map((tag) => <li key={label(tag)}>{label(tag)}</li>)}
-      </ul>
-      <figure className="quote">
-        <blockquote><p>”{t(featured.quote.text)}”</p></blockquote>
-        <figcaption>{t(featured.quote.by)}</figcaption>
-      </figure>
-    </article>
+      <p>
+        <strong>{t('Tekniker:', 'Tech:')}</strong>{' '}
+        {featured.tags.map((tag, i) => (
+          <span key={label(tag)}>{i > 0 && ' '}<code>{label(tag)}</code></span>
+        ))}
+      </p>
+      <blockquote>
+        <p>”{t(featured.quote.text)}”</p>
+        <footer>— {t(featured.quote.by)}</footer>
+      </blockquote>
+    </>
   )
 }
 
 function Principles() {
   const { t } = useSettings()
   return (
-    <ol className="principles">
+    <ol>
       {principles.map((p, i) => (
-        <li key={i} className="card">
-          <span className="num" aria-hidden="true">{i + 1}</span>
-          <h3>{t(p.title)}</h3>
-          <p>{t(p.text)}</p>
-        </li>
+        <li key={i}><strong>{t(p.title)}.</strong> {t(p.text)}</li>
       ))}
     </ol>
   )
 }
 
+// Projekten som "bilagor" som öppnas i canvasen
 function Projects() {
   const { t } = useSettings()
   return (
-    <ul className="project-list">
+    <ul className="attachments">
       {projects.map((p) => (
         <li key={p.slug}>
-          <Link to={`/projekt/${p.slug}`} className="card project-item">
-            <span className="project-thumb" style={{ background: p.color }} aria-hidden="true">
+          <Link to={`/projekt/${p.slug}`} className="attachment">
+            <span className="attachment-thumb" style={{ background: p.color }} aria-hidden="true">
               <img src={img(p.logo)} alt="" loading="lazy" />
             </span>
-            <span className="project-info">
-              <span className="card-title">{p.name}</span>
-              <span className="muted small">{t(p.type)}</span>
-              <span className="project-summary">{t(p.summary)}</span>
+            <span className="attachment-info">
+              <span className="attachment-name">{p.name}</span>
+              <span className="attachment-meta">{t(p.type)}</span>
             </span>
-            <span className="go" aria-hidden="true">→</span>
+            <span className="attachment-open" aria-hidden="true">{t('Öppna', 'Open')}</span>
           </Link>
         </li>
       ))}
@@ -107,33 +101,38 @@ function Projects() {
 function Experience() {
   const { t } = useSettings()
   return (
-    <div className="exp-grid">
-      <Timeline title={t('Arbetsliv', 'Work')} items={work} />
-      <Timeline title={t('Utbildning', 'Education')} items={education} />
-    </div>
+    <>
+      <h3>{t('Arbetsliv', 'Work')}</h3>
+      <Table items={work} />
+      <h3>{t('Utbildning', 'Education')}</h3>
+      <Table items={education} />
+    </>
   )
 }
 
-function Timeline({ title, items }) {
+function Table({ items }) {
   const { t } = useSettings()
   const label = useLabel()
   return (
-    <div className="card timeline">
-      <h3 className="overline">{title}</h3>
-      <ol>
-        {items.map((item, i) => (
-          <li key={i}>
-            {item.logo
-              ? <img src={img(item.logo)} alt="" width="36" height="36" loading="lazy" />
-              : <span className="mono" aria-hidden="true">{item.initials}</span>}
-            <div>
-              <p className="tl-name">{label(item.name)}</p>
-              <p className="muted">{t(item.role)}</p>
-              <p className="small muted">{t(item.date)}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={t('Tabell', 'Table')}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t('Period', 'Period')}</th>
+            <th scope="col">{t('Organisation', 'Organisation')}</th>
+            <th scope="col">{t('Roll', 'Role')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item, i) => (
+            <tr key={i}>
+              <td className="nowrap">{t(item.date)}</td>
+              <td>{label(item.name)}</td>
+              <td>{t(item.role)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -142,60 +141,47 @@ function Skills() {
   const { t } = useSettings()
   const label = useLabel()
   return (
-    <div className="card skills">
+    <ul>
       {skillGroups.map((g, i) => (
-        <div key={i} className="skill-row">
-          <h3 className="overline">{t(g.title)}</h3>
-          <ul className="tags">
-            {g.items.map((s) => <li key={label(s)}>{label(s)}</li>)}
-          </ul>
-        </div>
+        <li key={i}><strong>{t(g.title)}:</strong> {g.items.map(label).join(', ')}</li>
       ))}
-      <div className="skill-row">
-        <h3 className="overline">{t('Språk', 'Languages')}</h3>
-        <ul className="tags">
-          <li>{t('Svenska – modersmål', 'Swedish – native')}</li>
-          <li>{t('Engelska – goda kunskaper', 'English – proficient')}</li>
-        </ul>
-      </div>
-    </div>
+      <li><strong>{t('Språk', 'Languages')}:</strong> {t('svenska (modersmål), engelska (goda kunskaper)', 'Swedish (native), English (proficient)')}</li>
+    </ul>
   )
 }
 
 function Story() {
   const { t } = useSettings()
   return (
-    <div className="card story">
-      <img src={img('Me/my.webp')} alt={t('My tillsammans med en häst i en hage', 'My with a horse in a paddock')} loading="lazy" />
-      <div>
-        <h3 className="view-title">{t(story.title)}</h3>
-        <ul className="tags">
-          {story.traits.map((tr, i) => <li key={i}>{t(tr)}</li>)}
-        </ul>
-        <ul className="plain-list">
-          {story.extras.map((e, i) => (
-            <li key={i}><strong>{t(e.title)}.</strong> {t(e.text)}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <>
+      <figure className="inline-figure">
+        <img src={img('Me/my.webp')} alt={t('My tillsammans med en häst i en hage', 'My with a horse in a paddock')} loading="lazy" />
+      </figure>
+      <h3>{t('Det hon tar med sig', 'What she brings')}</h3>
+      <ul>
+        {story.traits.map((tr, i) => <li key={i}>{t(tr)}</li>)}
+      </ul>
+      <h3>{t('Utanför jobbet', 'Outside work')}</h3>
+      <ul>
+        {story.extras.map((e, i) => <li key={i}><strong>{t(e.title)}:</strong> {t(e.text)}</li>)}
+      </ul>
+    </>
   )
 }
 
 function Contact() {
   const { t } = useSettings()
   return (
-    <div className="contact-links">
+    <ul>
       {socials.map((s) => (
-        <a key={s.href} className="card contact-link" href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-          <span className="card-title">{t(s.name, s.nameEn ?? s.name)}</span>
-          <span className="muted small">
+        <li key={s.href}>
+          <strong>{t(s.name, s.nameEn ?? s.name)}:</strong>{' '}
+          <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
             {s.href.replace('mailto:', '').replace('https://www.', '').replace('https://', '').replace(/\/$/, '')}
-          </span>
-          <span className="go" aria-hidden="true">↗</span>
-        </a>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 

@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useSettings } from './settings.jsx'
 import { fallback, findTopic } from './data/assistant.js'
 
-// Samtalet ligger i en context så att det finns kvar när man öppnar
-// ett projekt och tillbaka. Inget sparas utanför fliken.
+// Samtalen ligger i en context så att de finns kvar när man öppnar
+// ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.
 const ChatContext = createContext(null)
 
 export const reducedMotion = () =>
@@ -25,7 +25,8 @@ export function answerText(t, m) {
 
 export function ChatProvider({ children }) {
   const { t } = useSettings()
-  const [messages, setMessages] = useState([]) // { id, question, topic, mode, status, count }
+  const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, topic, mode, status, count }
+  const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, messages }
   const [mode, setMode] = useState('pro')
   const nextId = useRef(1)
   const timer = useRef(null)
@@ -52,7 +53,6 @@ export function ChatProvider({ children }) {
     startAnswer(id)
   }, [busy, mode])
 
-  // Generera om senaste svaret
   const regenerate = () => {
     if (!current || busy) return
     update(current.id, { status: 'thinking', count: 0, mode })
@@ -78,13 +78,32 @@ export function ChatProvider({ children }) {
     if (current) update(current.id, { status: 'done' })
   }
 
-  const reset = () => {
+  // Lägg undan det aktuella samtalet i historiken (färdigt svar)
+  const stash = (list) => {
+    if (!list.length) return
+    const done = list.map((m) => ({ ...m, status: 'done' }))
+    setArchive((a) => [{ id: `c${done[0].id}`, title: done[0].question, messages: done }, ...a])
+  }
+
+  const newChat = () => {
     clearTimeout(timer.current)
+    stash(messages)
     setMessages([])
   }
 
+  const openChat = (id) => {
+    const chat = archive.find((c) => c.id === id)
+    if (!chat) return
+    clearTimeout(timer.current)
+    setArchive((a) => a.filter((c) => c.id !== id))
+    stash(messages)
+    setMessages(chat.messages)
+  }
+
+  const deleteChat = (id) => setArchive((a) => a.filter((c) => c.id !== id))
+
   return (
-    <ChatContext.Provider value={{ messages, ask, stop, reset, regenerate, busy, mode, setMode }}>
+    <ChatContext.Provider value={{ messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy, mode, setMode }}>
       {children}
     </ChatContext.Provider>
   )

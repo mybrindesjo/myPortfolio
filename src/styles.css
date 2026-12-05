@@ -500,3 +500,131 @@ main { flex: 1; display: flex; flex-direction: column; }
   .app.has-canvas, .app.has-canvas.is-collapsed { grid-template-columns: 1fr; }
   .canvas { width: 100%; }
 }
+
+/* =========================================================
+   Klassiskt AI-gränssnitt
+   ========================================================= */
+
+/* Startvy: hälsning, stort skrivfält, förslag under */
+.welcome h1 { display: grid; gap: 0.15em; font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
+.welcome-hello { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.55em; font-weight: 550; letter-spacing: -0.01em; color: var(--muted); }
+.spark { color: var(--accent); font-size: 1.1em; }
+.chat.is-empty .composer { padding-block: 0.85rem 0.6rem; min-height: 112px; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin-top: 1rem; animation: rise 0.6s 0.1s ease both; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; border: 1px solid var(--line);
+  border-radius: 999px; font-size: 0.88rem; color: var(--text); transition: background-color 0.15s, border-color 0.15s;
+}
+.chip:hover { background: var(--soft); }
+.chat.is-empty .disclaimer { display: none; }
+
+/* Assistentens avatar */
+.avatar { display: grid; place-items: center; color: #fff; font-size: 0.8rem; }
+
+/* Svar formaterade som markdown */
+.prose { font-size: 0.98rem; line-height: 1.65; }
+.prose h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
+.prose h3:first-child { margin-top: 0.25rem; }
+.prose p { margin: 0 0 0.75rem; }
+.prose ul, .prose ol { margin: 0 0 1rem; padding-left: 1.35rem; display: grid; gap: 0.3rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--muted); }
+.prose strong { font-weight: 620; }
+.prose code {
+  padding: 0.1rem 0.4rem; border-radius: 6px; background: var(--soft); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.84em;
+}
+.prose blockquote { margin: 0.5rem 0 1rem; padding: 0.15rem 0 0.15rem 1rem; border-left: 3px solid var(--line); }
+.prose blockquote p { margin-bottom: 0.25rem; font-style: italic; }
+.prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
+.prose a { text-underline-offset: 3px; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.inline-figure { margin: 0 0 1rem; }
+.inline-figure img { width: 200px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+
+/* Bilagor (projekt) */
+.prose .attachments { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.attachment {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.75rem 0.55rem 0.55rem; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--surface); text-decoration: none; transition: background-color 0.15s;
+}
+.attachment:hover { background: var(--soft); }
+.attachment-thumb { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; }
+.attachment-thumb img { width: 76%; height: 76%; object-fit: contain; }
+.attachment-info { display: grid; min-width: 0; line-height: 1.35; }
+.attachment-name { font-weight: 600; font-size: 0.92rem; }
+.attachment-meta { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-open { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.attachment:hover .attachment-open { color: var(--text); }
+@media (max-width: 560px) { .prose .attachments { grid-template-columns: 1fr; } }
+
+/* Tabeller */
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 12px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.45; }
+.prose th, .prose td { padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose th { background: var(--soft); font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+.prose tr:last-child td { border-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Verktygsmeny (+) */
+.tools { position: relative; }
+.tools-btn {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--muted);
+  border: 1px solid var(--line); transition: background-color 0.15s, color 0.15s;
+}
+.tools-btn:hover, .tools-btn[aria-expanded='true'] { background: var(--soft); color: var(--text); }
+.tools-menu {
+  position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 40; width: min(300px, 80vw); padding: 0.35rem;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow);
+  animation: rise 0.15s ease both;
+}
+.chat.is-empty .tools-menu { bottom: auto; top: calc(100% + 8px); }
+.tools-menu button {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.5rem 0.6rem; border-radius: 9px;
+  font-size: 0.88rem; text-align: left;
+}
+.tools-menu button:hover:not(:disabled) { background: var(--soft); }
+.tools-menu button:disabled { opacity: 0.5; }
+.tool-icon { flex: none; width: 20px; text-align: center; }
+.composer-model { margin-right: 0; }
+.spacer { flex: 1; }
+
+/* Hoppa till senaste */
+.to-bottom {
+  position: fixed; bottom: 150px; left: 50%; z-index: 25; display: grid; place-items: center; width: 36px; height: 36px;
+  margin-left: calc(var(--sidebar) / 2 - 18px); border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); box-shadow: var(--shadow); animation: rise 0.2s ease both;
+}
+.to-bottom:hover { background: var(--soft); }
+.app.is-collapsed .to-bottom { margin-left: -18px; }
+.app.has-canvas .to-bottom { display: none; }
+@media (max-width: 900px) { .to-bottom { margin-left: -18px; } }
+
+/* Dela + toast */
+.share-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 36px; padding: 0 0.75rem; border-radius: 10px; font-size: 0.88rem; font-weight: 550; }
+.share-btn:hover { background: var(--hover); }
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%; z-index: 80; max-width: min(90vw, 420px); padding: 0.6rem 1rem;
+  border-radius: 12px; background: var(--text); color: var(--bg); font-size: 0.88rem; overflow-wrap: anywhere;
+  transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast:empty { visibility: hidden; }
+
+/* Chatthistorik i sidopanelen */
+.side-list button[aria-current] { background: var(--hover); font-weight: 550; }
+.chat-item { position: relative; }
+.chat-item > button:first-child { padding-right: 2.2rem; }
+.side-list .chat-delete {
+  position: absolute; top: 50%; right: 0.3rem; width: 28px; height: 28px; padding: 0; justify-content: center;
+  transform: translateY(-50%); font-size: 0.75rem; color: var(--muted); opacity: 0;
+}
+.chat-item:hover .chat-delete, .chat-delete:focus-visible { opacity: 1; }
+.side-list .chat-delete:hover { color: var(--text); background: var(--side); }
+@media (hover: none) { .chat-delete { opacity: 1; } }
+.model-btn { white-space: nowrap; }
+@media (max-width: 600px) {
+  .share-btn { width: 36px; padding: 0; justify-content: center; }
+  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
