@@ -24,7 +24,7 @@ const groupNames = {
 
 export default function Sidebar({ open, onClose, onCollapse }) {
   const { t } = useSettings()
-  const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
+  const { messages, archive, ask, newChat, newIncognito, openChat, deleteChat, busy, incognito } = useChat()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -33,7 +33,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const match = (text) => !q || text.toLowerCase().includes(q)
 
   // Aktuellt samtal först, sedan historiken – grupperat per datum
-  const current = messages.length
+  const current = messages.length && !incognito
     ? { id: 'current', title: messages[0].question || messages[0].files?.[0]?.name, at: messages[messages.length - 1].at }
     : null
   const chats = [current, ...archive].filter((c) => c && match(c.title))
@@ -50,6 +50,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const done = () => { onClose(); focusInput() }
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
+  const startIncognito = () => { newIncognito(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
   const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); done() }
   const select = (c) => { if (c.id !== 'current') openChat(c.id); goHome(); done() }
 
@@ -72,6 +73,9 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
+      </button>
+      <button className="side-action" onClick={startIncognito} aria-pressed={incognito}>
+        <Icon name="incognito" /> {t('Inkognito chatt', 'Incognito chat')}
       </button>
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
@@ -164,7 +168,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
 // Profil längst ned, med inställningar (tema och språk)
 function Profile() {
-  const { t, theme, lang, setTheme, setLang } = useSettings()
+  const { t, theme, lang, setTheme, setLang, sendKey, setSendKey } = useSettings()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -192,6 +196,11 @@ function Profile() {
             <legend>{t('Språk', 'Language')}</legend>
             <Choice name="lang" value="sv" current={lang} onChange={setLang} icon="globe" label="Svenska" />
             <Choice name="lang" value="en" current={lang} onChange={setLang} icon="globe" label="English" />
+          </fieldset>
+          <fieldset>
+            <legend>{t('Skicka meddelande med', 'Send message with')}</legend>
+            <Choice name="send" value="enter" current={sendKey} onChange={setSendKey} icon="send" label="Enter" />
+            <Choice name="send" value="mod" current={sendKey} onChange={setSendKey} icon="send" label={t('Ctrl/⌘ + Enter', 'Ctrl/⌘ + Enter')} />
           </fieldset>
         </div>
       )}

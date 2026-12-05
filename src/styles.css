@@ -513,6 +513,82 @@ main { flex: 1; display: flex; flex-direction: column; }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .toast:empty { visibility: hidden; }
 
+/* ---------- Inspirerat av Ragnar ---------- */
+:root { --seg-prefs: #b07d3a; --seg-msgs: #4f7896; --seg-answers: var(--accent); }
+[data-theme='dark'] { --seg-prefs: #d4a866; --seg-msgs: #8db3cf; }
+
+.side-action[aria-pressed='true'] { background: var(--hover); }
+
+/* Inkognito-info */
+.notice {
+  display: flex; align-items: flex-start; gap: 0.65rem; margin: 1rem 0 0; padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--side); font-size: 0.9rem;
+}
+.notice svg { margin-top: 2px; color: var(--accent); }
+.notice p { margin: 0; }
+.chat.is-empty .notice { margin-top: 1.5rem; }
+
+/* Tid och tokens per fråga */
+.msg-meta {
+  display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: 0.75rem; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.msg-meta::before, .msg-meta::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Preferenser i skrivfältet */
+.prefs { position: relative; }
+.prefs-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; height: 32px; padding: 0 0.6rem; border-radius: 999px;
+  font-size: 0.84rem; font-weight: 550; color: var(--muted); transition: background-color 0.15s, color 0.15s;
+}
+.prefs-btn:hover, .prefs-btn[aria-expanded='true'] { background: var(--hover); color: var(--text); }
+.prefs-count {
+  display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 650;
+}
+.prefs-panel {
+  position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 40; width: min(340px, 86vw); padding: 0.4rem;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg);
+  animation: rise 0.15s var(--ease) both;
+}
+.prefs-title { margin: 0; padding: 0.35rem 0.6rem 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.pref {
+  display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.55rem 0.6rem; border-radius: var(--r-sm); text-align: left;
+}
+.pref:hover { background: var(--soft); }
+.pref-text { display: grid; gap: 0.1rem; }
+.pref-name { font-size: 0.9rem; font-weight: 550; }
+.pref-desc { font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
+.switch {
+  position: relative; flex: none; width: 36px; height: 20px; margin-left: auto; border-radius: 999px;
+  background: var(--line-strong); transition: background-color 0.15s;
+}
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.15s var(--ease);
+}
+.pref[aria-checked='true'] .switch { background: var(--accent); }
+.pref[aria-checked='true'] .switch::after { transform: translateX(16px); }
+[data-theme='dark'] .pref[aria-checked='true'] .switch::after { background: #151514; }
+
+/* Tokenbar */
+.tokenbar { margin: 0.5rem 0.25rem 0; }
+.token-track { display: flex; height: 4px; overflow: hidden; border-radius: 999px; background: var(--hover); }
+.token-seg { height: 100%; transition: width 0.3s var(--ease); }
+.seg-prefs { background: var(--seg-prefs); }
+.seg-msgs { background: var(--seg-msgs); }
+.seg-answers { background: var(--seg-answers); }
+.token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
+.token-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.token-key i { width: 7px; height: 7px; border-radius: 50%; }
+.token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Tips i svar */
+.prose .tip {
+  display: flex; gap: 0.55rem; padding: 0.65rem 0.8rem; border-radius: var(--r); background: var(--accent-soft); font-size: 0.9rem;
+}
+.prose .tip svg { margin-top: 4px; color: var(--accent); }
+
 /* ---------- Responsivt ---------- */
 @media (max-width: 1100px) {
   .app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr); }
@@ -545,6 +621,9 @@ main { flex: 1; display: flex; flex-direction: column; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
   .kbd-hint { display: none; }
+  .token-key { display: none; }
+  .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .composer-model { display: none; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .msg-bot { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }

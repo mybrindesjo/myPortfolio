@@ -52,6 +52,18 @@ function Case() {
       <ul>
         {featured.points.map((p, i) => <li key={i}>{t(p)}</li>)}
       </ul>
+      <h3>{t('Lärdomar från examensarbetet', 'Lessons from the degree project')}</h3>
+      <blockquote>
+        <p>{t(featured.question)}</p>
+        <footer>— {t('Frågeställning, examensarbetet ”AI för alla”, Chas Academy 2026', 'Research question, degree project “AI for everyone”, Chas Academy 2026')}</footer>
+      </blockquote>
+      <ol>
+        {featured.insights.map((x, i) => <li key={i}><strong>{t(x.title)}.</strong> {t(x.text)}</li>)}
+      </ol>
+      <p className="tip">
+        <Icon name="info" size={16} />
+        <span>{t('Prova själv: tokenbaren, inkognitochatten och preferenserna i skrivfältet här är inspirerade av Ragnar.', 'Try it yourself: the token bar, incognito chat and preferences in the message field here are inspired by Ragnar.')}</span>
+      </p>
       <p>
         <strong>{t('Tekniker:', 'Tech:')}</strong>{' '}
         {featured.tags.map((tag, i) => (

@@ -88,6 +88,29 @@ export const featured = {
       en: 'A dashboard for a generative AI solution that turns field inspections into clear advisory letters.',
     },
   ],
+  // Från examensarbetet "AI för alla" (Chas Academy 2026)
+  question: {
+    sv: 'Hur kan gränssnittet i en intern AI-assistent göra AI begriplig, trygg och användbar för medarbetare utan teknisk bakgrund?',
+    en: 'How can the interface of an internal AI assistant make AI understandable, safe and useful for employees without a technical background?',
+  },
+  insights: [
+    {
+      title: { sv: 'Visa och vägled – dölj inte', en: 'Show and guide – don’t hide' },
+      text: { sv: 'Inga funktioner togs bort. I stället gjordes det synligt vad assistenten gör, kan och inte kan.', en: 'No features were removed. Instead it became visible what the assistant does, can and cannot do.' },
+    },
+    {
+      title: { sv: 'Ord formar trygghet', en: 'Words shape trust' },
+      text: { sv: '”Temporär chatt” blev ”Inkognito chatt”. Ett ordbyte som säger varför läget finns, inte bara hur det fungerar.', en: '“Temporary chat” became “Incognito chat”. One word that says why the mode exists, not just how it works.' },
+    },
+    {
+      title: { sv: 'Gör det osynliga synligt', en: 'Make the invisible visible' },
+      text: { sv: 'Tokenbaren visar hur mycket av kontextfönstret samtalet använder – så att AI:n inte blir en svart låda.', en: 'The token bar shows how much of the context window a conversation uses – so the AI is not a black box.' },
+    },
+    {
+      title: { sv: 'Tillgänglighet från början', en: 'Accessibility from the start' },
+      text: { sv: 'Tangentbordsnavigering, fokushantering och skärmläsarstöd byggdes som en egen återanvändbar modul.', en: 'Keyboard navigation, focus management and screen reader support were built as a reusable module of their own.' },
+    },
+  ],
   quote: {
     text: { sv: 'My kombinerar känsla för design med förmågan att faktiskt bygga.', en: 'My combines a feel for design with the ability to actually build.' },
     by: { sv: 'Anna Miller, AI-strateg, Jordbruksverket', en: 'Anna Miller, AI strategist, Swedish Board of Agriculture' },

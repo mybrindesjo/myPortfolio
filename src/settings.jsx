@@ -6,6 +6,10 @@ const SettingsContext = createContext(null)
 export function SettingsProvider({ children }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const [lang, setLang] = useState(() => localStorage.getItem('language') || 'sv')
+  // Tangentbordsgenväg för att skicka: 'enter' eller 'mod' (Ctrl/⌘ + Enter)
+  const [sendKey, setSendKey] = useState(() => localStorage.getItem('sendKey') || 'enter')
+
+  useEffect(() => { localStorage.setItem('sendKey', sendKey) }, [sendKey])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -22,6 +26,8 @@ export function SettingsProvider({ children }) {
     lang,
     setTheme,
     setLang,
+    sendKey,
+    setSendKey,
     toggleTheme: () => setTheme((v) => (v === 'light' ? 'dark' : 'light')),
     toggleLang: () => setLang((v) => (v === 'sv' ? 'en' : 'sv')),
     // t({ sv, en }) eller t('svensk', 'english')

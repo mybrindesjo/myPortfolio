@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useSettings } from '../settings.jsx'
-import { useChat, answerText } from '../chat.jsx'
+import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../chat.jsx'
 import View from '../components/Views.jsx'
 import Icon from '../components/Icon.jsx'
 import { topicById, starters, fallback } from '../data/assistant.js'
 
 export default function Home() {
   const { t } = useSettings()
-  const { messages, ask } = useChat()
+  const { messages, ask, incognito } = useChat()
   const [params, setParams] = useSearchParams()
   const inputRef = useRef(null)
   const empty = messages.length === 0
@@ -41,6 +41,15 @@ export default function Home() {
 
   return (
     <div className={`chat${empty ? ' is-empty' : ''}`}>
+      {incognito && (
+        <div className="notice" role="note">
+          <Icon name="incognito" />
+          <p>
+            <strong>{t('Inkognito chatt.', 'Incognito chat.')}</strong>{' '}
+            {t('Samtalet visas inte i historiken och försvinner när du lämnar det.', 'This conversation is not shown in the history and disappears when you leave it.')}
+          </p>
+        </div>
+      )}
       {empty ? <Welcome onAsk={askTopic} /> : <Conversation onAsk={askTopic} />}
       <Composer inputRef={inputRef} />
     </div>
@@ -125,8 +134,11 @@ function Conversation({ onAsk }) {
 
 const fileSize = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
 
+const dateFmt = (at, lang) => new Date(at).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
+
 function Message({ m, isLast, ref, onAsk }) {
-  const { t } = useSettings()
+  const { t, lang } = useSettings()
+  const { prefs } = useChat()
   const data = m.topic ?? fallback
   const full = answerText(t, m)
   const shown = m.status === 'streaming' ? full.split(' ').slice(0, m.count).join(' ') : full
@@ -134,6 +146,12 @@ function Message({ m, isLast, ref, onAsk }) {
 
   return (
     <article className="exchange" ref={ref} aria-label={m.question || t('Bifogad fil', 'Attached file')}>
+      {prefs.meta && m.at && (
+        <p className="msg-meta">
+          <time dateTime={new Date(m.at).toISOString()}>{dateFmt(m.at, lang)}</time>
+          {' · '}{tokens(m.question) + (done ? tokens(full) : 0)} tokens
+        </p>
+      )}
       <div className="msg-user">
         <h2 className="sr-only">{t('Du skrev', 'You wrote')}</h2>
         {m.files?.length > 0 && (
@@ -166,7 +184,7 @@ function Message({ m, isLast, ref, onAsk }) {
               </p>
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} />}
               {done && <Actions text={full} isLast={isLast} />}
-              {done && isLast && (
+              {done && isLast && prefs.followUps && (
                 <ul className="follow-ups" aria-label={t('Föreslagna följdfrågor', 'Suggested follow-up questions')}>
                   {data.followUps.map((id) => (
                     <li key={id}>
@@ -246,8 +264,11 @@ function ActionBtn({ label, onClick, pressed, icon, flip }) {
 const MAX_FILES = 5
 
 function Composer({ inputRef }) {
-  const { t, lang } = useSettings()
-  const { ask, stop, busy, mode } = useChat()
+  const { t, lang, sendKey } = useSettings()
+  const { ask, stop, busy, mode, prefs } = useChat()
+  const [prefsOpen, setPrefsOpen] = useState(false)
+  const prefsRef = useRef(null)
+  const activePrefs = preferences.filter((p) => prefs[p.id])
   const [value, setValue] = useState('')
   const [files, setFiles] = useState([])
   const [note, setNote] = useState('')
@@ -266,6 +287,18 @@ function Composer({ inputRef }) {
   }, [value, inputRef])
 
   useEffect(() => () => recRef.current?.abort(), [])
+
+  // Stäng preferenspanelen vid klick utanför eller Esc
+  useEffect(() => {
+    if (!prefsOpen) return
+    const onDown = (e) => { if (!prefsRef.current?.contains(e.target)) setPrefsOpen(false) }
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setPrefsOpen(false); prefsRef.current?.querySelector('.prefs-btn')?.focus() }
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [prefsOpen])
 
   const send = () => {
     if (!canSend) return
@@ -336,7 +369,9 @@ function Composer({ inputRef }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() }
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+            const mod = e.ctrlKey || e.metaKey
+            if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
           placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga vad som helst om My', 'Ask anything about My')}
           aria-describedby="composer-hint"
@@ -360,6 +395,24 @@ function Composer({ inputRef }) {
             <Icon name="clip" />
             <span className="sr-only">{t('Bifoga fil', 'Attach file')}</span>
           </button>
+          <div className="prefs" ref={prefsRef}>
+            <button
+              type="button"
+              className="prefs-btn"
+              aria-expanded={prefsOpen}
+              aria-controls="prefs-panel"
+              onClick={() => setPrefsOpen((v) => !v)}
+            >
+              <Icon name="sliders" size={16} />
+              <span className="prefs-label">{t('Preferenser', 'Preferences')}</span>
+              {activePrefs.length > 0 && (
+                <span className="prefs-count">
+                  {activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span>
+                </span>
+              )}
+            </button>
+            {prefsOpen && <PrefsPanel />}
+          </div>
           <span className="composer-model" aria-hidden="true">{mode === 'mini' ? 'My Mini' : 'My Pro'}</span>
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
@@ -382,10 +435,85 @@ function Composer({ inputRef }) {
           )}
         </div>
       </form>
+      <TokenBar />
       <p className="disclaimer" id="composer-hint">
-        <span className="kbd-hint"><kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Shift</kbd> + <kbd>Enter</kbd> {t('ny rad', 'new line')} · </span>
+        <span className="kbd-hint">
+          {sendKey === 'enter'
+            ? <><kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Shift</kbd> + <kbd>Enter</kbd> {t('ny rad', 'new line')}</>
+            : <><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Enter</kbd> {t('ny rad', 'new line')}</>}
+          {' · '}
+        </span>
         {t('Förskrivna svar – inget du skriver eller bifogar sparas.', 'Pre-written answers – nothing you type or attach is stored.')}
       </p>
+    </div>
+  )
+}
+
+// Preferenser direkt i skrivfältet – slå av och på utan att lämna chatten
+function PrefsPanel() {
+  const { t } = useSettings()
+  const { prefs, togglePref } = useChat()
+  return (
+    <div id="prefs-panel" className="prefs-panel" role="group" aria-labelledby="prefs-title">
+      <p id="prefs-title" className="prefs-title">{t('Preferenser', 'Preferences')}</p>
+      <ul>
+        {preferences.map((p) => (
+          <li key={p.id}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!prefs[p.id]}
+              aria-describedby={`pref-${p.id}`}
+              className="pref"
+              onClick={() => togglePref(p.id)}
+            >
+              <span className="pref-text">
+                <span className="pref-name">{t(p.name)}</span>
+                <span className="pref-desc" id={`pref-${p.id}`}>{t(p.desc)}</span>
+              </span>
+              <span className="switch" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Tokenbar: hur stor del av "kontextfönstret" samtalet använder, per kategori
+function TokenBar() {
+  const { t } = useSettings()
+  const { messages, prefs } = useChat()
+  const parts = [
+    { id: 'prefs', label: t('Preferenser', 'Preferences'), n: preferences.filter((p) => prefs[p.id]).reduce((n, p) => n + tokens(t(p.desc)), 0) },
+    { id: 'msgs', label: t('Meddelanden', 'Messages'), n: messages.reduce((n, m) => n + tokens(m.question), 0) },
+    { id: 'answers', label: t('Svar', 'Answers'), n: messages.filter((m) => m.status === 'done').reduce((n, m) => n + tokens(answerText(t, m)), 0) },
+  ]
+  const total = parts.reduce((n, p) => n + p.n, 0)
+  const pct = Math.min(100, Math.round((total / CONTEXT_LIMIT) * 100))
+  const fmt = (n) => n.toLocaleString('sv-SE')
+
+  return (
+    <div className="tokenbar">
+      <div
+        className="token-track"
+        role="meter"
+        aria-label={t('Använt kontextfönster', 'Context window used')}
+        aria-valuemin={0}
+        aria-valuemax={CONTEXT_LIMIT}
+        aria-valuenow={Math.min(total, CONTEXT_LIMIT)}
+        aria-valuetext={`${fmt(total)} / ${fmt(CONTEXT_LIMIT)} tokens (${pct} %)`}
+      >
+        {parts.map((p) => (
+          <span key={p.id} className={`token-seg seg-${p.id}`} style={{ width: `${(p.n / CONTEXT_LIMIT) * 100}%` }} />
+        ))}
+      </div>
+      <div className="token-legend" aria-hidden="true">
+        {parts.map((p) => (
+          <span key={p.id} className="token-key"><i className={`seg-${p.id}`} />{p.label}</span>
+        ))}
+        <span className="token-total">{fmt(total)} / {fmt(CONTEXT_LIMIT)} tokens ({pct} %)</span>
+      </div>
     </div>
   )
 }

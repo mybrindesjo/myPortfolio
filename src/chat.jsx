@@ -16,6 +16,30 @@ export const models = [
   { id: 'ultra', name: 'My Ultra', desc: { sv: 'Riktig språkmodell – kommer snart', en: 'A real language model – coming soon' }, disabled: true },
 ]
 
+// Preferenser som slås av och på direkt i skrivfältet (som i Ragnar)
+export const preferences = [
+  {
+    id: 'meta',
+    name: { sv: 'Visa tid och tokens', en: 'Show time and tokens' },
+    desc: { sv: 'Varje fråga får en tidsstämpel och hur många tokens den använder.', en: 'Each question shows a timestamp and how many tokens it uses.' },
+  },
+  {
+    id: 'followUps',
+    name: { sv: 'Föreslå följdfrågor', en: 'Suggest follow-ups' },
+    desc: { sv: 'Visa förslag på vad du kan fråga härnäst.', en: 'Show suggestions for what to ask next.' },
+  },
+  {
+    id: 'speak',
+    name: { sv: 'Läs upp svaren', en: 'Read answers aloud' },
+    desc: { sv: 'Assistenten läser upp varje svar när det är klart.', en: 'The assistant reads each answer aloud when it is done.' },
+  },
+]
+const defaultPrefs = { meta: true, followUps: true, speak: false }
+
+// Ungefärligt antal tokens: cirka fyra tecken per token
+export const tokens = (text = '') => Math.ceil(text.length / 4)
+export const CONTEXT_LIMIT = 4000
+
 // Texten som ska visas för ett svar, beroende på modell
 export function answerText(t, m) {
   const full = t((m.topic ?? fallback).answer)
@@ -24,15 +48,22 @@ export function answerText(t, m) {
 }
 
 export function ChatProvider({ children }) {
-  const { t } = useSettings()
-  const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count }
+  const { t, lang } = useSettings()
+  const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count, at }
   const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
+  const [incognito, setIncognito] = useState(false)
+  const [prefs, setPrefs] = useState(() => {
+    try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem('prefs')) } } catch { return defaultPrefs }
+  })
   const nextId = useRef(1)
   const timer = useRef(null)
 
   const current = messages[messages.length - 1]
   const busy = !!current && current.status !== 'done'
+
+  useEffect(() => { localStorage.setItem('prefs', JSON.stringify(prefs)) }, [prefs])
+  const togglePref = (id) => setPrefs((p) => ({ ...p, [id]: !p[id] }))
 
   const update = (id, patch) =>
     setMessages((m) => m.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x)))
@@ -70,6 +101,18 @@ export function ChatProvider({ children }) {
     return () => clearTimeout(timer.current)
   }, [current, t])
 
+  // Preferens: läs upp svaret när det är klart
+  const spokenId = useRef(null)
+  useEffect(() => {
+    if (!prefs.speak || !current || current.status !== 'done' || spokenId.current === current.id) return
+    if (!('speechSynthesis' in window)) return
+    spokenId.current = current.id
+    const u = new SpeechSynthesisUtterance(answerText(t, current))
+    u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+  }, [current, prefs.speak, t, lang])
+
   // Fliktiteln följer samtalet
   useEffect(() => {
     document.title = messages[0]?.question ? `${messages[0].question} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
@@ -80,33 +123,41 @@ export function ChatProvider({ children }) {
     if (current) update(current.id, { status: 'done' })
   }
 
-  // Lägg undan det aktuella samtalet i historiken (färdigt svar)
+  // Lägg undan det aktuella samtalet i historiken. Inkognitosamtal sparas aldrig.
   const stash = (list) => {
-    if (!list.length) return
+    if (!list.length || incognito) return
     const done = list.map((m) => ({ ...m, status: 'done' }))
     const title = done[0].question || done[0].files?.[0]?.name || '…'
     setArchive((a) => [{ id: `c${done[0].id}`, title, at: done[done.length - 1].at, messages: done }, ...a])
   }
 
-  const newChat = () => {
+  const leave = () => {
     clearTimeout(timer.current)
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     stash(messages)
-    setMessages([])
   }
+
+  const newChat = () => { leave(); setIncognito(false); setMessages([]) }
+  const newIncognito = () => { leave(); setIncognito(true); setMessages([]) }
 
   const openChat = (id) => {
     const chat = archive.find((c) => c.id === id)
     if (!chat) return
-    clearTimeout(timer.current)
+    leave()
+    setIncognito(false)
     setArchive((a) => a.filter((c) => c.id !== id))
-    stash(messages)
     setMessages(chat.messages)
   }
 
   const deleteChat = (id) => setArchive((a) => a.filter((c) => c.id !== id))
 
   return (
-    <ChatContext.Provider value={{ messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy, mode, setMode }}>
+    <ChatContext.Provider
+      value={{
+        messages, archive, ask, stop, newChat, newIncognito, openChat, deleteChat, regenerate, busy,
+        mode, setMode, incognito, prefs, togglePref,
+      }}
+    >
       {children}
     </ChatContext.Provider>
   )
