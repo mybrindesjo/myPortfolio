@@ -3,8 +3,9 @@ import { Link } from 'react-router'
 import { useSettings } from '../settings.jsx'
 
 const sections = [
-  { id: 'om-mig', sv: 'Om mig', en: 'About' },
+  { id: 'case', sv: 'Case', en: 'Case' },
   { id: 'projekt', sv: 'Projekt', en: 'Projects' },
+  { id: 'om-mig', sv: 'Om mig', en: 'About' },
   { id: 'erfarenhet', sv: 'Erfarenhet', en: 'Experience' },
   { id: 'kontakt', sv: 'Kontakt', en: 'Contact' },
 ]
@@ -25,7 +26,7 @@ export default function Header() {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="header-inner">
         <Link to="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">MB</span>
+          <span className="brand-mark" aria-hidden="true">my<i>.</i></span>
           <span className="brand-name">My Brindesjö</span>
         </Link>
 
