@@ -4,7 +4,8 @@ import { useSettings } from '../settings.jsx'
 import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../chat.jsx'
 import View from '../components/Views.jsx'
 import Icon from '../components/Icon.jsx'
-import { topicById, starters, fallback } from '../data/assistant.js'
+import { topicById, blurbs, fallback } from '../data/assistant.js'
+import { agentById } from '../data/agents.js'
 
 export default function Home() {
   const { t } = useSettings()
@@ -58,24 +59,22 @@ export default function Home() {
 
 function Welcome({ onAsk }) {
   const { t } = useSettings()
+  const { agent } = useChat()
+  const a = agentById[agent]
   return (
     <div className="welcome">
       <span className="welcome-mark" aria-hidden="true"><Icon name="star" size={22} /></span>
+      {agent !== 'general' && <p className="welcome-agent">{t('Agent:', 'Agent:')} {t(a.name)}</p>}
       <h1>{t('Vad vill du veta om My?', 'What would you like to know about My?')}</h1>
-      <p className="welcome-intro">
-        {t(
-          'Jag är en assistent som svarar på frågor om My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
-          'I’m an assistant that answers questions about My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI.'
-        )}
-      </p>
+      <p className="welcome-intro">{t(a.intro)}</p>
       <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
       <ul className="prompt-grid">
-        {starters.map(({ id, blurb }) => (
+        {a.starters.map((id) => (
           <li key={id}>
             <button className="prompt-card" onClick={() => onAsk(id)}>
               <Icon name={topicById[id].icon} />
               <span className="prompt-title">{t(topicById[id].question)}</span>
-              <span className="prompt-blurb">{t(blurb)}</span>
+              <span className="prompt-blurb">{t(blurbs[id])}</span>
             </button>
           </li>
         ))}
@@ -199,6 +198,12 @@ function Message({ m, isLast, ref, onAsk }) {
                 <span className="sr-only">{full}</span>
                 <span aria-hidden="true">{shown}{m.status === 'streaming' && <span className="caret" />}</span>
               </p>
+              {done && agentById[m.agent]?.lens[m.topic?.id] && (
+                <p className="lens">
+                  <Icon name={agentById[m.agent].icon} size={16} />
+                  <span><strong>{t(agentById[m.agent].name)}:</strong> {t(agentById[m.agent].lens[m.topic.id])}</span>
+                </p>
+              )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
               {done && <Actions text={full} isLast={isLast} />}
               {done && isLast && prefs.followUps && (
@@ -282,7 +287,7 @@ const MAX_FILES = 5
 
 function Composer({ inputRef }) {
   const { t, lang, sendKey } = useSettings()
-  const { ask, stop, busy, mode, prefs } = useChat()
+  const { ask, stop, busy, mode, prefs, agent, setAgent } = useChat()
   const [prefsOpen, setPrefsOpen] = useState(false)
   const prefsRef = useRef(null)
   const activePrefs = preferences.filter((p) => prefs[p.id])
@@ -431,6 +436,16 @@ function Composer({ inputRef }) {
             </button>
             {prefsOpen && <PrefsPanel />}
           </div>
+          {agent !== 'general' && (
+            <span className="agent-chip">
+              <Icon name={agentById[agent].icon} size={14} />
+              {t(agentById[agent].name)}
+              <button type="button" onClick={() => { setAgent('general'); inputRef.current?.focus() }} title={t('Byt till generell', 'Switch to general')}>
+                <span className="sr-only">{t('Sluta använda agenten', 'Stop using the agent')} {t(agentById[agent].name)}</span>
+                <Icon name="close" size={12} />
+              </button>
+            </span>
+          )}
           <span className="composer-model" aria-hidden="true">{mode === 'mini' ? 'My Mini' : 'My Pro'}</span>
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />

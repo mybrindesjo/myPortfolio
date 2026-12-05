@@ -169,12 +169,20 @@ export const attachmentTopic = {
 }
 
 // Startsidans förslagskort, med en kort beskrivning
-export const starters = [
-  { id: 'who', blurb: { sv: 'En kort presentation', en: 'A short introduction' } },
-  { id: 'ragnar', blurb: { sv: 'AI-assistenten Ragnar', en: 'The AI assistant Ragnar' } },
-  { id: 'match', blurb: { sv: 'Passar hon för er tjänst?', en: 'Is she a fit for your role?' } },
-  { id: 'projects', blurb: { sv: 'Fall från idé till kod', en: 'Cases from idea to code' } },
-]
+// Kort beskrivning på förslagskorten (vilka kort som visas styrs av vald agent)
+export const blurbs = {
+  who: { sv: 'En kort presentation', en: 'A short introduction' },
+  ragnar: { sv: 'AI-assistenten Ragnar', en: 'The AI assistant Ragnar' },
+  match: { sv: 'Passar hon för er tjänst?', en: 'Is she a fit for your role?' },
+  projects: { sv: 'Fall från idé till kod', en: 'Cases from idea to code' },
+  experience: { sv: 'Arbetsliv och utbildning', en: 'Work and education' },
+  contact: { sv: 'Mejl, LinkedIn och GitHub', en: 'Email, LinkedIn and GitHub' },
+  principles: { sv: 'WCAG i praktiken', en: 'WCAG in practice' },
+  uxai: { sv: 'Begripliga och trygga AI-tjänster', en: 'Understandable, trustworthy AI' },
+  skills: { sv: 'Design, frontend och verktyg', en: 'Design, frontend and tools' },
+  xray: { sv: 'Se strukturen med röntgenläget', en: 'See the structure in X-ray mode' },
+  background: { sv: 'Från stallet till UX', en: 'From the stables to UX' },
+}
 
 // Svar på en inklistrad jobbannons (texten räknas ut i src/data/match.js)
 export const matchTopic = { id: 'match-result', view: 'match', followUps: ['contact', 'ragnar'] }

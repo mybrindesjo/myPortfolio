@@ -77,6 +77,9 @@ export default function Sidebar({ open, onClose, onCollapse }) {
       <button className="side-action" onClick={startIncognito} aria-pressed={incognito}>
         <Icon name="incognito" /> {t('Inkognito chatt', 'Incognito chat')}
       </button>
+      <Link to="/agenter" className="side-action" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
+        <Icon name="users" /> {t('Agenter', 'Agents')}
+      </Link>
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
         <Icon name="search" size={17} />

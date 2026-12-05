@@ -67,6 +67,18 @@ test('projekt i canvas', async ({ page }) => {
   await expect(page.locator('.canvas')).toHaveCount(0)
 })
 
+test('agenter', async ({ page }) => {
+  await page.goto('/#/agenter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()
+  await audit(page, 'agentvyn')
+  await page.locator('.agent-card', { hasText: 'Rekryteraren' }).getByRole('button', { name: 'Använd' }).click()
+  await expect(page.locator('.welcome-agent')).toContainText('Rekryteraren')
+  await expect(page.locator('#ask-input')).toBeFocused()
+  await page.locator('.prompt-card').first().click()
+  await expect(page.locator('.lens')).toBeVisible()
+  await audit(page, 'svar från agent')
+})
+
 test('röntgenläge', async ({ page }) => {
   await page.getByRole('button', { name: /Röntgen/ }).click()
   await expect(page.locator('.xray-panel')).toBeVisible()

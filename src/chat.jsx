@@ -54,6 +54,7 @@ export function ChatProvider({ children }) {
   const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
   const [incognito, setIncognito] = useState(false)
+  const [agent, setAgent] = useState('general') // perspektiv, se src/data/agents.js
   const [prefs, setPrefs] = useState(() => {
     try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem('prefs')) } } catch { return defaultPrefs }
   })
@@ -82,7 +83,7 @@ export function ChatProvider({ children }) {
     const q = question.trim()
     if ((!q && !files.length) || busy) return
     const id = nextId.current++
-    const msg = { id, question: q, files, mode, status: 'thinking', count: 0, at: Date.now() }
+    const msg = { id, question: q, files, mode, agent, status: 'thinking', count: 0, at: Date.now() }
     // En inklistrad jobbannons jämförs med Mys kompetenser
     if (!topic && isJobAd(q)) {
       const result = analyzeJobAd(q)
@@ -92,7 +93,7 @@ export function ChatProvider({ children }) {
     }
     setMessages((m) => [...m, msg])
     startAnswer(id)
-  }, [busy, mode])
+  }, [busy, mode, agent])
 
   const regenerate = () => {
     if (!current || busy) return
@@ -164,7 +165,7 @@ export function ChatProvider({ children }) {
     <ChatContext.Provider
       value={{
         messages, archive, ask, stop, newChat, newIncognito, openChat, deleteChat, regenerate, busy,
-        mode, setMode, incognito, prefs, togglePref,
+        mode, setMode, incognito, prefs, togglePref, agent, setAgent,
       }}
     >
       {children}
