@@ -334,7 +334,7 @@ const MAX_FILES = 5
 
 function Composer({ inputRef }) {
   const { t, lang, sendKey } = useSettings()
-  const { ask, stop, busy, mode, prefs, agent, setAgent } = useChat()
+  const { ask, stop, busy, prefs, agent, setAgent } = useChat()
   const [prefsOpen, setPrefsOpen] = useState(false)
   const prefsRef = useRef(null)
   const activePrefs = preferences.filter((p) => prefs[p.id])
@@ -493,7 +493,6 @@ function Composer({ inputRef }) {
               </button>
             </span>
           )}
-          <span className="composer-model" aria-hidden="true">{mode === 'mini' ? 'My Mini' : 'My Pro'}</span>
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
           {Recognition && (
