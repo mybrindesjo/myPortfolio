@@ -25,6 +25,19 @@ const words = {
   },
 }
 
+// Fraselement – löpande text. Barn i flex och grid räknas som block av webbläsaren,
+// men en skärmläsare läser dem ihop med texten runt omkring
+const PHRASING = new Set(['A', 'ABBR', 'B', 'BDI', 'BDO', 'CITE', 'CODE', 'DATA', 'DFN', 'EM', 'I', 'KBD', 'LABEL', 'MARK', 'Q', 'S', 'SAMP', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TIME', 'U', 'VAR'])
+
+// Bryter elementet texten i en ny del?
+function breaksText(node, parent) {
+  if (node.tagName === 'BR') return true
+  const display = getComputedStyle(node).display
+  if (display.startsWith('inline') || display === 'contents') return false
+  if (PHRASING.has(node.tagName) && /flex|grid/.test(getComputedStyle(parent).display)) return false
+  return true
+}
+
 const isVisible = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent !== null || el.tagName === 'BODY')
 const clean = (s) => s.replace(/\s+/g, ' ').replace(/\s+([,.:;!?)])/g, '$1').trim()
 
@@ -155,8 +168,7 @@ export function linearize(root, lang, exclude = []) {
         flush()
       } else {
         walk(node)
-        const display = getComputedStyle(node).display
-        if (!display.startsWith('inline') || node.tagName === 'BR') flush()
+        if (breaksText(node, parent)) flush()
       }
     }
   }
