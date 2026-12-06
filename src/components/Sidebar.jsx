@@ -24,7 +24,7 @@ const groupNames = {
 
 export default function Sidebar({ open, onClose, onCollapse }) {
   const { t } = useSettings()
-  const { messages, archive, ask, newChat, newIncognito, openChat, deleteChat, busy, incognito } = useChat()
+  const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -33,7 +33,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const match = (text) => !q || text.toLowerCase().includes(q)
 
   // Aktuellt samtal först, sedan historiken – grupperat per datum
-  const current = messages.length && !incognito
+  const current = messages.length
     ? { id: 'current', title: messages[0].question || messages[0].files?.[0]?.name, at: messages[messages.length - 1].at }
     : null
   const chats = [current, ...archive].filter((c) => c && match(c.title))
@@ -50,7 +50,6 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const done = () => { onClose(); focusInput() }
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
-  const startIncognito = () => { newIncognito(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
   const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); done() }
   const select = (c) => { if (c.id !== 'current') openChat(c.id); goHome(); done() }
 
@@ -73,9 +72,6 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
-      </button>
-      <button className="side-action" onClick={startIncognito} aria-pressed={incognito}>
-        <Icon name="incognito" /> {t('Inkognito chatt', 'Incognito chat')}
       </button>
       <Link to="/agenter" className="side-action" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}

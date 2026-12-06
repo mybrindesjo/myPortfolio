@@ -12,7 +12,7 @@ import { topicById } from '../data/assistant.js'
 export default function Layout() {
   const { t, xray, setXray } = useSettings()
   const projectMatch = useMatch('/projekt/:slug')
-  const { messages, incognito } = useChat()
+  const { messages } = useChat()
   const [toast, setToast] = useState('')
   const [open, setOpen] = useState(false) // mobilmeny
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
@@ -42,7 +42,7 @@ export default function Layout() {
 
   // Chattens namn – samma som i sidopanelens lista
   const chatTitle = messages[0]?.question || messages[0]?.files?.[0]?.name
-    || (incognito ? t('Inkognito chatt', 'Incognito chat') : t('Ny chatt', 'New chat'))
+    || t('Ny chatt', 'New chat')
 
   const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
