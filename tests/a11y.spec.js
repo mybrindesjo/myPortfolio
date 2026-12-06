@@ -247,4 +247,67 @@ test.describe('tangentbord', () => {
     await expect(page.locator('#settings')).toHaveCount(0)
     await expect(profile).toBeFocused()
   })
+
+  test('kommandopaletten öppnas med Ctrl/⌘+K och styrs med pilar, Enter och Esc', async ({ page }) => {
+    const input = page.locator('#ask-input')
+    await input.focus()
+    await page.keyboard.press('ControlOrMeta+k')
+    const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+    const combo = palette.getByRole('combobox')
+    await expect(palette).toBeVisible()
+    await expect(combo).toBeFocused()
+    await audit(page, 'kommandopalett')
+
+    // Pilarna flyttar det aktiva alternativet, fokus stannar i sökfältet
+    const first = await combo.getAttribute('aria-activedescendant')
+    await page.keyboard.press('ArrowDown')
+    await expect(combo).not.toHaveAttribute('aria-activedescendant', first)
+    await expect(palette.locator('[aria-selected="true"]')).toHaveCount(1)
+    await expect(combo).toBeFocused()
+
+    // Esc stänger och fokus går tillbaka dit det var
+    await page.keyboard.press('Escape')
+    await expect(palette).toBeHidden()
+    await expect(input).toBeFocused()
+
+    // Sök och kör en fråga med Enter
+    await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.type('vem är')
+    await expect(palette.getByRole('option')).toHaveCount(1)
+    await page.keyboard.press('Enter')
+    await expect(palette).toBeHidden()
+    await expect(page.locator('.chat-title')).toHaveText('Vem är My?')
+    await expect(input).toBeFocused()
+  })
+
+  test('kommandopaletten når projekt och inställningar', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Sök och kommandon' })
+    await button.click()
+    const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+    await page.keyboard.type('mörkt tema')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(button).toBeFocused()
+    await audit(page, 'mörkt tema via kommandopaletten')
+
+    await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.type('stalltid')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/#\/projekt\/stalltid/)
+    await expect(palette).toBeHidden()
+
+    await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.type('finns inte xyz')
+    await expect(palette.getByRole('status')).toHaveText('Inga träffar')
+  })
+})
+
+test('kommandopaletten fungerar på mobil via knappen', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sök och kommandon' }).click()
+  const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+  await expect(palette).toBeVisible()
+  await palette.getByRole('option', { name: 'Visa hennes projekt' }).click()
+  await expect(palette).toBeHidden()
+  await expect(page.locator('.chat-title')).toHaveText('Visa hennes projekt')
+  await audit(page, 'efter kommandopaletten')
 })

@@ -3,6 +3,7 @@ import { Outlet, useMatch } from 'react-router'
 import Sidebar from './Sidebar.jsx'
 import Icon from './Icon.jsx'
 import XRay from './XRay.jsx'
+import CommandPalette from './CommandPalette.jsx'
 import ProjectPanel from '../pages/Project.jsx'
 import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
@@ -15,9 +16,22 @@ export default function Layout() {
   const { messages } = useChat()
   const [toast, setToast] = useState('')
   const [open, setOpen] = useState(false) // mobilmeny
+  const [palette, setPalette] = useState(false) // kommandopalett
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
   useEffect(() => { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open') }, [collapsed])
+
+  // ⌘K / Ctrl+K öppnar och stänger kommandopaletten, var fokus än är
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPalette((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   // Stäng mobilmenyn med Esc
   useEffect(() => {
@@ -69,6 +83,15 @@ export default function Layout() {
             </button>
           )}
           <p className="chat-title" title={chatTitle}>{chatTitle}</p>
+          <button
+            className="icon-btn palette-btn"
+            onClick={() => setPalette(true)}
+            aria-keyshortcuts="Meta+K Control+K"
+            title={t('Sök och kommandon (⌘K / Ctrl+K)', 'Search and commands (⌘K / Ctrl+K)')}
+          >
+            <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
+            <Icon name="search" />
+          </button>
           <button className="share-btn xray-btn" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>
@@ -86,6 +109,11 @@ export default function Layout() {
 
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
       {xray && <XRay />}
+      <CommandPalette
+        open={palette}
+        onClose={() => setPalette(false)}
+        sidebar={{ collapsed, toggle: collapsed ? expand : collapse }}
+      />
       <div className={`toast${toast ? ' is-visible' : ''}`} role="status">{toast}</div>
     </div>
   )
