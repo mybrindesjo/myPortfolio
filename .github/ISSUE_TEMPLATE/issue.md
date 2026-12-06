@@ -3,7 +3,7 @@ name: Issue
 about: Fel, förbättring eller ny funktion i portfolion
 title: ''
 labels: ''
-assignees: mybrindesjo
+assignees: mybrindesjo-agent
 ---
 
 ### Beskrivning
