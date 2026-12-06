@@ -553,7 +553,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 .pref[aria-checked='true'] .switch { background: var(--accent); }
 .pref[aria-checked='true'] .switch::after { transform: translateX(16px); }
-[data-theme='dark'] .pref[aria-checked='true'] .switch::after { background: #151514; }
+[data-theme='dark'] .pref[aria-checked='true'] .switch::after { background: var(--side); }
 
 /* Tokenbar */
 .tokenbar { margin: 0.5rem 0.25rem 0; }
@@ -596,8 +596,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .evidence-link:hover:not(:disabled) { text-decoration-thickness: 2px; }
 
 /* ---------- Röntgenläge ---------- */
-:root { --xr-landmark: #3f5e50; --xr-heading: #3d6685; --xr-focus: #8a5a1e; --xr-image: #6b5b95; }
-.xray-btn { margin-left: auto; }
+:root { --xr-landmark: #3f5e50; --xr-heading: #3d6685; --xr-focus: #8a5a1e; --xr-image: #6b5b95; --xr-reader: #b4232f; }
 .xray-btn + .share-btn { margin-left: 0.35rem; }
 .palette-btn { margin-left: auto; }
 .palette-btn + .xray-btn { margin-left: 0.25rem; }
@@ -622,13 +621,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 .xray-panel {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 95; width: min(300px, calc(100vw - 2rem)); padding: 0.75rem 0.85rem 0.6rem;
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg);
-  animation: rise 0.2s var(--ease) both;
+  max-height: calc(100vh - 2rem); overflow-y: auto; animation: rise 0.2s var(--ease) both;
 }
 .xray-head { display: flex; align-items: center; gap: 0.15rem; }
-.xray-head h2 { flex: 1; }
+.xray-head h2 { flex: 1; display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.95rem; }
 .xray-min svg { transition: transform 0.15s; }
 .xray-min[aria-expanded='false'] svg { transform: rotate(180deg); }
-.xray-head h2 { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.95rem; }
 .xray-panel p { margin: 0.2rem 0 0.5rem; font-size: 0.84rem; color: var(--muted); }
 .xray-panel fieldset { margin: 0; padding: 0; border: 0; }
 .xray-layer { display: flex; align-items: center; gap: 0.55rem; min-height: 34px; padding: 0 0.35rem; border-radius: var(--r-sm); font-size: 0.88rem; cursor: pointer; }
@@ -640,7 +638,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .xr-key-focus { background: var(--xr-focus); }
 .xr-key-image { background: var(--xr-image); }
 .xray-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.8rem; }
-.xray-panel { max-height: calc(100vh - 2rem); overflow-y: auto; }
 .xray-panel fieldset + fieldset { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .xray-legend { padding: 0 0.35rem; margin-bottom: 0.15rem; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .xray-field { display: grid; gap: 0.25rem; padding: 0.15rem 0.35rem 0.3rem; font-size: 0.88rem; }
@@ -658,7 +655,6 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: var(--soft); color: var(--text); font-size: 0.84rem; line-height: 1.45;
 }
 .reader-pos { margin-right: 0.25rem; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--muted); }
-:root { --xr-reader: #b4232f; }
 .xr-reader { outline: 3px solid var(--xr-reader); outline-offset: 2px; border-radius: 4px; background: color-mix(in srgb, var(--xr-reader) 8%, transparent); transition: top 0.15s, left 0.15s, width 0.15s, height 0.15s; }
 .xr-reader span { left: auto; right: -2px; top: -2px; transform: translateY(-100%); background: var(--xr-reader); }
 .sim-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -754,11 +750,10 @@ a.side-action[aria-current] { background: var(--hover); }
 
 @media (max-width: 600px) {
   .share-btn { width: 36px; padding: 0; justify-content: center; border-color: transparent; }
-  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .share-label, .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
   .kbd-hint { display: none; }
-  .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
 }
