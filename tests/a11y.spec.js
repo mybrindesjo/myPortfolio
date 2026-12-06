@@ -3,6 +3,13 @@ import AxeBuilder from '@axe-core/playwright'
 
 // Granska sidan mot WCAG 2.2 A och AA med axe
 async function audit(page, name) {
+  // Scrolla till botten först, så att den flytande "till botten"-knappen inte
+  // hamnar ovanpå olika knappar beroende på var sidan råkar stå (gav ostabila resultat)
+  const down = page.locator('.to-bottom')
+  if (await down.count()) {
+    await down.click()
+    await expect(down).toHaveCount(0)
+  }
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()
@@ -20,6 +27,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await expect(page.locator('#ask-input')).toBeVisible()
 })
 
 test('startsidan', async ({ page }) => {
@@ -39,6 +47,7 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await ask(page, 'Var har hon jobbat och studerat?')
   await ask(page, 'Vilka tekniker kan hon?')
   await expect(page.locator('.code-block')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Källor till svaret' }).last()).toBeVisible()
   await audit(page, 'svar')
 })
 
@@ -83,6 +92,23 @@ test('röntgenläge', async ({ page }) => {
   await page.getByRole('button', { name: /Röntgen/ }).click()
   await expect(page.locator('.xray-panel')).toBeVisible()
   await audit(page, 'röntgenläge')
+
+  // Synsimulering och bara tangentbord
+  await page.getByLabel('Syn').selectOption('deut')
+  await expect(page.locator('html')).toHaveAttribute('data-sim', 'deut')
+  await page.getByLabel('Bara tangentbord').check()
+  await expect(page.locator('html')).toHaveAttribute('data-keyboard-only', '')
+  await audit(page, 'röntgenläge med simulering')
+
+  // Skärmläsarvyn går igenom sidan i läsordning
+  await page.getByRole('button', { name: 'Nästa' }).click()
+  await expect(page.locator('.reader-now')).toContainText('1/')
+  await expect(page.locator('.xr-reader')).toBeVisible()
+
+  // Stängs röntgenläget försvinner simuleringarna
+  await page.getByRole('button', { name: 'Stäng röntgenläget' }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-sim')
+  await expect(page.locator('html')).not.toHaveAttribute('data-keyboard-only')
 })
 
 test.describe('tangentbord', () => {

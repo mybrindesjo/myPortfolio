@@ -128,8 +128,8 @@ export const topics = [
     question: { sv: 'Hur är sidan byggd?', en: 'How is this site built?' },
     keywords: ['byggd', 'built', 'röntgen', 'x-ray', 'xray', 'landmärk', 'landmark', 'tabbordning', 'tab order', 'rubrikstruktur', 'heading structure', 'hur är sidan', 'this site'],
     answer: {
-      sv: 'Sidan är byggd i React och Vite, med tillgänglighet från början: landmärken, en logisk rubrikstruktur, tydlig tabbordning och skärmläsarstöd. Varje ändring testas automatiskt mot WCAG 2.2 AA med axe, med tangentbordstester och med Lighthouse. Slå på röntgenläget så ser du strukturen ovanpå gränssnittet – precis som en skärmläsare uppfattar den.',
-      en: 'The site is built with React and Vite, with accessibility from the start: landmarks, a logical heading structure, a clear tab order and screen reader support. Every change is tested automatically against WCAG 2.2 AA with axe, with keyboard tests and with Lighthouse. Turn on X-ray mode to see the structure on top of the interface – the way a screen reader perceives it.',
+      sv: 'Sidan är byggd i React och Vite, med tillgänglighet från början: landmärken, en logisk rubrikstruktur, tydlig tabbordning och skärmläsarstöd. Varje ändring testas automatiskt mot WCAG 2.2 AA med axe, med tangentbordstester och med Lighthouse. Slå på röntgenläget så ser du strukturen ovanpå gränssnittet. Där kan du också simulera färgblindhet och suddig syn, prova att bara använda tangentbordet och höra sidan läsas upp som en skärmläsare gör.',
+      en: 'The site is built with React and Vite, with accessibility from the start: landmarks, a logical heading structure, a clear tab order and screen reader support. Every change is tested automatically against WCAG 2.2 AA with axe, with keyboard tests and with Lighthouse. Turn on X-ray mode to see the structure on top of the interface. There you can also simulate colour blindness and blurred vision, try using only the keyboard and hear the page read the way a screen reader does.',
     },
     view: 'xray',
     followUps: ['principles', 'skills'],
