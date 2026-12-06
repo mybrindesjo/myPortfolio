@@ -66,7 +66,11 @@ test('berättelsen från stallet nås från presentationen', async ({ page }) =>
 })
 
 test('stämningsbilder visas under svaren som dekorativa och märkta som AI', async ({ page }) => {
-  for (const [question, count] of [['Vad har hästar med UX att göra?', 1], ['Hur arbetar hon med tillgänglighet?', 2], ['Vad är UX för AI?', 2]]) {
+  for (const [question, count] of [
+    ['Vad har hästar med UX att göra?', 1], ['Hur arbetar hon med tillgänglighet?', 2], ['Vad är UX för AI?', 2],
+    ['Vad har hon gjort på Jordbruksverket?', 1], ['Vilka tekniker kan hon?', 2], ['Var har hon jobbat och studerat?', 1],
+    ['Matcha mot en jobbannons', 1], ['Hur är sidan byggd?', 1],
+  ]) {
     await ask(page, question)
     const images = page.locator('.mood-images').last().locator('img')
     await expect(images).toHaveCount(count)
