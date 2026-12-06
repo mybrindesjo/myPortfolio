@@ -198,8 +198,17 @@ function Message({ m, isLast, ref, onAsk }) {
               {done && m.mode !== 'mini' && m.topic?.images && (
                 <div className="mood-images">
                   {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="" */}
+                  {/* srcset: rutnätet har en kolumn först under ca 321 px (då hela bredden minus marginal),
+                      annars är bilderna ca 140–215 px breda. 185px är en avvägning: 600 px-versionen räcker
+                      för skärmar med hög upplösning, men högre värde skulle få 3x-skärmar att alltid hämta 1200 px */}
                   {m.topic.images.map((src) => (
-                    <img key={src} src={img(src)} alt="" width="1200" height="800" loading="lazy" />
+                    <img
+                      key={src}
+                      src={img(src)}
+                      srcSet={`${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`}
+                      sizes="(max-width: 321px) calc(100vw - 2rem), 185px"
+                      alt="" width="1200" height="800" loading="lazy"
+                    />
                   ))}
                   <p className="mood-note">{t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')}</p>
                 </div>
