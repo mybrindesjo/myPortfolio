@@ -51,6 +51,7 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await ask(page, 'Vilka tekniker kan hon?')
   await expect(page.locator('.code-block')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Källor till svaret' }).last()).toBeVisible()
+  await expect(page.locator('.msg-bot .avatar')).toHaveCount(0)
   await audit(page, 'svar')
 })
 

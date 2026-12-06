@@ -271,11 +271,6 @@ main { flex: 1; display: flex; flex-direction: column; }
   max-width: 80%; margin: 0; padding: 0.6rem 1rem; border-radius: var(--r-lg) var(--r-lg) 6px var(--r-lg);
   background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.msg-bot { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0.9rem; }
-.avatar {
-  display: grid; place-items: center; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--surface); color: var(--accent);
-}
 .bot-body { min-width: 0; }
 .answer { margin-bottom: 0.75rem; }
 .caret { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
@@ -752,7 +747,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .token-key { display: none; }
   .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bubble, .msg-user .file-list { max-width: 90%; }
-  .msg-bot { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
 }
 
