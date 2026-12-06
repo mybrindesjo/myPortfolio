@@ -10,13 +10,6 @@ const ChatContext = createContext(null)
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// "Modeller" – Pro ger fullständiga svar, Mini korta
-export const models = [
-  { id: 'pro', name: 'My Pro', desc: { sv: 'Fullständiga svar med innehåll', en: 'Full answers with content' } },
-  { id: 'mini', name: 'My Mini', desc: { sv: 'Korta, snabba svar', en: 'Short, quick answers' } },
-  { id: 'ultra', name: 'My Ultra', desc: { sv: 'Riktig språkmodell – kommer snart', en: 'A real language model – coming soon' }, disabled: true },
-]
-
 // Preferenser som slås av och på direkt i skrivfältet (som i Ragnar)
 export const preferences = [
   {

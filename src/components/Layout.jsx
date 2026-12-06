@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useMatch } from 'react-router'
 import Sidebar from './Sidebar.jsx'
-import ModelMenu from './ModelMenu.jsx'
 import Icon from './Icon.jsx'
 import XRay from './XRay.jsx'
 import ProjectPanel from '../pages/Project.jsx'
@@ -13,7 +12,7 @@ import { topicById } from '../data/assistant.js'
 export default function Layout() {
   const { t, xray, setXray } = useSettings()
   const projectMatch = useMatch('/projekt/:slug')
-  const { messages } = useChat()
+  const { messages, incognito } = useChat()
   const [toast, setToast] = useState('')
   const [open, setOpen] = useState(false) // mobilmeny
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
@@ -41,6 +40,10 @@ export default function Layout() {
     setTimeout(() => setToast(''), 2500)
   }
 
+  // Chattens namn – samma som i sidopanelens lista
+  const chatTitle = messages[0]?.question || messages[0]?.files?.[0]?.name
+    || (incognito ? t('Inkognito chatt', 'Incognito chat') : t('Ny chatt', 'New chat'))
+
   const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
@@ -65,7 +68,7 @@ export default function Layout() {
               <Icon name="panel" />
             </button>
           )}
-          <ModelMenu />
+          <p className="chat-title" title={chatTitle}>{chatTitle}</p>
           <button className="share-btn xray-btn" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>

@@ -31,6 +31,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('startsidan', async ({ page }) => {
+  await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
   await audit(page, 'startsidan')
 })
 
@@ -111,6 +112,16 @@ test('röntgenläge', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-keyboard-only')
 })
 
+test('långt chattnamn kortas av utan att trycka ihop knapparna', async ({ page }) => {
+  await ask(page, 'Kan du berätta mer om vilka projekt hon har gjort och hur hon arbetar med tillgänglighet i dem?')
+  const title = page.locator('.chat-title')
+  await expect(title).toContainText('Kan du berätta mer')
+  for (const button of await page.locator('.topbar button:visible').all()) {
+    const box = await button.boundingBox()
+    expect(box.width, await button.innerText()).toBeGreaterThanOrEqual(36)
+  }
+})
+
 test.describe('tangentbord', () => {
   test.skip(({ isMobile }) => isMobile, 'Tangentbordstester körs på desktop')
 
@@ -127,15 +138,10 @@ test.describe('tangentbord', () => {
     await page.keyboard.type('Vem är My?')
     await page.keyboard.press('Enter')
     await expect(page.locator('.exchange')).toHaveCount(1)
+    await expect(page.locator('.chat-title')).toHaveText('Vem är My?')
   })
 
   test('Esc stänger menyer och fokus går tillbaka', async ({ page }) => {
-    const model = page.locator('.model-btn')
-    await model.click()
-    await page.keyboard.press('Escape')
-    await expect(page.locator('#model-list')).toHaveCount(0)
-    await expect(model).toBeFocused()
-
     const profile = page.locator('.profile-btn')
     await profile.click()
     await page.keyboard.press('Escape')
