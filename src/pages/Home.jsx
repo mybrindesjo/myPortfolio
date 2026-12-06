@@ -176,7 +176,6 @@ function Message({ m, isLast, ref, onAsk }) {
         {m.question && <Bubble text={m.question} />}
       </div>
       <div className="msg-bot">
-        <span className="avatar" aria-hidden="true"><Icon name="star" size={15} /></span>
         <div className="bot-body">
           <h2 className="sr-only">{t('Assistenten svarade', 'The assistant replied')}</h2>
           {m.status === 'thinking' ? (
