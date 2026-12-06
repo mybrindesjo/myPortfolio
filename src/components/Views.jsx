@@ -65,7 +65,7 @@ function Case() {
       </ol>
       <p className="tip">
         <Icon name="info" size={16} />
-        <span>{t('Prova själv: tokenbaren, inkognitochatten och preferenserna i skrivfältet här är inspirerade av Ragnar.', 'Try it yourself: the token bar, incognito chat and preferences in the message field here are inspired by Ragnar.')}</span>
+        <span>{t('Prova själv: tokenbaren och preferenserna i skrivfältet här är inspirerade av Ragnar.', 'Try it yourself: the token bar and the preferences in the message field here are inspired by Ragnar.')}</span>
       </p>
       <p>
         <strong>{t('Tekniker:', 'Tech:')}</strong>{' '}

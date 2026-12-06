@@ -10,7 +10,7 @@ import { sources, topicSources } from '../data/sources.js'
 
 export default function Home() {
   const { t } = useSettings()
-  const { messages, ask, incognito } = useChat()
+  const { messages, ask } = useChat()
   const [params, setParams] = useSearchParams()
   const inputRef = useRef(null)
   const empty = messages.length === 0
@@ -43,15 +43,6 @@ export default function Home() {
 
   return (
     <div className={`chat${empty ? ' is-empty' : ''}`}>
-      {incognito && (
-        <div className="notice" role="note">
-          <Icon name="incognito" />
-          <p>
-            <strong>{t('Inkognito chatt.', 'Incognito chat.')}</strong>{' '}
-            {t('Samtalet visas inte i historiken och försvinner när du lämnar det.', 'This conversation is not shown in the history and disappears when you leave it.')}
-          </p>
-        </div>
-      )}
       {empty ? <Welcome onAsk={askTopic} /> : <Conversation onAsk={askTopic} />}
       <Composer inputRef={inputRef} />
     </div>

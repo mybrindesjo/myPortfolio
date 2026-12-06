@@ -494,17 +494,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 :root { --seg-prefs: #b07d3a; --seg-msgs: #4f7896; --seg-answers: var(--accent); }
 [data-theme='dark'] { --seg-prefs: #d4a866; --seg-msgs: #8db3cf; }
 
-.side-action[aria-pressed='true'] { background: var(--hover); }
-
-/* Inkognito-info */
-.notice {
-  display: flex; align-items: flex-start; gap: 0.65rem; margin: 1rem 0 0; padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--side); font-size: 0.9rem;
-}
-.notice svg { margin-top: 2px; color: var(--accent); }
-.notice p { margin: 0; }
-.chat.is-empty .notice { margin-top: 1.5rem; }
-
 /* Tid och tokens per fråga */
 .msg-meta {
   display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: 0.75rem; color: var(--muted);

@@ -59,13 +59,17 @@ test('matchning mot jobbannons', async ({ page }) => {
   await audit(page, 'matchning')
 })
 
-test('inkognito och preferenser', async ({ page, isMobile }) => {
-  if (isMobile) await page.getByRole('button', { name: 'Öppna meny' }).click()
-  await page.getByRole('button', { name: 'Inkognito chatt' }).click()
-  await expect(page.locator('.notice')).toBeVisible()
+test('mobilmeny', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Menyknappen finns bara på mobil')
+  await page.getByRole('button', { name: 'Öppna meny' }).click()
+  await expect(page.getByRole('button', { name: 'Ny chatt', exact: true })).toBeVisible()
+  await audit(page, 'mobilmeny')
+})
+
+test('preferenser', async ({ page }) => {
   await page.getByRole('button', { name: /Preferenser/ }).click()
   await expect(page.getByRole('switch').first()).toBeVisible()
-  await audit(page, 'inkognito med preferenser')
+  await audit(page, 'preferenser')
 })
 
 test('projekt i canvas', async ({ page }) => {

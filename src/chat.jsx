@@ -46,7 +46,6 @@ export function ChatProvider({ children }) {
   const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count, at }
   const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
-  const [incognito, setIncognito] = useState(false)
   const [agent, setAgent] = useState('general') // perspektiv, se src/data/agents.js
   const [prefs, setPrefs] = useState(() => {
     try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem('prefs')) } } catch { return defaultPrefs }
@@ -126,9 +125,9 @@ export function ChatProvider({ children }) {
     if (current) update(current.id, { status: 'done' })
   }
 
-  // Lägg undan det aktuella samtalet i historiken. Inkognitosamtal sparas aldrig.
+  // Lägg undan det aktuella samtalet i historiken
   const stash = (list) => {
-    if (!list.length || incognito) return
+    if (!list.length) return
     const done = list.map((m) => ({ ...m, status: 'done' }))
     const title = done[0].question || done[0].files?.[0]?.name || '…'
     setArchive((a) => [{ id: `c${done[0].id}`, title, at: done[done.length - 1].at, messages: done }, ...a])
@@ -140,14 +139,12 @@ export function ChatProvider({ children }) {
     stash(messages)
   }
 
-  const newChat = () => { leave(); setIncognito(false); setMessages([]) }
-  const newIncognito = () => { leave(); setIncognito(true); setMessages([]) }
+  const newChat = () => { leave(); setMessages([]) }
 
   const openChat = (id) => {
     const chat = archive.find((c) => c.id === id)
     if (!chat) return
     leave()
-    setIncognito(false)
     setArchive((a) => a.filter((c) => c.id !== id))
     setMessages(chat.messages)
   }
@@ -157,8 +154,8 @@ export function ChatProvider({ children }) {
   return (
     <ChatContext.Provider
       value={{
-        messages, archive, ask, stop, newChat, newIncognito, openChat, deleteChat, regenerate, busy,
-        mode, setMode, incognito, prefs, togglePref, agent, setAgent,
+        messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy,
+        mode, setMode, prefs, togglePref, agent, setAgent,
       }}
     >
       {children}
