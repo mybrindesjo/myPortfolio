@@ -384,6 +384,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
+/* Stämningsbilder under svaret */
+.mood-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin: 0 0 1rem; }
+.mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); background: var(--hover); }
+.mood-images img:only-child { aspect-ratio: 2 / 1; }
 .inline-figure { margin: 0 0 1rem; }
 .inline-figure img { width: 200px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
 
