@@ -59,16 +59,16 @@ export function ChatProvider({ children }) {
   useEffect(() => { localStorage.setItem('prefs', JSON.stringify(prefs)) }, [prefs])
   const togglePref = (id) => setPrefs((p) => ({ ...p, [id]: !p[id] }))
 
-  const update = (id, patch) =>
-    setMessages((m) => m.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x)))
+  const update = useCallback((id, patch) =>
+    setMessages((m) => m.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x))), [])
 
-  const startAnswer = (id) => {
+  const startAnswer = useCallback((id) => {
     clearTimeout(timer.current)
     timer.current = setTimeout(
       () => update(id, { status: reducedMotion() ? 'done' : 'streaming', count: 0 }),
       reducedMotion() ? 0 : 700
     )
-  }
+  }, [update])
 
   // files: [{ name, size }] – bara namn och storlek, filen läses aldrig
   const ask = useCallback((question, topic, files = []) => {
@@ -85,7 +85,7 @@ export function ChatProvider({ children }) {
     }
     setMessages((m) => [...m, msg])
     startAnswer(id)
-  }, [busy, mode, agent])
+  }, [busy, mode, agent, startAnswer])
 
   const regenerate = () => {
     if (!current || busy) return
@@ -97,10 +97,11 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     if (!current || current.status !== 'streaming') return
     const total = answerText(t, current).split(' ').length
-    if (current.count >= total) return update(current.id, { status: 'done' })
-    timer.current = setTimeout(() => update(current.id, (x) => ({ count: x.count + 1 })), 28)
+    // Sista ordet och "klart" sätts i samma steg
+    timer.current = setTimeout(() => update(current.id, (x) =>
+      (x.count + 1 >= total ? { count: total, status: 'done' } : { count: x.count + 1 })), 28)
     return () => clearTimeout(timer.current)
-  }, [current, t])
+  }, [current, t, update])
 
   // Preferens: läs upp svaret när det är klart
   const spokenId = useRef(null)
