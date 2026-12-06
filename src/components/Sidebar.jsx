@@ -167,15 +167,27 @@ export default function Sidebar({ open, onClose, onCollapse }) {
         )}
       </div>
 
-      <Profile />
+      <Profile onClose={onClose} />
     </aside>
   )
 }
 
 // Profil längst ned, med inställningar (tema och språk)
-function Profile() {
-  const { t, theme, lang, setTheme, setLang, sendKey, setSendKey } = useSettings()
+function Profile({ onClose }) {
+  const { t, theme, lang, setTheme, setLang, sendKey, setSendKey, setTour } = useSettings()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+
+  // Starta den guidade turen igen – på startsidan, där skrivfältet finns
+  const startTour = () => {
+    setOpen(false)
+    // Fokus på profilknappen, så att den får tillbaka fokus när turen stängs
+    ref.current?.querySelector('.profile-btn')?.focus()
+    onClose()
+    if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/')
+    setTimeout(() => setTour(true), 50)
+  }
   const ref = useRef(null)
 
   useEffect(() => {
@@ -208,6 +220,10 @@ function Profile() {
             <Choice name="send" value="enter" current={sendKey} onChange={setSendKey} icon="send" label="Enter" />
             <Choice name="send" value="mod" current={sendKey} onChange={setSendKey} icon="send" label={t('Ctrl/⌘ + Enter', 'Ctrl/⌘ + Enter')} />
           </fieldset>
+          <button type="button" className="choice settings-tour" onClick={startTour}>
+            <Icon name="help" size={16} />
+            <span>{t('Visa introduktionen', 'Show introduction')}</span>
+          </button>
         </div>
       )}
       <button className="profile-btn" aria-expanded={open} aria-controls="settings" onClick={() => setOpen((v) => !v)}>
