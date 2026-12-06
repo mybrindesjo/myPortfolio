@@ -55,6 +55,12 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await audit(page, 'svar')
 })
 
+test('caset om AI-assistenten har inget prova själv-tips', async ({ page }) => {
+  await ask(page, 'Vad har hon gjort på Jordbruksverket?')
+  await expect(page.locator('.bot-body').last()).toContainText('Tekniker:')
+  await expect(page.getByText('Prova själv')).toHaveCount(0)
+})
+
 test('knapparna under svaret ligger till höger och står still', async ({ page }) => {
   await ask(page, 'Vem är My?')
   const row = page.locator('.actions-row').last()
