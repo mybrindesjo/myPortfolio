@@ -17,11 +17,6 @@ export default function View({ name, data }) {
   return V ? <div className="view prose"><V data={data} /></div> : null
 }
 
-const useLabel = () => {
-  const { t } = useSettings()
-  return (s) => (typeof s === 'string' ? s : t(s))
-}
-
 function Profile() {
   const { t } = useSettings()
   return (
@@ -43,7 +38,6 @@ function Profile() {
 
 function Case() {
   const { t } = useSettings()
-  const label = useLabel()
   return (
     <>
       <h3>{t(featured.title)}</h3>
@@ -66,7 +60,7 @@ function Case() {
       <p>
         <strong>{t('Tekniker:', 'Tech:')}</strong>{' '}
         {featured.tags.map((tag, i) => (
-          <span key={label(tag)}>{i > 0 && ' '}<code>{label(tag)}</code></span>
+          <span key={t(tag)}>{i > 0 && ' '}<code>{t(tag)}</code></span>
         ))}
       </p>
       <blockquote>
@@ -123,11 +117,10 @@ function Experience() {
   )
 }
 
-function Table({ items, label: name }) {
+function Table({ items, label }) {
   const { t } = useSettings()
-  const label = useLabel()
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={name}>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
       <table>
         <thead>
           <tr>
@@ -140,7 +133,7 @@ function Table({ items, label: name }) {
           {items.map((item, i) => (
             <tr key={i}>
               <td className="nowrap">{t(item.date)}</td>
-              <td>{label(item.name)}</td>
+              <td>{t(item.name)}</td>
               <td>{t(item.role)}</td>
             </tr>
           ))}
@@ -152,12 +145,11 @@ function Table({ items, label: name }) {
 
 function Skills() {
   const { t } = useSettings()
-  const label = useLabel()
   return (
     <>
     <ul>
       {skillGroups.map((g, i) => (
-        <li key={i}><strong>{t(g.title)}:</strong> {g.items.map(label).join(', ')}</li>
+        <li key={i}><strong>{t(g.title)}:</strong> {g.items.map((s) => t(s)).join(', ')}</li>
       ))}
       <li><strong>{t('Språk', 'Languages')}:</strong> {t('svenska (modersmål), engelska (goda kunskaper)', 'Swedish (native), English (proficient)')}</li>
     </ul>

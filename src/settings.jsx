@@ -36,7 +36,7 @@ export function SettingsProvider({ children }) {
     setTour,
     toggleTheme: () => setTheme((v) => (v === 'light' ? 'dark' : 'light')),
     toggleLang: () => setLang((v) => (v === 'sv' ? 'en' : 'sv')),
-    // t({ sv, en }) eller t('svensk', 'english')
+    // t({ sv, en }) eller t('svensk', 'english'). En ensam sträng (t.ex. 'React') returneras som den är.
     t: (sv, en) => {
       if (sv && typeof sv === 'object') return sv[lang] ?? sv.sv
       return lang === 'sv' ? sv : (en ?? sv)

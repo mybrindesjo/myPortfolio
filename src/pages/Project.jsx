@@ -34,8 +34,6 @@ export default function ProjectPanel({ slug }) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const label = (s) => (typeof s === 'string' ? s : t(s))
-
   return (
     <aside className="canvas" aria-labelledby="canvas-title">
       <header className="canvas-bar">
@@ -65,7 +63,7 @@ export default function ProjectPanel({ slug }) {
             </div>
             <p className="answer">{t(project.intro)}</p>
             <ul className="tags">
-              {project.tools.map((s) => <li key={label(s)}>{label(s)}</li>)}
+              {project.tools.map((s) => <li key={t(s)}>{t(s)}</li>)}
             </ul>
 
             {project.sections.map((s, i) => (
