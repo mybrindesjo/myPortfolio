@@ -30,8 +30,10 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ask-input')).toBeVisible()
 })
 
-test('startsidan', async ({ page }) => {
+test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
+  // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
+  if (!isMobile) await expect(page.locator('.brand')).toHaveAccessibleName('MY/AI My Brindesjö – ny chatt')
   await audit(page, 'startsidan')
 })
 
@@ -63,6 +65,7 @@ test('mobilmeny', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Menyknappen finns bara på mobil')
   await page.getByRole('button', { name: 'Öppna meny' }).click()
   await expect(page.getByRole('button', { name: 'Ny chatt', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'MY/AI My Brindesjö – ny chatt', exact: true })).toBeVisible()
   await audit(page, 'mobilmeny')
 })
 
