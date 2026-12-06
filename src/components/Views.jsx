@@ -205,9 +205,16 @@ function Story() {
       <figure className="inline-figure">
         <img src={img('Me/my.webp')} alt={t('My tillsammans med en häst i en hage', 'My with a horse in a paddock')} loading="lazy" />
       </figure>
-      <h3>{t('Det hon tar med sig', 'What she brings')}</h3>
-      <ul>
-        {story.traits.map((tr, i) => <li key={i}>{t(tr)}</li>)}
+      <h3>{t('Från stallet till skärmen', 'From the stables to the screen')}</h3>
+      {/* role="list": WebKit tar bort listrollen när list-style är none */}
+      <ul className="lessons" role="list">
+        {story.lessons.map((l, i) => (
+          <li key={i}>
+            <h4>{t(l.title)}</h4>
+            <p><strong>{t('Med hästarna:', 'With the horses:')}</strong> {t(l.stable)}</p>
+            <p><strong>{t('I UX-arbetet:', 'In UX work:')}</strong> {t(l.ux)}</p>
+          </li>
+        ))}
       </ul>
       <h3>{t('Utanför jobbet', 'Outside work')}</h3>
       <ul>

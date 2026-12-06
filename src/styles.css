@@ -373,11 +373,23 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose :not(pre) > code {
   padding: 0.1rem 0.35rem; border-radius: 5px; background: var(--soft); font-family: var(--mono); font-size: 0.84em;
 }
+/* Lärdomar från stallet */
+.prose .lessons { list-style: none; padding: 0; gap: 0.9rem; }
+.prose .lessons li { padding-left: 0.9rem; border-left: 2px solid var(--accent); }
+.prose .lessons h4 { margin: 0 0 0.25rem; font-size: 0.97rem; font-weight: 600; }
+.prose .lessons p { margin: 0 0 0.3rem; }
+.prose .lessons p:last-child { margin: 0; }
 .prose blockquote { margin: 0.25rem 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--accent); }
 .prose blockquote p { margin-bottom: 0.25rem; }
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
+/* Stämningsbilder under svaret */
+.mood-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin: 0 0 1rem; }
+.mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); background: var(--hover); }
+.mood-images img:only-of-type { aspect-ratio: 2 / 1; }
+.mood-note { grid-column: 1 / -1; margin: -0.2rem 0 0; font-size: 0.75rem; color: var(--muted); }
+[data-theme='dark'] .mood-images img { filter: brightness(0.85); }
 .inline-figure { margin: 0 0 1rem; }
 .inline-figure img { width: 200px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
 

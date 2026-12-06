@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useSettings } from '../settings.jsx'
+import { useSettings, img } from '../settings.jsx'
 import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../chat.jsx'
 import View from '../components/Views.jsx'
 import Icon from '../components/Icon.jsx'
@@ -194,6 +194,15 @@ function Message({ m, isLast, ref, onAsk }) {
                   <Icon name={agentById[m.agent].icon} size={16} />
                   <span><strong>{t(agentById[m.agent].name)}:</strong> {t(agentById[m.agent].lens[m.topic.id])}</span>
                 </p>
+              )}
+              {done && m.mode !== 'mini' && m.topic?.images && (
+                <div className="mood-images">
+                  {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="" */}
+                  {m.topic.images.map((src) => (
+                    <img key={src} src={img(src)} alt="" width="1200" height="800" loading="lazy" />
+                  ))}
+                  <p className="mood-note">{t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')}</p>
+                </div>
               )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
               {done && <Sources topicId={m.topic?.id} onAsk={onAsk} />}

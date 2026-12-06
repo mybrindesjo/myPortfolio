@@ -13,7 +13,7 @@ export const topics = [
       en: 'My Brindesjö is a UX/UI designer and frontend developer specialising in digital accessibility (WCAG) and UX for AI. She likes it when things get simple – for everyone. Right now she owns the frontend of the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab.',
     },
     view: 'profile',
-    followUps: ['ragnar', 'principles', 'contact'],
+    followUps: ['ragnar', 'principles', 'background', 'contact'],
   },
   {
     id: 'ragnar',
@@ -37,6 +37,10 @@ export const topics = [
       en: 'Her priorities are clear: accessible first, then simple, then efficient. On Ragnar she audited accessibility against WCAG, wrote an action plan and fixed the issues herself.',
     },
     view: 'principles',
+    images: [
+      'Mood/fokusram.webp',
+      'Mood/punktskrift.webp',
+    ],
     followUps: ['ragnar', 'skills'],
   },
   {
@@ -81,11 +85,12 @@ export const topics = [
     question: { sv: 'Vad har hästar med UX att göra?', en: 'What do horses have to do with UX?' },
     keywords: ['häst', 'horse', 'landslag', 'national team', 'vm', 'sportkörning', 'carriage', 'stall', 'stable', 'bakgrund', 'background', 'fritid', 'hobby', 'personlig', 'personal'],
     answer: {
-      sv: 'Mer än man tror! Som hästskötare i svenska sportkörningslandslaget, på internationella tävlingar och VM 2023, lärde sig My att planera in i minsta detalj, hålla huvudet kallt och ta ansvar för helheten. Samma sätt som hon arbetar i dag – oavsett om det gäller en häst inför start eller ett gränssnitt inför lansering.',
-      en: 'More than you’d think! As a groom for the Swedish carriage driving team, at international competitions and the 2023 World Championships, My learned to plan down to the smallest detail, keep a cool head and own the whole. It’s how she still works – whether it’s a horse before the start or an interface before launch.',
+      sv: 'Mer än man tror! My har varit hästmänniska sedan hon var åtta år. Hon har arbetat som hästskötare i flera stall och gjort praktik på Hovstallet. Som lärling och groom i svenska sportkörningslandslaget, på internationella tävlingar och VM 2023, förberedde hon hästar, utrustning och vagnar inför transport och tävling. Hästarna har lärt henne fyra saker som hon använder i UX-arbetet – oavsett om det gäller en häst inför start eller ett gränssnitt inför lansering.',
+      en: 'More than you’d think! My has been around horses since she was eight. She has worked in several stables and interned at the Royal Stables. As an apprentice groom with the Swedish carriage driving team, at international competitions and the 2023 World Championships, she prepared horses, equipment and carriages for transport and competition. Horses have taught her four things she uses in her UX work – whether it’s a horse before the start or an interface before launch.',
     },
     view: 'story',
-    followUps: ['who', 'experience'],
+    images: ['Mood/stall.webp'],
+    followUps: ['principles', 'experience'],
   },
   {
     id: 'uxai',
@@ -96,6 +101,10 @@ export const topics = [
       sv: 'UX för AI handlar om att hjälpa användare förstå vad en AI-assistent kan – och inte kan. My har arbetat med tydliga roller i en agentvy, en promptbyggare för promptkedjor, en tokenbar i realtid och en dashboard som gör fältkontroller till begripliga rådgivningsbrev. Det här gränssnittet är ett litet exempel: det säger ärligt att det bara kan förskrivna svar.',
       en: 'UX for AI is about helping users understand what an AI assistant can – and cannot – do. My has worked on clear roles in an agent view, a prompt builder for prompt chains, a real-time token bar and a dashboard that turns field inspections into clear advisory letters. This interface is a small example: it honestly says it only knows pre-written answers.',
     },
+    images: [
+      'Mood/wireframes.webp',
+      'Mood/kundresa.webp',
+    ],
     followUps: ['ragnar', 'about-bot'],
   },
   {

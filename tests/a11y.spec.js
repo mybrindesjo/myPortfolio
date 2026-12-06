@@ -55,6 +55,34 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await audit(page, 'svar')
 })
 
+test('berättelsen från stallet nås från presentationen', async ({ page }) => {
+  await ask(page, 'Vem är My?')
+  await page.locator('.follow-ups').getByRole('button', { name: 'Vad har hästar med UX att göra?' }).click()
+  await expect(page.locator('.actions-row')).toHaveCount(2)
+  const lessons = page.locator('.lessons > li')
+  await expect(lessons).toHaveCount(4)
+  await expect(lessons.first().getByRole('heading', { level: 4 })).toHaveText('Planera in i minsta detalj')
+  await audit(page, 'berättelsen från stallet')
+})
+
+test('stämningsbilder visas under svaren som dekorativa och märkta som AI', async ({ page }) => {
+  for (const [question, count] of [['Vad har hästar med UX att göra?', 1], ['Hur arbetar hon med tillgänglighet?', 2], ['Vad är UX för AI?', 2]]) {
+    await ask(page, question)
+    const images = page.locator('.mood-images').last().locator('img')
+    await expect(images).toHaveCount(count)
+    await expect(page.locator('.mood-images').last()).toContainText('Illustrationer: AI-genererade')
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded()
+      await expect(image).toHaveAttribute('alt', '')
+      await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+    }
+  }
+  // Tillbaka längst ner, så att knappen "Till senaste meddelandet" hinner försvinna före granskningen
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page.locator('.to-bottom')).toHaveCount(0)
+  await audit(page, 'stämningsbilder')
+})
+
 test('caset om AI-assistenten har inget prova själv-tips', async ({ page }) => {
   await ask(page, 'Vad har hon gjort på Jordbruksverket?')
   await expect(page.locator('.bot-body').last()).toContainText('Tekniker:')
