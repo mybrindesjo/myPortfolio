@@ -197,10 +197,11 @@ function Message({ m, isLast, ref, onAsk }) {
               )}
               {done && m.mode !== 'mini' && m.topic?.images && (
                 <div className="mood-images">
-                  {/* Stämningsbilder: AI-genererade miljöer, alt-texten beskriver bara det som syns */}
-                  {m.topic.images.map((im) => (
-                    <img key={im.src} src={img(im.src)} alt={t(im.alt)} width="1200" height="800" loading="lazy" />
+                  {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="" */}
+                  {m.topic.images.map((src) => (
+                    <img key={src} src={img(src)} alt="" width="1200" height="800" loading="lazy" />
                   ))}
+                  <p className="mood-note">{t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')}</p>
                 </div>
               )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}

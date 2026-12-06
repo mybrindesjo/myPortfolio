@@ -65,14 +65,15 @@ test('berättelsen från stallet nås från presentationen', async ({ page }) =>
   await audit(page, 'berättelsen från stallet')
 })
 
-test('stämningsbilder visas under svaren med alt-text', async ({ page }) => {
+test('stämningsbilder visas under svaren som dekorativa och märkta som AI', async ({ page }) => {
   for (const [question, count] of [['Vad har hästar med UX att göra?', 1], ['Hur arbetar hon med tillgänglighet?', 2], ['Vad är UX för AI?', 2]]) {
     await ask(page, question)
     const images = page.locator('.mood-images').last().locator('img')
     await expect(images).toHaveCount(count)
+    await expect(page.locator('.mood-images').last()).toContainText('Illustrationer: AI-genererade')
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
-      await expect(image).toHaveAttribute('alt', /\S{10,}/)
+      await expect(image).toHaveAttribute('alt', '')
       await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
     }
   }

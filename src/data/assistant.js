@@ -38,8 +38,8 @@ export const topics = [
     },
     view: 'principles',
     images: [
-      { src: 'Mood/fokusram.webp', alt: { sv: 'Händer skriver på en laptop med ett formulär där ett fält har en tydlig fokusram. Bredvid ligger en checklista för tillgänglighet.', en: 'Hands typing on a laptop showing a form where one field has a clearly visible focus outline, next to an accessibility checklist.' } },
-      { src: 'Mood/punktskrift.webp', alt: { sv: 'En punktskriftsdisplay framför en laptop, med hörlurar bredvid, på ett ljust skrivbord.', en: 'A braille display in front of a laptop, with headphones beside it, on a light desk.' } },
+      'Mood/fokusram.webp',
+      'Mood/punktskrift.webp',
     ],
     followUps: ['ragnar', 'skills'],
   },
@@ -89,9 +89,7 @@ export const topics = [
       en: 'More than you’d think! My has been around horses since she was eight. She has worked in several stables and interned at the Royal Stables. As an apprentice groom with the Swedish carriage driving team, at international competitions and the 2023 World Championships, she prepared horses, equipment and carriages for transport and competition. Horses have taught her four things she uses in her UX work – whether it’s a horse before the start or an interface before launch.',
     },
     view: 'story',
-    images: [
-      { src: 'Mood/stall.webp', alt: { sv: 'Körsele och tömmar som hänger på krokar i ett stall, med en körvagn i bakgrunden.', en: 'Driving harness and reins hanging on hooks in a stable, with a carriage in the background.' } },
-    ],
+    images: ['Mood/stall.webp'],
     followUps: ['principles', 'experience'],
   },
   {
@@ -104,8 +102,8 @@ export const topics = [
       en: 'UX for AI is about helping users understand what an AI assistant can – and cannot – do. My has worked on clear roles in an agent view, a prompt builder for prompt chains, a real-time token bar and a dashboard that turns field inspections into clear advisory letters. This interface is a small example: it honestly says it only knows pre-written answers.',
     },
     images: [
-      { src: 'Mood/wireframes.webp', alt: { sv: 'Ett uppslaget skissblock med blyertsskisser av ett chattgränssnitt, omgivet av post-it-lappar och en penna.', en: 'An open sketchbook with pencil wireframes of a chat interface, surrounded by sticky notes and a pencil.' } },
-      { src: 'Mood/kundresa.webp', alt: { sv: 'En vägg med post-it-lappar och utskrivna chattskärmar som bildar en kundresa. En hand pekar med en penna.', en: 'A wall of sticky notes and printed chat screens forming a user journey, with a hand pointing with a marker.' } },
+      'Mood/wireframes.webp',
+      'Mood/kundresa.webp',
     ],
     followUps: ['ragnar', 'about-bot'],
   },
