@@ -6,9 +6,9 @@ const SettingsContext = createContext(null)
 export function SettingsProvider({ children }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const [lang, setLang] = useState(() => localStorage.getItem('language') || 'sv')
-  // Tangentbordsgenväg för att skicka: 'enter' eller 'mod' (Ctrl/⌘ + Enter)
   const [xray, setXray] = useState(false) // röntgenläge: visa sidans struktur
   const [tour, setTour] = useState(false) // guidad tur för nya besökare
+  // Tangentbordsgenväg för att skicka: 'enter' eller 'mod' (Ctrl/⌘ + Enter)
   const [sendKey, setSendKey] = useState(() => localStorage.getItem('sendKey') || 'enter')
 
   useEffect(() => { localStorage.setItem('sendKey', sendKey) }, [sendKey])

@@ -182,7 +182,6 @@ export const attachmentTopic = {
   followUps: ['contact', 'about-bot'],
 }
 
-// Startsidans förslagskort, med en kort beskrivning
 // Kort beskrivning på förslagskorten (vilka kort som visas styrs av vald agent)
 export const blurbs = {
   who: { sv: 'En kort presentation', en: 'A short introduction' },
