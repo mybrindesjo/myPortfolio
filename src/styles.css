@@ -373,6 +373,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose :not(pre) > code {
   padding: 0.1rem 0.35rem; border-radius: 5px; background: var(--soft); font-family: var(--mono); font-size: 0.84em;
 }
+/* Lärdomar från stallet */
+.prose .lessons { list-style: none; padding: 0; gap: 0.9rem; }
+.prose .lessons li { padding-left: 0.9rem; border-left: 2px solid var(--accent); }
+.prose .lessons h4 { margin: 0 0 0.25rem; font-size: 0.97rem; font-weight: 600; }
+.prose .lessons p { margin: 0 0 0.3rem; }
+.prose .lessons p:last-child { margin: 0; }
 .prose blockquote { margin: 0.25rem 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--accent); }
 .prose blockquote p { margin-bottom: 0.25rem; }
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
