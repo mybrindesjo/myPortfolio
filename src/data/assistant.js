@@ -37,6 +37,10 @@ export const topics = [
       en: 'Her priorities are clear: accessible first, then simple, then efficient. On Ragnar she audited accessibility against WCAG, wrote an action plan and fixed the issues herself.',
     },
     view: 'principles',
+    images: [
+      'Mood/fokusram.webp',
+      'Mood/punktskrift.webp',
+    ],
     followUps: ['ragnar', 'skills'],
   },
   {
@@ -85,6 +89,7 @@ export const topics = [
       en: 'More than you’d think! My has been around horses since she was eight. She has worked in several stables and interned at the Royal Stables. As an apprentice groom with the Swedish carriage driving team, at international competitions and the 2023 World Championships, she prepared horses, equipment and carriages for transport and competition. Horses have taught her four things she uses in her UX work – whether it’s a horse before the start or an interface before launch.',
     },
     view: 'story',
+    images: ['Mood/stall.webp'],
     followUps: ['principles', 'experience'],
   },
   {
@@ -96,6 +101,10 @@ export const topics = [
       sv: 'UX för AI handlar om att hjälpa användare förstå vad en AI-assistent kan – och inte kan. My har arbetat med tydliga roller i en agentvy, en promptbyggare för promptkedjor, en tokenbar i realtid och en dashboard som gör fältkontroller till begripliga rådgivningsbrev. Det här gränssnittet är ett litet exempel: det säger ärligt att det bara kan förskrivna svar.',
       en: 'UX for AI is about helping users understand what an AI assistant can – and cannot – do. My has worked on clear roles in an agent view, a prompt builder for prompt chains, a real-time token bar and a dashboard that turns field inspections into clear advisory letters. This interface is a small example: it honestly says it only knows pre-written answers.',
     },
+    images: [
+      'Mood/wireframes.webp',
+      'Mood/kundresa.webp',
+    ],
     followUps: ['ragnar', 'about-bot'],
   },
   {

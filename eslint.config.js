@@ -26,6 +26,7 @@ export default defineConfig([
   {
     files: ['tests/**/*.js', '*.config.js'],
     extends: [js.configs.recommended],
-    languageOptions: { globals: globals.node },
+    // Testerna kör också kod i webbläsaren via page.evaluate
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ])
