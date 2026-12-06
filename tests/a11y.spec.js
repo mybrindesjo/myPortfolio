@@ -156,6 +156,20 @@ test('röntgenläge', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-keyboard-only')
 })
 
+test('skärmläsarvyn läser metaraden i en flexrad som en del', async ({ page }) => {
+  await ask(page, 'Vem är My?')
+  await page.getByRole('button', { name: /Röntgen/ }).click()
+  const now = page.locator('.reader-now')
+  const next = page.getByRole('button', { name: 'Nästa' })
+  for (let i = 0; i < 60 && !(await now.innerText()).includes('tokens'); i++) await next.click()
+  await expect(now, 'metaraden hittades inte inom 60 steg').toContainText('tokens')
+  // Datum och tokenantal i samma del
+  await expect(now).toHaveText(/\d+\/\d+ \S.*\d{2}:\d{2} · \d+ tokens$/)
+  // ...men rubriken efter metaraden är en egen del
+  await next.click()
+  await expect(now).toHaveText(/^\d+\/\d+ Du skrev, rubrik nivå 2$/)
+})
+
 test('långt chattnamn kortas av utan att trycka ihop knapparna', async ({ page }) => {
   await ask(page, 'Kan du berätta mer om vilka projekt hon har gjort och hur hon arbetar med tillgänglighet i dem?')
   const title = page.locator('.chat-title')
