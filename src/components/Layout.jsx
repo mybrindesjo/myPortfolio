@@ -4,6 +4,7 @@ import Sidebar from './Sidebar.jsx'
 import Icon from './Icon.jsx'
 import XRay from './XRay.jsx'
 import CommandPalette from './CommandPalette.jsx'
+import Tour from './Tour.jsx'
 import ProjectPanel from '../pages/Project.jsx'
 import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
@@ -114,6 +115,7 @@ export default function Layout() {
 
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
       {xray && <XRay />}
+      <Tour collapsed={collapsed} />
       <CommandPalette
         open={palette}
         onClose={() => setPalette(false)}

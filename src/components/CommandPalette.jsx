@@ -12,7 +12,7 @@ import Icon from './Icon.jsx'
 // det aktiva alternativet (aria-activedescendant), Enter kör, Esc stänger.
 // <dialog> med showModal() gör resten av sidan inaktiv och fångar fokus.
 export default function CommandPalette({ open, onClose, sidebar }) {
-  const { t, theme, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey } = useSettings()
+  const { t, theme, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
   const { ask, busy, newChat, agent, setAgent, prefs, togglePref } = useChat()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -49,6 +49,8 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     })),
     { id: 'page-new', group: 'pages', icon: 'edit', label: t('Ny chatt', 'New chat'), keywords: 'ny chatt new chat', focus: 'input', run: () => { newChat(); navigate('/') } },
     { id: 'page-agents', group: 'pages', icon: 'users', label: t('Visa alla agenter', 'Show all agents'), keywords: 'agenter agents', focus: 'heading', run: () => navigate('/agenter') },
+    // Turen öppnas först när paletten har stängt och lämnat tillbaka fokus
+    { id: 'page-tour', group: 'pages', icon: 'help', label: t('Visa introduktionen', 'Show introduction'), keywords: 'tur guide introduktion intro tour hjälp help', focus: 'none', run: () => { goHome(); setTimeout(() => setTour(true), 60) } },
     { id: 'page-sidebar', group: 'pages', icon: 'panel', label: sidebar.collapsed ? t('Visa sidopanelen', 'Show sidebar') : t('Dölj sidopanelen', 'Hide sidebar'), keywords: 'sidopanel sidebar meny menu', focus: 'none', run: sidebar.toggle, desktopOnly: true },
     { id: 'set-theme', group: 'settings', icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? t('Byt till mörkt tema', 'Switch to dark theme') : t('Byt till ljust tema', 'Switch to light theme'), keywords: 'tema theme mörkt ljust dark light', focus: 'return', run: toggleTheme },
     { id: 'set-lang', group: 'settings', icon: 'globe', label: lang === 'sv' ? 'Switch to English' : 'Byt till svenska', keywords: 'språk language svenska english', focus: 'return', run: toggleLang },

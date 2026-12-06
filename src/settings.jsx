@@ -8,6 +8,7 @@ export function SettingsProvider({ children }) {
   const [lang, setLang] = useState(() => localStorage.getItem('language') || 'sv')
   // Tangentbordsgenväg för att skicka: 'enter' eller 'mod' (Ctrl/⌘ + Enter)
   const [xray, setXray] = useState(false) // röntgenläge: visa sidans struktur
+  const [tour, setTour] = useState(false) // guidad tur för nya besökare
   const [sendKey, setSendKey] = useState(() => localStorage.getItem('sendKey') || 'enter')
 
   useEffect(() => { localStorage.setItem('sendKey', sendKey) }, [sendKey])
@@ -31,6 +32,8 @@ export function SettingsProvider({ children }) {
     setSendKey,
     xray,
     setXray,
+    tour,
+    setTour,
     toggleTheme: () => setTheme((v) => (v === 'light' ? 'dark' : 'light')),
     toggleLang: () => setLang((v) => (v === 'sv' ? 'en' : 'sv')),
     // t({ sv, en }) eller t('svensk', 'english')

@@ -25,7 +25,8 @@ const ask = async (page, text) => {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.clear())
+  // Turen för nya besökare stängs av här och testas för sig
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('tour', 'done') })
   await page.reload()
   await expect(page.locator('#ask-input')).toBeVisible()
 })
@@ -239,6 +240,104 @@ test('långt chattnamn kortas av utan att trycka ihop knapparna', async ({ page 
     const box = await button.boundingBox()
     expect(box.width, await button.innerText()).toBeGreaterThanOrEqual(36)
   }
+})
+
+test.describe('guidad tur', () => {
+  const firstVisit = async (page) => {
+    await page.evaluate(() => localStorage.removeItem('tour'))
+    await page.reload()
+  }
+
+  test('visas första besöket, går att stega igenom och visas inte igen', async ({ page, isMobile }) => {
+    await firstVisit(page)
+    const step1 = page.getByRole('dialog', { name: /Steg 1 av 3/ })
+    await expect(step1).toBeVisible()
+    await expect(step1).toBeFocused()
+    await expect(page.locator('.composer')).toHaveAttribute('data-tour-target', '')
+    await audit(page, 'guidad tur')
+
+    await step1.getByRole('button', { name: 'Nästa' }).click()
+    const step2 = page.getByRole('dialog', { name: /Steg 2 av 3/ })
+    await expect(step2).toBeFocused()
+    // Agenterna nås via menyn på mobil och via sidopanelen på desktop
+    await expect(page.locator(isMobile ? '.menu-toggle' : '.sidebar a[href$="agenter"]')).toHaveAttribute('data-tour-target', '')
+
+    await step2.getByRole('button', { name: 'Nästa' }).click()
+    const step3 = page.getByRole('dialog', { name: /Steg 3 av 3/ })
+    await expect(step3).toBeFocused()
+    await expect(page.locator('.xray-btn')).toHaveAttribute('data-tour-target', '')
+    await expect(step3.getByRole('button', { name: 'Hoppa över' })).toHaveCount(0)
+    await step3.getByRole('button', { name: 'Tillbaka' }).click()
+    await expect(page.getByRole('dialog', { name: /Steg 2 av 3/ })).toBeFocused()
+    await page.getByRole('button', { name: 'Nästa' }).click()
+    await page.getByRole('button', { name: 'Klar' }).click()
+
+    await expect(page.locator('.tour')).toHaveCount(0)
+    await expect(page.locator('[data-tour-target]')).toHaveCount(0)
+    if (!isMobile) await expect(page.locator('#ask-input')).toBeFocused()
+
+    await page.reload()
+    await expect(page.locator('#ask-input')).toBeVisible()
+    await page.waitForTimeout(700)
+    await expect(page.locator('.tour')).toHaveCount(0)
+  })
+
+  test('är modal och får plats även vid 400 % zoom', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 })
+    await firstVisit(page)
+    const tour = page.locator('.tour')
+    await expect(tour).toBeVisible()
+    expect(await tour.evaluate((el) => el.matches(':modal'))).toBe(true)
+    for (const n of [1, 2, 3]) {
+      const box = await tour.boundingBox()
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height).toBeLessThanOrEqual(256)
+      const next = tour.getByRole('button', { name: n < 3 ? 'Nästa' : 'Klar' })
+      await next.scrollIntoViewIfNeeded()
+      await next.click()
+    }
+    await expect(tour).toHaveCount(0)
+  })
+
+  test('Esc och Hoppa över stänger turen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Esc testas med tangentbord på desktop')
+    await firstVisit(page)
+    await expect(page.locator('.tour')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.tour')).toHaveCount(0)
+    await expect(page.locator('#ask-input')).toBeFocused()
+  })
+
+  test('kan startas igen från inställningarna', async ({ page, isMobile }) => {
+    if (isMobile) await page.locator('.menu-toggle').click()
+    await page.locator('.profile-btn').click()
+    await page.getByRole('button', { name: 'Visa introduktionen' }).click()
+    const step1 = page.getByRole('dialog', { name: /Steg 1 av 3/ })
+    await expect(step1).toBeFocused()
+    await step1.getByRole('button', { name: 'Hoppa över' }).click()
+    await expect(page.locator('.tour')).toHaveCount(0)
+    if (!isMobile) await expect(page.locator('.profile-btn')).toBeFocused()
+  })
+
+  test('kan startas från kommandopaletten', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Kortkommandot testas på desktop')
+    await page.locator('#ask-input').focus()
+    await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.type('introduktion')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: /Steg 1 av 3/ })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#ask-input')).toBeFocused()
+  })
+
+  test('visas inte för den som kommer via en delad fråga', async ({ page }) => {
+    await page.evaluate(() => localStorage.removeItem('tour'))
+    await page.goto('/#/?q=skills')
+    await page.reload()
+    await expect(page.locator('.actions-row').last()).toBeVisible()
+    await page.waitForTimeout(700)
+    await expect(page.locator('.tour')).toHaveCount(0)
+  })
 })
 
 test.describe('tangentbord', () => {
