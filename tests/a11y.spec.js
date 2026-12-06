@@ -3,6 +3,13 @@ import AxeBuilder from '@axe-core/playwright'
 
 // Granska sidan mot WCAG 2.2 A och AA med axe
 async function audit(page, name) {
+  // Scrolla till botten först, så att den flytande "till botten"-knappen inte
+  // hamnar ovanpå olika knappar beroende på var sidan råkar stå (gav ostabila resultat)
+  const down = page.locator('.to-bottom')
+  if (await down.count()) {
+    await down.click()
+    await expect(down).toHaveCount(0)
+  }
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()
@@ -20,6 +27,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await expect(page.locator('#ask-input')).toBeVisible()
 })
 
 test('startsidan', async ({ page }) => {
