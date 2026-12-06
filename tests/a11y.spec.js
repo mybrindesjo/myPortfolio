@@ -162,7 +162,12 @@ test('skärmläsarvyn läser metaraden i en flexrad som en del', async ({ page }
   const now = page.locator('.reader-now')
   const next = page.getByRole('button', { name: 'Nästa' })
   for (let i = 0; i < 60 && !(await now.innerText()).includes('tokens'); i++) await next.click()
+  await expect(now, 'metaraden hittades inte inom 60 steg').toContainText('tokens')
+  // Datum och tokenantal i samma del
   await expect(now).toHaveText(/\d+\/\d+ \S.*\d{2}:\d{2} · \d+ tokens$/)
+  // ...men rubriken efter metaraden är en egen del
+  await next.click()
+  await expect(now).toHaveText(/^\d+\/\d+ Du skrev, rubrik nivå 2$/)
 })
 
 test('långt chattnamn kortas av utan att trycka ihop knapparna', async ({ page }) => {

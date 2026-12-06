@@ -25,8 +25,9 @@ const words = {
   },
 }
 
-// Fraselement – löpande text. Barn i flex och grid räknas som block av webbläsaren,
-// men en skärmläsare läser dem ihop med texten runt omkring
+// Fraselement – löpande text. Barn i en flexrad räknas som block av webbläsaren.
+// Förenkling: vyn läser fraselement på samma flexrad som en del, ungefär som VoiceOver.
+// NVDA:s läsläge kan dela upp dem. Kolumner och grid bryter alltid texten.
 const PHRASING = new Set(['A', 'ABBR', 'B', 'BDI', 'BDO', 'CITE', 'CODE', 'DATA', 'DFN', 'EM', 'I', 'KBD', 'LABEL', 'MARK', 'Q', 'S', 'SAMP', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TIME', 'U', 'VAR'])
 
 // Bryter elementet texten i en ny del?
@@ -34,8 +35,9 @@ function breaksText(node, parent) {
   if (node.tagName === 'BR') return true
   const display = getComputedStyle(node).display
   if (display.startsWith('inline') || display === 'contents') return false
-  if (PHRASING.has(node.tagName) && /flex|grid/.test(getComputedStyle(parent).display)) return false
-  return true
+  if (!PHRASING.has(node.tagName)) return true
+  const p = getComputedStyle(parent)
+  return !(/^(inline-)?flex$/.test(p.display) && p.flexDirection === 'row')
 }
 
 const isVisible = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent !== null || el.tagName === 'BODY')
@@ -167,8 +169,10 @@ export function linearize(root, lang, exclude = []) {
         walk(node)
         flush()
       } else {
+        const breaks = breaksText(node, parent)
+        if (breaks) flush()
         walk(node)
-        if (breaksText(node, parent)) flush()
+        if (breaks) flush()
       }
     }
   }
