@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../settings.jsx'
 import Icon from './Icon.jsx'
+import { linearize } from './reader.js'
+import { reducedMotion } from '../chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
 // landmärken, rubriker, tabbordning och alt-texter, som en skärmläsare uppfattar dem.
@@ -73,9 +75,23 @@ function scan(root, t) {
   return { marks, counts }
 }
 
+// Synsimuleringar. Färgseende enligt Machado m.fl. (2009), full svårighetsgrad.
+const SIMS = [
+  { id: 'none', label: { sv: 'Ingen', en: 'None' } },
+  { id: 'deut', label: { sv: 'Rödgrön färgblindhet (deuteranopi)', en: 'Red–green colour blindness (deuteranopia)' }, matrix: '0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0' },
+  { id: 'prot', label: { sv: 'Rödblindhet (protanopi)', en: 'Red blindness (protanopia)' }, matrix: '0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0' },
+  { id: 'trit', label: { sv: 'Blågul färgblindhet (tritanopi)', en: 'Blue–yellow colour blindness (tritanopia)' }, matrix: '1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0' },
+  { id: 'gray', label: { sv: 'Inget färgseende (akromatopsi)', en: 'No colour vision (achromatopsia)' } },
+  { id: 'blur', label: { sv: 'Suddig syn', en: 'Blurred vision' } },
+  { id: 'contrast', label: { sv: 'Låg kontrast (t.ex. starr eller solljus)', en: 'Low contrast (e.g. cataracts or sunlight)' } },
+]
+
 export default function XRay() {
-  const { t, setXray } = useSettings()
+  const { t, lang, setXray } = useSettings()
   const [layers, setLayers] = useState({ landmark: true, heading: true, focus: true, image: false })
+  const [sim, setSim] = useState('none')
+  const [keyboardOnly, setKeyboardOnly] = useState(false)
+  const [minimized, setMinimized] = useState(false)
   const [state, setState] = useState({ marks: [], counts: null })
   const layerRef = useRef(null)
   const panelRef = useRef(null)
@@ -107,10 +123,27 @@ export default function XRay() {
     }
   }, [])
 
+  // Simuleringen läggs på <html>, som React inte rör
+  useEffect(() => {
+    const root = document.documentElement
+    if (sim === 'none') delete root.dataset.sim
+    else root.dataset.sim = sim
+    return () => { delete root.dataset.sim }
+  }, [sim])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (keyboardOnly) root.dataset.keyboardOnly = ''
+    else delete root.dataset.keyboardOnly
+    return () => { delete root.dataset.keyboardOnly }
+  }, [keyboardOnly])
+
+  const reader = useReader({ lang, exclude: [layerRef, panelRef] })
+
   // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open], [aria-expanded="true"]')) return
+      if (e.key !== 'Escape' || document.querySelector('dialog[open], [aria-expanded="true"]:not(.xray-min)')) return
       setXray(false)
     }
     window.addEventListener('keydown', onKey)
@@ -136,19 +169,37 @@ export default function XRay() {
             <span>{m.label}</span>
           </div>
         ))}
+        {reader.box && (
+          <div className="xr xr-reader" style={reader.box}>
+            <span>{reader.index + 1}</span>
+          </div>
+        )}
       </div>
+
+      <svg className="sim-filters" aria-hidden="true" focusable="false">
+        {SIMS.filter((x) => x.matrix).map((x) => (
+          <filter key={x.id} id={`sim-${x.id}`} colorInterpolationFilters="linearRGB">
+            <feColorMatrix type="matrix" values={x.matrix} />
+          </filter>
+        ))}
+      </svg>
 
       <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title">
         <div className="xray-head">
           <h2 id="xray-title"><Icon name="scan" size={17} /> {t('Röntgenläge', 'X-ray mode')}</h2>
+          <button className="icon-btn xray-min" onClick={() => setMinimized((v) => !v)} aria-expanded={!minimized} aria-controls="xray-body" title={minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}>
+            <span className="sr-only">{t('Visa inställningar', 'Show settings')}</span>
+            <Icon name="chevron" size={16} />
+          </button>
           <button className="icon-btn" onClick={() => setXray(false)} title={t('Stäng', 'Close')}>
             <span className="sr-only">{t('Stäng röntgenläget', 'Close X-ray mode')}</span>
             <Icon name="close" size={16} />
           </button>
         </div>
+        <div id="xray-body" hidden={minimized}>
         <p>{t('Så här uppfattar en skärmläsare eller tangentbordsanvändare sidan.', 'This is how a screen reader or keyboard user perceives the page.')}</p>
         <fieldset>
-          <legend className="sr-only">{t('Visa lager', 'Show layers')}</legend>
+          <legend className="xray-legend">{t('Visa lager', 'Show layers')}</legend>
           {legend.map((l) => (
             <label key={l.id} className="xray-layer">
               <input type="checkbox" checked={layers[l.id]} onChange={() => setLayers((v) => ({ ...v, [l.id]: !v[l.id] }))} />
@@ -158,7 +209,132 @@ export default function XRay() {
             </label>
           ))}
         </fieldset>
+
+        <fieldset>
+          <legend className="xray-legend">{t('Simulera', 'Simulate')}</legend>
+          <label className="xray-field">
+            <span><Icon name="eye" size={15} /> {t('Syn', 'Vision')}</span>
+            <select value={sim} onChange={(e) => setSim(e.target.value)}>
+              {SIMS.map((x) => <option key={x.id} value={x.id}>{t(x.label)}</option>)}
+            </select>
+          </label>
+          <label className="xray-layer">
+            <input type="checkbox" checked={keyboardOnly} onChange={() => setKeyboardOnly((v) => !v)} />
+            <span>{t('Bara tangentbord', 'Keyboard only')}</span>
+          </label>
+          {keyboardOnly && (
+            <p className="xray-note">{t('Musen fungerar nu bara i den här panelen. Använd Tabb, Enter och pilarna.', 'The mouse now only works in this panel. Use Tab, Enter and the arrow keys.')}</p>
+          )}
+        </fieldset>
+
+        <fieldset>
+          <legend className="xray-legend">{t('Skärmläsare', 'Screen reader')}</legend>
+          <div className="reader-controls">
+            <button className="icon-btn" onClick={reader.prev} disabled={reader.index <= 0} title={t('Föregående', 'Previous')}>
+              <span className="sr-only">{t('Föregående', 'Previous')}</span>
+              <Icon name="skipBack" size={15} />
+            </button>
+            <button className="btn-secondary reader-play" onClick={reader.toggle} aria-pressed={reader.playing}>
+              <Icon name={reader.playing ? 'pause' : 'play'} size={15} />
+              {reader.playing ? t('Pausa', 'Pause') : reader.index >= 0 ? t('Fortsätt', 'Resume') : t('Läs upp sidan', 'Read the page')}
+            </button>
+            <button className="icon-btn" onClick={reader.next} disabled={reader.index >= reader.total - 1 && reader.total > 0} title={t('Nästa', 'Next')}>
+              <span className="sr-only">{t('Nästa', 'Next')}</span>
+              <Icon name="skipForward" size={15} />
+            </button>
+          </div>
+          <p className="reader-now">
+            {reader.current
+              ? <><span className="reader-pos">{reader.index + 1}/{reader.total}</span> {reader.current.text}</>
+              : t('Hör sidan i den ordning en skärmläsare läser den – namn, roll och tillstånd.', 'Hear the page in the order a screen reader reads it – name, role and state.')}
+          </p>
+        </fieldset>
+        </div>
       </section>
     </>
   )
+}
+
+// Läser upp sidan del för del, med markering av det som läses
+function useReader({ lang, exclude }) {
+  const [items, setItems] = useState([])
+  const [index, setIndex] = useState(-1)
+  const [playing, setPlaying] = useState(false)
+  const [, redraw] = useState(0)
+  const idxRef = useRef(-1)
+  const playRef = useRef(false) // sätts direkt, så att en avbruten uppläsning inte går vidare
+  const timer = useRef(null)
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  const build = () => {
+    const root = document.querySelector('.app')
+    const list = root ? linearize(root, lang, exclude.map((r) => r.current)) : []
+    setItems(list)
+    return list
+  }
+
+  const stopSpeech = () => {
+    clearTimeout(timer.current)
+    if (canSpeak) window.speechSynthesis.cancel()
+  }
+
+  const go = (i, list, autoplay) => {
+    if (i < 0 || i >= list.length) { playRef.current = false; setPlaying(false); return }
+    idxRef.current = i
+    setIndex(i)
+    const item = list[i]
+    if (item.el.isConnected) item.el.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
+    stopSpeech()
+    if (!autoplay) return
+    const advance = () => { if (playRef.current && idxRef.current === i) go(i + 1, list, true) }
+    if (canSpeak) {
+      const u = new SpeechSynthesisUtterance(item.text)
+      u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+      u.rate = 1.1
+      u.onend = advance
+      window.speechSynthesis.speak(u)
+    } else {
+      timer.current = setTimeout(advance, 1600)
+    }
+  }
+
+  const toggle = () => {
+    if (playRef.current) { playRef.current = false; setPlaying(false); stopSpeech(); return }
+    const fresh = index < 0 || index >= items.length - 1
+    const list = fresh ? build() : items
+    playRef.current = true
+    setPlaying(true)
+    go(fresh ? 0 : index, list, true)
+  }
+  const step = (d) => {
+    const list = items.length ? items : build()
+    const i = Math.max(0, Math.min(list.length - 1, index + d))
+    go(i, list, playRef.current)
+  }
+
+  // Stoppa uppläsningen när röntgenläget stängs; rita om markeringen vid scroll
+  useEffect(() => {
+    const onScroll = () => redraw((n) => n + 1)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      playRef.current = false
+      clearTimeout(timer.current)
+      if (canSpeak) window.speechSynthesis.cancel()
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [canSpeak])
+
+  const current = index >= 0 ? items[index] : null
+  let box = null
+  if (current?.el.isConnected) {
+    const r = current.el.getBoundingClientRect()
+    if (r.width || r.height) box = { top: r.top, left: r.left, width: r.width, height: r.height }
+  }
+
+  return {
+    index, total: items.length, current, box, playing, toggle,
+    prev: () => step(-1), next: () => step(1),
+  }
 }

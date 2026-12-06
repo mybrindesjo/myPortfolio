@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useSettings } from '../settings.jsx'
 import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../chat.jsx'
 import View from '../components/Views.jsx'
 import Icon from '../components/Icon.jsx'
 import { topicById, blurbs, fallback } from '../data/assistant.js'
 import { agentById } from '../data/agents.js'
+import { sources, topicSources } from '../data/sources.js'
 
 export default function Home() {
   const { t } = useSettings()
@@ -205,6 +206,7 @@ function Message({ m, isLast, ref, onAsk }) {
                 </p>
               )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
+              {done && <Sources topicId={m.topic?.id} onAsk={onAsk} />}
               {done && <Actions text={full} isLast={isLast} />}
               {done && isLast && prefs.followUps && (
                 <ul className="follow-ups" aria-label={t('Föreslagna följdfrågor', 'Suggested follow-up questions')}>
@@ -223,6 +225,51 @@ function Message({ m, isLast, ref, onAsk }) {
         </div>
       </div>
     </article>
+  )
+}
+
+// Källor: visar vad svaret bygger på, så att det går att granska
+function Sources({ topicId, onAsk }) {
+  const { t } = useSettings()
+  const { busy } = useChat()
+  const ids = topicSources[topicId]
+  if (!ids?.length) return null
+  const label = (s) => (typeof s === 'string' ? s : t(s))
+
+  return (
+    <div className="sources">
+      <span className="sources-title" aria-hidden="true">{t('Källor', 'Sources')}</span>
+      <ol aria-label={t('Källor till svaret', 'Sources for the answer')}>
+        {ids.map((id, i) => {
+          const src = sources[id]
+          const content = (
+            <>
+              <span className="source-num" aria-hidden="true">{i + 1}</span>
+              {label(src.label)}
+              <span className="sr-only">, {t(src.detail)}</span>
+            </>
+          )
+          const to = src.to ?? {}
+          let el
+          if (to.href) {
+            el = (
+              <a className="source" href={to.href} target="_blank" rel="noreferrer" title={t(src.detail)}>
+                {content}
+                <Icon name="external" size={13} />
+                <span className="sr-only"> {t('(öppnas i ny flik)', '(opens in a new tab)')}</span>
+              </a>
+            )
+          } else if (to.project) {
+            el = <Link className="source" to={`/projekt/${to.project}`} title={t(src.detail)}>{content}</Link>
+          } else if (to.topic && to.topic !== topicId) {
+            el = <button className="source" onClick={() => onAsk(to.topic)} disabled={busy} title={t(src.detail)}>{content}</button>
+          } else {
+            el = <span className="source is-static" title={t(src.detail)}>{content}</span>
+          }
+          return <li key={id}>{el}</li>
+        })}
+      </ol>
+    </div>
   )
 }
 
