@@ -32,6 +32,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     ...topics.map((tp) => ({
       id: `topic-${tp.id}`, group: 'topics', icon: tp.icon, label: t(tp.question),
       keywords: tp.keywords.join(' '), disabled: busy, focus: 'input',
+      hint: busy ? t('Vänta tills svaret är klart', 'Wait for the answer to finish') : '',
       run: () => { goHome(); ask(t(tp.question), tp) },
     })),
     ...projects.map((p) => ({
@@ -42,17 +43,17 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     ...agents.map((a) => ({
       id: `agent-${a.id}`, group: 'agents', icon: a.icon,
       label: `${t('Agent', 'Agent')}: ${t(a.name)}`,
-      hint: agent === a.id ? t('Aktiv · ny chatt', 'Active · new chat') : t('Ny chatt', 'New chat'),
+      hint: agent === a.id ? t('Aktiv – startar en ny chatt', 'Active – starts a new chat') : t('Startar en ny chatt', 'Starts a new chat'),
       keywords: `${t('agent', 'agent')} ${t(a.desc)}`, focus: 'input',
       run: () => { newChat(); setAgent(a.id); navigate('/') },
     })),
     { id: 'page-new', group: 'pages', icon: 'edit', label: t('Ny chatt', 'New chat'), keywords: 'ny chatt new chat', focus: 'input', run: () => { newChat(); navigate('/') } },
-    { id: 'page-agents', group: 'pages', icon: 'users', label: t('Visa alla agenter', 'Show all agents'), keywords: 'agenter agents', focus: 'none', run: () => navigate('/agenter') },
+    { id: 'page-agents', group: 'pages', icon: 'users', label: t('Visa alla agenter', 'Show all agents'), keywords: 'agenter agents', focus: 'heading', run: () => navigate('/agenter') },
     { id: 'page-sidebar', group: 'pages', icon: 'panel', label: sidebar.collapsed ? t('Visa sidopanelen', 'Show sidebar') : t('Dölj sidopanelen', 'Hide sidebar'), keywords: 'sidopanel sidebar meny menu', focus: 'none', run: sidebar.toggle, desktopOnly: true },
     { id: 'set-theme', group: 'settings', icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? t('Byt till mörkt tema', 'Switch to dark theme') : t('Byt till ljust tema', 'Switch to light theme'), keywords: 'tema theme mörkt ljust dark light', focus: 'return', run: toggleTheme },
     { id: 'set-lang', group: 'settings', icon: 'globe', label: lang === 'sv' ? 'Switch to English' : 'Byt till svenska', keywords: 'språk language svenska english', focus: 'return', run: toggleLang },
     { id: 'set-xray', group: 'settings', icon: 'scan', label: `${t('Röntgenläge', 'X-ray mode')}: ${onOff(xray)}`, hint: xray ? t('Stäng av', 'Turn off') : t('Slå på', 'Turn on'), keywords: 'röntgen xray x-ray struktur structure', focus: 'return', run: () => setXray(!xray) },
-    { id: 'set-send', group: 'settings', icon: 'send', label: `${t('Skicka med', 'Send with')} ${sendKey === 'enter' ? t('Ctrl/⌘ + Enter', 'Ctrl/⌘ + Enter') : 'Enter'}`, keywords: 'skicka send enter kortkommando shortcut', focus: 'return', run: () => setSendKey(sendKey === 'enter' ? 'mod' : 'enter') },
+    { id: 'set-send', group: 'settings', icon: 'send', label: `${t('Skicka meddelande med', 'Send message with')}: ${sendKey === 'enter' ? 'Enter' : 'Ctrl/⌘ + Enter'}`, hint: `${t('Byt till', 'Switch to')} ${sendKey === 'enter' ? 'Ctrl/⌘ + Enter' : 'Enter'}`, keywords: 'skicka send enter kortkommando shortcut', focus: 'return', run: () => setSendKey(sendKey === 'enter' ? 'mod' : 'enter') },
     ...preferences.map((p) => ({
       id: `pref-${p.id}`, group: 'settings', icon: 'sliders',
       label: `${t(p.name)}: ${onOff(prefs[p.id])}`, hint: prefs[p.id] ? t('Stäng av', 'Turn off') : t('Slå på', 'Turn on'),
@@ -64,7 +65,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     topics: t('Frågor', 'Questions'),
     projects: t('Projekt', 'Projects'),
     agents: t('Agenter', 'Agents'),
-    pages: t('Gå till', 'Go to'),
+    pages: t('Navigering', 'Navigation'),
     settings: t('Inställningar', 'Settings'),
   }
 
@@ -94,7 +95,13 @@ export default function CommandPalette({ open, onClose, sidebar }) {
       d.showModal()
       inputRef.current?.focus()
     } else if (!open && d.open) {
+      // Stängd utifrån (⌘K igen): lämna tillbaka fokus om det låg i paletten
+      const inside = d.contains(document.activeElement) || document.activeElement === document.body
       d.close()
+      // Töm redan nu, så att fältet är tomt när paletten öppnas nästa gång
+      setQuery('')
+      setActive(0)
+      if (inside && returnTo.current?.isConnected) returnTo.current.focus()
     }
   }, [open])
 
@@ -107,7 +114,13 @@ export default function CommandPalette({ open, onClose, sidebar }) {
   const close = (focus = 'return') => {
     onClose()
     if (focus === 'input') focusInput()
-    else if (focus === 'return') setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
+    else if (focus === 'heading') {
+      // Ny sida: flytta fokus till rubriken så att skärmläsaren hör var man hamnat
+      setTimeout(() => {
+        const h = document.querySelector('main h1')
+        if (h) { h.tabIndex = -1; h.focus() }
+      }, 50)
+    } else if (focus === 'return') setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
   }
 
   const run = (c) => {
@@ -117,7 +130,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
   }
 
   const onKeyDown = (e) => {
-    if (!results.length) return
+    if (!results.length || e.nativeEvent.isComposing) return
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (Math.min(i, results.length - 1) + 1) % results.length) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (Math.min(i, results.length - 1) - 1 + results.length) % results.length) }
     else if (e.key === 'Enter') { e.preventDefault(); run(current) }
@@ -131,7 +144,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
       onCancel={(e) => { e.preventDefault(); close('return') }}
       onClick={(e) => { if (e.target === dialogRef.current) close('return') }}
     >
-      <h2 id={`${id}-title`} className="sr-only">{t('Kommandopalett', 'Command palette')}</h2>
+      <h2 id={`${id}-title`} className="sr-only">{t('Sök och kommandon', 'Search and commands')}</h2>
       <div className="palette-search">
         <Icon name="search" size={18} />
         <input
@@ -139,18 +152,21 @@ export default function CommandPalette({ open, onClose, sidebar }) {
           type="text"
           role="combobox"
           aria-label={t('Sök efter frågor, projekt, agenter och inställningar', 'Search questions, projects, agents and settings')}
-          aria-expanded="true"
+          aria-expanded={results.length > 0}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={current ? `${id}-${current.id}` : undefined}
-          placeholder={t('Sök eller skriv ett kommando…', 'Search or type a command…')}
+          placeholder={t('Sök bland frågor, projekt och inställningar…', 'Search questions, projects and settings…')}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setActive(0) }}
           onKeyDown={onKeyDown}
           autoComplete="off"
           spellCheck="false"
         />
-        <kbd>Esc</kbd>
+        <button type="button" className="icon-btn palette-close" onClick={() => close('return')} title={t('Stäng', 'Close')}>
+          <span className="sr-only">{t('Stäng', 'Close')}</span>
+          <Icon name="close" size={16} />
+        </button>
       </div>
 
       <div id={`${id}-list`} role="listbox" aria-label={t('Träffar', 'Results')} className="palette-list">
@@ -177,11 +193,13 @@ export default function CommandPalette({ open, onClose, sidebar }) {
         ))}
       </div>
       <p className="palette-empty" role="status">
-        {results.length ? <span className="sr-only">{t(`${results.length} träffar`, `${results.length} results`)}</span> : t('Inga träffar', 'No results')}
+        {results.length
+          ? <span className="sr-only">{results.length === 1 ? t('1 träff', '1 result') : t(`${results.length} träffar`, `${results.length} results`)}</span>
+          : t('Inga träffar', 'No results')}
       </p>
       <p className="palette-help" aria-hidden="true">
-        <span><kbd>↑</kbd><kbd>↓</kbd> {t('välj', 'select')}</span>
-        <span><kbd>Enter</kbd> {t('öppna', 'open')}</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> {t('bläddra', 'move')}</span>
+        <span><kbd>Enter</kbd> {t('välj', 'select')}</span>
         <span><kbd>Esc</kbd> {t('stäng', 'close')}</span>
       </p>
     </dialog>

@@ -252,7 +252,7 @@ test.describe('tangentbord', () => {
     const input = page.locator('#ask-input')
     await input.focus()
     await page.keyboard.press('ControlOrMeta+k')
-    const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+    const palette = page.getByRole('dialog', { name: 'Sök och kommandon' })
     const combo = palette.getByRole('combobox')
     await expect(palette).toBeVisible()
     await expect(combo).toBeFocused()
@@ -283,7 +283,7 @@ test.describe('tangentbord', () => {
   test('kommandopaletten når projekt och inställningar', async ({ page }) => {
     const button = page.getByRole('button', { name: 'Sök och kommandon' })
     await button.click()
-    const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+    const palette = page.getByRole('dialog', { name: 'Sök och kommandon' })
     await page.keyboard.type('mörkt tema')
     await page.keyboard.press('Enter')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -297,15 +297,25 @@ test.describe('tangentbord', () => {
     await expect(palette).toBeHidden()
 
     await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.type('visa alla agenter')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeFocused()
+
+    await page.keyboard.press('ControlOrMeta+k')
     await page.keyboard.type('finns inte xyz')
     await expect(palette.getByRole('status')).toHaveText('Inga träffar')
+    await expect(palette.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
   })
 })
 
 test('kommandopaletten fungerar på mobil via knappen', async ({ page }) => {
   await page.getByRole('button', { name: 'Sök och kommandon' }).click()
-  const palette = page.getByRole('dialog', { name: 'Kommandopalett' })
+  const palette = page.getByRole('dialog', { name: 'Sök och kommandon' })
   await expect(palette).toBeVisible()
+  // Stängknappen fungerar utan Esc-tangent, t.ex. på pekskärm
+  await palette.getByRole('button', { name: 'Stäng' }).click()
+  await expect(palette).toBeHidden()
+  await page.getByRole('button', { name: 'Sök och kommandon' }).click()
   await palette.getByRole('option', { name: 'Visa hennes projekt' }).click()
   await expect(palette).toBeHidden()
   await expect(page.locator('.chat-title')).toHaveText('Visa hennes projekt')

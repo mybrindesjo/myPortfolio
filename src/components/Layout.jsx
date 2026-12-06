@@ -9,6 +9,9 @@ import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
 import { topicById } from '../data/assistant.js'
 
+// Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+
 // Appskal: sidopanel + samtal + canvas för projekt
 export default function Layout() {
   const { t, xray, setXray } = useSettings()
@@ -24,8 +27,10 @@ export default function Layout() {
   // ⌘K / Ctrl+K öppnar och stänger kommandopaletten, var fokus än är
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      const mod = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey
+      if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
+        if (e.repeat) return
         setPalette((v) => !v)
       }
     }
@@ -36,7 +41,7 @@ export default function Layout() {
   // Stäng mobilmenyn med Esc
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && !document.querySelector('dialog[open]') && setOpen(false)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
@@ -86,8 +91,8 @@ export default function Layout() {
           <button
             className="icon-btn palette-btn"
             onClick={() => setPalette(true)}
-            aria-keyshortcuts="Meta+K Control+K"
-            title={t('Sök och kommandon (⌘K / Ctrl+K)', 'Search and commands (⌘K / Ctrl+K)')}
+            aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+            title={`${t('Sök och kommandon', 'Search and commands')} (${isMac ? '⌘ + K' : 'Ctrl + K'})`}
           >
             <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
             <Icon name="search" />
