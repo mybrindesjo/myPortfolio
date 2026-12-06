@@ -55,6 +55,16 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await audit(page, 'svar')
 })
 
+test('berättelsen från stallet nås från presentationen', async ({ page }) => {
+  await ask(page, 'Vem är My?')
+  await page.locator('.follow-ups').getByRole('button', { name: 'Vad har hästar med UX att göra?' }).click()
+  await expect(page.locator('.actions-row')).toHaveCount(2)
+  const lessons = page.locator('.lessons > li')
+  await expect(lessons).toHaveCount(4)
+  await expect(lessons.first().getByRole('heading', { level: 4 })).toHaveText('Planera in i minsta detalj')
+  await audit(page, 'berättelsen från stallet')
+})
+
 test('knapparna under svaret ligger till höger och står still', async ({ page }) => {
   await ask(page, 'Vem är My?')
   const row = page.locator('.actions-row').last()

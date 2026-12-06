@@ -155,8 +155,8 @@ export const work = [
   },
   {
     initials: 'HS',
-    name: { sv: 'Hovstallet, Häståkeriet, Ekerö ridskola m.fl.', en: 'Royal Stables, Häståkeriet, Ekerö riding school and more' },
-    role: { sv: 'Hästskötare', en: 'Groom' },
+    name: { sv: 'Hovstallet, Bollerups naturbruksgymnasium, Häståkeriet m.fl.', en: 'Royal Stables, Bollerup agricultural school, Häståkeriet and more' },
+    role: { sv: 'Hästskötare och praktik', en: 'Groom and internships' },
     date: { sv: '2020 – 2023', en: '2020 – 2023' },
   },
 ]
@@ -199,22 +199,52 @@ export const education = [
 ]
 
 export const story = {
-  title: { sv: 'Från stall till skärm', en: 'From stable to screen' },
-  paragraphs: [
+  // Fyra lärdomar från stallet och hur de syns i UX-arbetet i dag (bygger på CV:t)
+  lessons: [
     {
-      sv: 'Min väg in i tech är inte den vanligaste. Som hästskötare i svenska sportkörningslandslaget, under internationella tävlingar och VM 2023, lärde jag mig att planera in i minsta detalj, hålla huvudet kallt och ta ansvar för helheten.',
-      en: 'My path into tech is not the most common one. As a groom for the Swedish carriage driving team, at international competitions and the 2023 World Championships, I learned to plan down to the smallest detail, keep a cool head and take responsibility for the whole.',
+      title: { sv: 'Planera in i minsta detalj', en: 'Plan down to the smallest detail' },
+      stable: {
+        sv: 'Inför varje tävling skulle hästar, utrustning och vagnar vara klara för transport. Det som glöms hemma är svårt att ordna på plats.',
+        en: 'Before every competition, horses, equipment and carriages had to be ready for transport. Whatever is left behind is hard to sort out on site.',
+      },
+      ux: {
+        sv: 'Hon delar upp arbetet i tydliga steg och checklistor, till exempel en åtgärdsplan efter en tillgänglighetsgranskning, så att inget missas före lansering.',
+        en: 'She breaks the work into clear steps and checklists, such as an action plan after an accessibility audit, so that nothing is missed before launch.',
+      },
     },
     {
-      sv: 'Det är samma sätt jag arbetar på i dag – oavsett om det gäller en häst inför start eller ett gränssnitt inför lansering.',
-      en: 'That is how I still work today – whether it is a horse before the start or an interface before launch.',
+      title: { sv: 'Se det som inte sägs', en: 'Notice what goes unsaid' },
+      stable: {
+        sv: 'En häst berättar inte vad som är fel. Man ser det i hur den rör sig, äter och beter sig – och veterinärbesiktningen på tävling kräver att man märker det i tid.',
+        en: 'A horse does not tell you what is wrong. You see it in how it moves, eats and behaves – and the vet inspection at a competition means you have to notice in time.',
+      },
+      ux: {
+        sv: 'Hon tittar på hur människor faktiskt använder ett gränssnitt, inte bara på vad de säger. Och hon testar själv med skärmläsare och bara tangentbord, så att ingen faller bort.',
+        en: 'She looks at how people actually use an interface, not just what they say. And she tests with a screen reader and keyboard only herself, so that no one is left out.',
+      },
     },
-  ],
-  traits: [
-    { sv: 'Noggrann planering', en: 'Careful planning' },
-    { sv: 'Lugn under press', en: 'Calm under pressure' },
-    { sv: 'Ansvar för helheten', en: 'Owning the whole' },
-    { sv: 'Lyhörd för behov', en: 'Attentive to needs' },
+    {
+      title: { sv: 'Lugn under press', en: 'Calm under pressure' },
+      stable: {
+        sv: 'På internationella tävlingar i Europa och VM 2023 fanns inga omtag. Tidsschemat skulle hålla och hästen skulle vara trygg, hur stressigt det än var runt omkring.',
+        en: 'At international competitions in Europe and the 2023 World Championships there were no second chances. The schedule had to hold and the horse had to feel safe, however hectic things got around it.',
+      },
+      ux: {
+        sv: 'När en deadline närmar sig prioriterar hon det viktigaste och håller huvudet kallt – tillgängligt först, sedan enkelt, sedan effektivt.',
+        en: 'When a deadline approaches she prioritises what matters most and keeps a cool head – accessible first, then simple, then efficient.',
+      },
+    },
+    {
+      title: { sv: 'Ett litet steg i taget', en: 'One small step at a time' },
+      stable: {
+        sv: 'Hon omskolar en av sina egna hästar från travet till ridning och körning. Det går inte att skynda på – man testar, ser hur hästen svarar och justerar.',
+        en: 'She is retraining one of her own horses from harness racing to riding and driving. It cannot be rushed – you try something, see how the horse responds and adjust.',
+      },
+      ux: {
+        sv: 'På samma sätt itererar hon en design: skissa, testa, lyssna och förbättra, i stället för att försöka få allt rätt på en gång.',
+        en: 'It is the same way she iterates on a design: sketch, test, listen and improve, instead of trying to get everything right at once.',
+      },
+    },
   ],
   extras: [
     {
