@@ -182,7 +182,7 @@ function Profile() {
     if (!open) return
     const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
     const onKey = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); ref.current?.querySelector('.profile-btn')?.focus() }
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.stopPropagation(); setOpen(false); ref.current?.querySelector('.profile-btn')?.focus() }
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey, true)

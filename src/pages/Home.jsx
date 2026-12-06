@@ -361,7 +361,7 @@ function Composer({ inputRef }) {
     if (!prefsOpen) return
     const onDown = (e) => { if (!prefsRef.current?.contains(e.target)) setPrefsOpen(false) }
     const onKey = (e) => {
-      if (e.key === 'Escape') { setPrefsOpen(false); prefsRef.current?.querySelector('.prefs-btn')?.focus() }
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { setPrefsOpen(false); prefsRef.current?.querySelector('.prefs-btn')?.focus() }
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
