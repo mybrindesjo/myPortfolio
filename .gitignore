@@ -6,5 +6,5 @@ test-results
 playwright-report
 .lighthouseci
 
-# Lokala agenter för Claude Code
-.claude/agents/
+# Lokala inställningar, agenter och hooks för Claude Code
+.claude/
