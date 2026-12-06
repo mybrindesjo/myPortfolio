@@ -321,17 +321,17 @@ function Actions({ text, isLast }) {
         <ActionBtn label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
       )}
       <ActionBtn label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
-      <ActionBtn label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumb" flip />
+      <ActionBtn label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumbDown" />
       {isLast && <ActionBtn label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
       <span className="action-status" role="status">{status}</span>
     </div>
   )
 }
 
-function ActionBtn({ label, onClick, pressed, icon, flip }) {
+function ActionBtn({ label, onClick, pressed, icon }) {
   return (
     <button className="icon-action" onClick={onClick} aria-pressed={pressed} title={label}>
-      <Icon name={icon} size={16} style={flip ? { transform: 'scaleY(-1)' } : undefined} />
+      <Icon name={icon} size={16} />
       <span className="sr-only">{label}</span>
     </button>
   )

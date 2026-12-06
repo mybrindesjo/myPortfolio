@@ -1,8 +1,8 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
-  ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, Mic,
+  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, Mic,
   Minus, Moon, PanelLeft, Paperclip, Pause, PenLine, Play, RotateCw, ScanLine, Search, Send, Settings,
-  Share, SkipBack, SkipForward, SlidersHorizontal, Sparkle, Square, Sun, ThumbsUp, Trash2, User, Users,
+  Share, SkipBack, SkipForward, SlidersHorizontal, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
   Volume2, X,
 } from 'lucide-react'
 
@@ -40,10 +40,11 @@ const icons = {
   copy: Copy,
   check: Check,
   speaker: Volume2,
-  stop: Square,
+  stop: CircleStop,
   retry: RotateCw,
   mic: Mic,
   thumb: ThumbsUp,
+  thumbDown: ThumbsDown,
   chevron: ChevronDown,
   sun: Sun,
   moon: Moon,
