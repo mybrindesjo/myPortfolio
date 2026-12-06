@@ -554,9 +554,9 @@ function TokenBar() {
   const { t } = useSettings()
   const { messages, prefs } = useChat()
   const parts = [
-    { id: 'prefs', label: t('Preferenser', 'Preferences'), n: preferences.filter((p) => prefs[p.id]).reduce((n, p) => n + tokens(t(p.desc)), 0) },
-    { id: 'msgs', label: t('Meddelanden', 'Messages'), n: messages.reduce((n, m) => n + tokens(m.question), 0) },
-    { id: 'answers', label: t('Svar', 'Answers'), n: messages.filter((m) => m.status === 'done').reduce((n, m) => n + tokens(answerText(t, m)), 0) },
+    { id: 'prefs', n: preferences.filter((p) => prefs[p.id]).reduce((n, p) => n + tokens(t(p.desc)), 0) },
+    { id: 'msgs', n: messages.reduce((n, m) => n + tokens(m.question), 0) },
+    { id: 'answers', n: messages.filter((m) => m.status === 'done').reduce((n, m) => n + tokens(answerText(t, m)), 0) },
   ]
   const total = parts.reduce((n, p) => n + p.n, 0)
   const pct = Math.min(100, Math.round((total / CONTEXT_LIMIT) * 100))
@@ -578,9 +578,6 @@ function TokenBar() {
         ))}
       </div>
       <div className="token-legend" aria-hidden="true">
-        {parts.map((p) => (
-          <span key={p.id} className="token-key"><i className={`seg-${p.id}`} />{p.label}</span>
-        ))}
         <span className="token-total">{fmt(total)} / {fmt(CONTEXT_LIMIT)} tokens ({pct} %)</span>
       </div>
     </div>

@@ -550,8 +550,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .seg-msgs { background: var(--seg-msgs); }
 .seg-answers { background: var(--seg-answers); }
 .token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
-.token-key { display: inline-flex; align-items: center; gap: 0.35rem; }
-.token-key i { width: 7px; height: 7px; border-radius: 50%; }
 .token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 /* Tips i svar */
@@ -748,7 +746,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
   .kbd-hint { display: none; }
-  .token-key { display: none; }
   .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
