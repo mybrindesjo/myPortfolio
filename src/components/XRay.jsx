@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../settings.jsx'
 import Icon from './Icon.jsx'
-import { linearize } from './reader.js'
+import { LANDMARK, linearize } from './reader.js'
 import { reducedMotion } from '../chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
 // landmärken, rubriker, tabbordning och alt-texter, som en skärmläsare uppfattar dem.
 
-const LANDMARKS = { HEADER: 'banner', NAV: 'navigation', MAIN: 'main', ASIDE: 'complementary', FOOTER: 'contentinfo', FORM: 'form', SECTION: 'region' }
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const nameOf = (el) => {
@@ -42,7 +41,7 @@ function scan(root, t) {
     if (!visible(el)) return
     counts.landmarks++
     const b = box(el)
-    if (onScreen(b)) marks.push({ type: 'landmark', ...b, label: name ? `${LANDMARKS[tag]} · ${short(name, 24)}` : LANDMARKS[tag] })
+    if (onScreen(b)) marks.push({ type: 'landmark', ...b, label: name ? `${LANDMARK[tag]} · ${short(name, 24)}` : LANDMARK[tag] })
   })
 
   root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((el) => {

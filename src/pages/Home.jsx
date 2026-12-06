@@ -242,7 +242,6 @@ function Sources({ topicId, onAsk }) {
   const { busy } = useChat()
   const ids = topicSources[topicId]
   if (!ids?.length) return null
-  const label = (s) => (typeof s === 'string' ? s : t(s))
 
   return (
     <div className="sources">
@@ -253,7 +252,7 @@ function Sources({ topicId, onAsk }) {
           const content = (
             <>
               <span className="source-num" aria-hidden="true">{i + 1}</span>
-              {label(src.label)}
+              {t(src.label)}
               <span className="sr-only">, {t(src.detail)}</span>
             </>
           )

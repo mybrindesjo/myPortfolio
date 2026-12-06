@@ -2,7 +2,7 @@
 // skärmläsare läser den i – namn, roll och tillstånd för varje del.
 // Bygger på samma regler som webbläsarens tillgänglighetsträd, men förenklat.
 
-const LANDMARK = { HEADER: 'banner', NAV: 'navigation', MAIN: 'main', ASIDE: 'complementary', FOOTER: 'contentinfo', FORM: 'form', SECTION: 'region' }
+export const LANDMARK = { HEADER: 'banner', NAV: 'navigation', MAIN: 'main', ASIDE: 'complementary', FOOTER: 'contentinfo', FORM: 'form', SECTION: 'region' }
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'svg', 'SVG'])
 const MAX_ITEMS = 500
 
@@ -44,7 +44,7 @@ const isVisible = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityP
 const clean = (s) => s.replace(/\s+/g, ' ').replace(/\s+([,.:;!?)])/g, '$1').trim()
 
 // Text som en skärmläsare hör – visuellt dold text räknas, aria-hidden gör det inte
-export function textOf(el) {
+function textOf(el) {
   let out = ''
   for (const node of el.childNodes) {
     if (node.nodeType === Node.TEXT_NODE) out += node.nodeValue
@@ -56,7 +56,7 @@ export function textOf(el) {
   return clean(out)
 }
 
-export function nameOf(el) {
+function nameOf(el) {
   const label = el.getAttribute('aria-label')
   if (label) return clean(label)
   const ids = el.getAttribute('aria-labelledby')

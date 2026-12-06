@@ -319,12 +319,3 @@ export const skillGroups = [
     ],
   },
 ]
-
-// Orden som rullar i bandet på startsidan
-export const marquee = [
-  'WCAG', 'UX för AI', 'React', 'TypeScript', 'Figma',
-  { sv: 'Inkluderande design', en: 'Inclusive design' },
-  { sv: 'Designsystem', en: 'Design systems' },
-  { sv: 'Skärmläsartester', en: 'Screen reader testing' },
-  { sv: 'Prototyper', en: 'Prototyping' },
-]
