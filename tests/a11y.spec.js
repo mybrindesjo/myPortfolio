@@ -55,6 +55,42 @@ test('svar med tabeller, listor och kod', async ({ page }) => {
   await audit(page, 'svar')
 })
 
+test('knapparna under svaret ligger till höger och står still', async ({ page }) => {
+  await ask(page, 'Vem är My?')
+  const row = page.locator('.actions-row').last()
+  const body = await page.locator('.bot-body').last().boundingBox()
+  const copy = row.getByRole('button', { name: 'Kopiera' })
+  const before = await copy.boundingBox()
+  // Sista knappen slutar vid svarets högerkant (±8 px för den optiska marginalen)
+  const last = await row.getByRole('button').last().boundingBox()
+  expect(Math.abs(last.x + last.width - (body.x + body.width))).toBeLessThanOrEqual(8)
+  // Statustexten får inte flytta knapparna
+  await row.getByRole('button', { name: 'Bra svar' }).click()
+  await expect(row.getByRole('status')).toHaveText('Tack för feedbacken!')
+  expect((await copy.boundingBox()).x).toBeCloseTo(before.x, 0)
+})
+
+test('knapparna står still på smal skärm på engelska', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await ask(page, 'Who is My?')
+  const row = page.locator('.actions-row').last()
+  const good = row.getByRole('button', { name: 'Good answer' })
+  // Knapparnas läge i förhållande till raden – sidan kan scrolla när man klickar
+  const positions = () => row.evaluate((r) => {
+    const top = r.getBoundingClientRect()
+    return [...r.querySelectorAll('button')].map((b) => {
+      const box = b.getBoundingClientRect()
+      return [Math.round(box.x - top.x), Math.round(box.y - top.y)]
+    })
+  })
+  const before = await positions()
+  await good.click()
+  await expect(row.getByRole('status')).toHaveText('Thanks for the feedback!')
+  expect(await positions()).toEqual(before)
+})
+
 test('matchning mot jobbannons', async ({ page }) => {
   await page.locator('.prompt-card', { hasText: 'Matcha' }).click()
   await page.getByRole('button', { name: 'Prova med en exempelannons' }).click()

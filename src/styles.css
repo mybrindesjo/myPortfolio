@@ -285,8 +285,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 .view { margin-bottom: 0.75rem; animation: rise 0.3s var(--ease) both; }
 
-.actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 0 1rem -0.4rem; }
-.action-status { margin-left: 0.4rem; font-size: 0.8rem; color: var(--muted); }
+/* Knapparna under svaret ligger till höger. Statustexten står direkt till vänster
+   om dem (order: -1) och tar bara utrymmet som blir över – den radbryts hellre
+   själv än att trycka undan knapparna, så att de står still när den dyker upp */
+.actions-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 2px; margin: 0 -0.4rem 1rem 0; }
+.action-status { order: -1; align-self: center; flex: 1 1 0; min-width: 0; text-align: right; font-size: 0.8rem; line-height: 1.3; color: var(--muted); }
+.action-status:not(:empty) { padding-right: 0.4rem; }
 
 .follow-ups { display: grid; border-top: 1px solid var(--line); }
 .follow-ups button {
