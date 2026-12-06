@@ -25,6 +25,7 @@ export const topics = [
       en: 'Her biggest piece of work so far is the AI assistant Ragnar, which about 1,800 employees have access to. She made it understandable and safe for employees without a technical background – from expert review and Figma to React, TypeScript and a WCAG action plan.',
     },
     view: 'case',
+    images: ['Mood/ai-chatt.webp'],
     followUps: ['principles', 'uxai', 'projects'],
   },
   {
@@ -65,6 +66,7 @@ export const topics = [
       en: 'My has been a UX/UI designer and frontend developer at the Swedish Board of Agriculture’s AI lab since November 2025. She holds a higher vocational degree from Chas Academy specialising in accessibility and is now studying DevSecOps part-time.',
     },
     view: 'experience',
+    images: ['Mood/studiebord.webp'],
     followUps: ['skills', 'background'],
   },
   {
@@ -77,6 +79,7 @@ export const topics = [
       en: 'She covers the whole range from UX research and Figma to production code in React and TypeScript. She uses AI tools for fast prototypes – but always reviews the result critically.',
     },
     view: 'skills',
+    images: ['Mood/kod.webp', 'Mood/designduk.webp'],
     followUps: ['projects', 'experience'],
   },
   {
@@ -129,6 +132,7 @@ export const topics = [
       en: "Paste a job ad into the message field and I'll compare the requirements with My's experience – with evidence for each skill and honest gaps. Everything happens in your browser; nothing is sent or stored.",
     },
     view: 'matchIntro',
+    images: ['Mood/jobbannons.webp'],
     followUps: ['skills', 'contact'],
   },
   {
@@ -141,6 +145,7 @@ export const topics = [
       en: 'The site is built with React and Vite, with accessibility from the start: landmarks, a logical heading structure, a clear tab order and screen reader support. Every change is tested automatically against WCAG 2.2 AA with axe, with keyboard tests and with Lighthouse. Turn on X-ray mode to see the structure on top of the interface. There you can also simulate colour blindness and blurred vision, try using only the keyboard and hear the page read the way a screen reader does.',
     },
     view: 'xray',
+    images: ['Mood/rontgen.webp'],
     followUps: ['principles', 'skills'],
   },
   {
