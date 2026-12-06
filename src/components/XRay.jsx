@@ -96,7 +96,7 @@ export default function XRay() {
   const layerRef = useRef(null)
   const panelRef = useRef(null)
   const tRef = useRef(t)
-  tRef.current = t
+  useEffect(() => { tRef.current = t })
 
   useEffect(() => {
     let raf
