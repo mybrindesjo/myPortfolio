@@ -79,12 +79,28 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', '')
       await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+      // Bilderna visas smalt, så både desktop och mobil (Pixel 7) ska hämta den mindre versionen
+      await expect(image).toHaveAttribute('srcset', /-600\.webp 600w, .+\.webp 1200w/)
+      expect(await image.evaluate((el) => el.currentSrc)).toMatch(/-600\.webp$/)
     }
   }
   // Tillbaka längst ner, så att knappen "Till senaste meddelandet" hinner försvinna före granskningen
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(page.locator('.to-bottom')).toHaveCount(0)
   await audit(page, 'stämningsbilder')
+})
+
+test('stämningsbilderna hämtas i full storlek när en smal skärm med hög upplösning behöver det', async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'egen viewport och DPR')
+  const context = await browser.newContext({ viewport: { width: 320, height: 700 }, deviceScaleFactor: 3, reducedMotion: 'reduce', baseURL: 'http://localhost:4173' })
+  const page = await context.newPage()
+  await page.goto('/')
+  await ask(page, 'Var har hon jobbat och studerat?')
+  const image = page.locator('.mood-images img').first()
+  await image.scrollIntoViewIfNeeded()
+  await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+  expect(await image.evaluate((el) => el.currentSrc)).not.toMatch(/-600\.webp$/)
+  await context.close()
 })
 
 test('caset om AI-assistenten har inget prova själv-tips', async ({ page }) => {
