@@ -110,6 +110,7 @@ test('tokenbaren visar bara totalen', async ({ page }) => {
   await ask(page, 'Vem är My?')
   await expect(page.locator('.token-total')).toHaveText(/^[\d\s]+ \/ 4\s000 tokens \(\d+ %\)$/)
   await expect(page.locator('.token-legend')).not.toContainText(/Preferenser|Meddelanden|Svar/)
+  await expect(page.locator('.token-track .token-seg')).toHaveCount(1)
 })
 
 test('preferenser', async ({ page }) => {

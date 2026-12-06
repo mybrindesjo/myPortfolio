@@ -549,7 +549,7 @@ function PrefsPanel() {
   )
 }
 
-// Tokenbar: hur stor del av "kontextfönstret" samtalet använder, per kategori
+// Tokenbar: hur stor del av "kontextfönstret" samtalet använder – preferenser, meddelanden och svar
 function TokenBar() {
   const { t } = useSettings()
   const { messages, prefs } = useChat()
@@ -573,9 +573,7 @@ function TokenBar() {
         aria-valuenow={Math.min(total, CONTEXT_LIMIT)}
         aria-valuetext={`${fmt(total)} / ${fmt(CONTEXT_LIMIT)} tokens (${pct} %)`}
       >
-        {parts.map((p) => (
-          <span key={p.id} className={`token-seg seg-${p.id}`} style={{ width: `${(p.n / CONTEXT_LIMIT) * 100}%` }} />
-        ))}
+        <span className="token-seg" style={{ width: `${Math.min(100, (total / CONTEXT_LIMIT) * 100)}%` }} />
       </div>
       <div className="token-legend" aria-hidden="true">
         <span className="token-total">{fmt(total)} / {fmt(CONTEXT_LIMIT)} tokens ({pct} %)</span>

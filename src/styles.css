@@ -496,8 +496,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .toast:empty { visibility: hidden; }
 
 /* ---------- Inspirerat av Ragnar ---------- */
-:root { --seg-prefs: #b07d3a; --seg-msgs: #4f7896; --seg-answers: var(--accent); }
-[data-theme='dark'] { --seg-prefs: #d4a866; --seg-msgs: #8db3cf; }
+:root { --seg-prefs: #b07d3a; }
+[data-theme='dark'] { --seg-prefs: #d4a866; }
 
 /* Tid och tokens per fråga */
 .msg-meta {
@@ -545,10 +545,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* Tokenbar */
 .tokenbar { margin: 0.5rem 0.25rem 0; }
 .token-track { display: flex; height: 4px; overflow: hidden; border-radius: 999px; background: var(--hover); }
-.token-seg { height: 100%; transition: width 0.3s var(--ease); }
-.seg-prefs { background: var(--seg-prefs); }
-.seg-msgs { background: var(--seg-msgs); }
-.seg-answers { background: var(--seg-answers); }
+.token-seg { height: 100%; background: var(--accent); transition: width 0.3s var(--ease); }
 .token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
 .token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
 
