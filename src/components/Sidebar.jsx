@@ -5,6 +5,7 @@ import { useChat } from '../chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
+import { DuoDialogIcon } from './Logo.jsx'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -57,8 +58,14 @@ export default function Sidebar({ open, onClose, onCollapse }) {
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
         <button className="brand" onClick={startNew}>
-          <span className="brand-mark" aria-hidden="true">my<i>.</i></span>
-          <span className="sr-only">{t('My Brindesjö – ny chatt', 'My Brindesjö – new chat')}</span>
+          <span className="logo-duo">
+            <DuoDialogIcon />
+            <span>
+              <strong>MY<i>/</i>AI</strong>{' '}
+              <small>My Brindesjö</small>
+            </span>
+          </span>
+          <span className="sr-only"> – {t('ny chatt', 'new chat')}</span>
         </button>
         <button className="icon-btn desktop-only" onClick={onCollapse} title={t('Dölj sidopanelen', 'Hide sidebar')}>
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
