@@ -73,7 +73,8 @@
 
 /* ---------- Grund ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--topbar) + 12px); -webkit-text-size-adjust: 100%; }
+/* scroll-padding-bottom: fokus ska inte hamna dolt bakom det klistriga skrivfältet (WCAG 2.4.11) */
+html { scroll-padding-top: calc(var(--topbar) + 12px); scroll-padding-bottom: 11.5rem; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: var(--font); font-size: 1rem; line-height: 1.6;
@@ -162,14 +163,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   transition: opacity 0.2s, visibility 0.2s;
 }
 .sidebar > * { min-width: 0; }
-.sidebar-top { display: flex; align-items: center; gap: 0.25rem; padding: 0 0 0.4rem 0.3rem; }
+.sidebar-top { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; padding: 0 0 0.4rem 0.3rem; }
 .sidebar-top > .icon-btn { flex: none; }
-.brand { min-width: 0; margin-right: auto; border-radius: var(--r-sm); text-align: left; }
-.logo-duo { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0.4rem; }
-.logo-duo > span { display: grid; min-width: 0; line-height: 1.15; }
-.logo-duo strong { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.02em; }
-.logo-duo strong i { padding: 0 0.1em; font-style: normal; font-weight: 600; color: var(--accent); }
-.logo-duo small { font-size: 0.8rem; font-weight: 550; color: var(--muted); }
 .duo-icon { flex: none; }
 .duo-my { fill: var(--accent); }
 .duo-ai { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
@@ -926,4 +921,93 @@ a.side-action[aria-current] { background: var(--hover); }
   .tour, .tour-btn { border: 1px solid CanvasText; }
   [data-tour-target] { outline-color: Highlight; }
   .tour-spot { display: none; } /* tvingade färger skulle göra dimningen ogenomskinlig */
+}
+
+/* ---------- Mobil: luftigare appkänsla (#80) ---------- */
+.tabbar, .welcome-logo { display: none; }
+@media (max-width: 600px) {
+  :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-top: 80px; scroll-padding-bottom: calc(var(--tabbar) + 7.5rem); }
+
+  /* Runda, flytande knappar upptill i stället för en list */
+  .topbar { height: 68px; padding-inline: 0.9rem; gap: 0.5rem; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .topbar .icon-btn, .topbar .share-btn {
+    width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  }
+  .chat-title { flex: 1; text-align: center; }
+  .app:has(.chat.is-empty) .chat-title { visibility: hidden; }
+
+  /* Centrerad välkomst med loggan, frågorna som chips ovanför skrivfältet */
+  .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0 0.75rem; text-align: center; }
+  .welcome-mark { display: none; }
+  .welcome-logo { display: block; margin: auto 0 1rem; }
+  .welcome h1 { font-size: 1.55rem; }
+  .welcome-intro { max-width: 34ch; margin: 0 0 auto; font-size: 0.95rem; }
+  .welcome-agent { margin-top: auto; }
+  .welcome-agent + h1 { margin-top: 0; }
+  .prompt-grid {
+    display: flex; gap: 0.5rem; width: calc(100% + 2rem); margin: 1.5rem -1rem 0; padding: 0.3rem 1rem;
+    overflow-x: auto; scroll-padding-inline: 1rem; scrollbar-width: none;
+  }
+  .prompt-grid li { flex: none; }
+  .prompt-card {
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.95rem;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .prompt-card svg { width: 16px; height: 16px; margin: 0; }
+  .prompt-title { font-size: 0.88rem; }
+  .prompt-blurb { display: none; }
+
+  /* Skrivfältet i en rad: bifoga och preferenser till vänster, mikrofon och skicka till höger */
+  .composer-wrap { bottom: var(--tabbar); padding-bottom: 0.4rem; }
+  .composer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.1rem; padding: 0.3rem; border-radius: 999px; }
+  .composer:has(.file-list) { border-radius: var(--r-lg); }
+  .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
+  .composer-bar { display: contents; }
+  .composer-bar .prefs { order: -1; }
+  .composer textarea { flex: 1; width: auto; min-width: 0; padding: 0.45rem 0.35rem; }
+  .composer-bar .spacer { display: none; }
+  .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
+  .tokenbar { display: none; }
+  .disclaimer { margin-top: 0.35rem; }
+
+  /* Flikrad längst ner */
+  main { padding-bottom: var(--tabbar); }
+  .tabbar {
+    display: flex; justify-content: space-around; position: fixed; inset: auto 0 0 0; z-index: 25; min-height: var(--tabbar);
+    padding: 0.3rem 0.75rem env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--bg);
+  }
+  .tab {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px;
+    border-radius: var(--r); color: var(--muted); font-size: 0.75rem; text-align: center; text-decoration: none;
+  }
+  .tab span { max-width: 100%; overflow-wrap: anywhere; }
+  .tab:hover { color: var(--text); }
+  /* Aktuell flik: accentfärg och understrykning (syns även i tvingade färger), inte bara en svag bakgrund */
+  .tab[aria-current='page'] { color: var(--accent); font-weight: 650; }
+  .tab[aria-current='page'] span { text-decoration: underline 2px; text-underline-offset: 4px; }
+}
+@media (max-width: 600px) and (forced-colors: active) {
+  .plus-dot { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* +-menyn i skrivfältet och den korta presentationen finns bara på mobil */
+.plus, .intro-short { display: none; }
+@media (max-width: 600px) {
+  .intro-long { display: none; }
+  .intro-short { display: inline; }
+  .composer-bar .attach-btn, .composer-bar .prefs-btn { display: none; }
+  .plus { display: block; position: relative; order: -1; }
+  .plus-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border: 1.5px solid var(--surface); box-sizing: content-box; border-radius: 50%; background: var(--accent); }
+  .plus-menu {
+    position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 40; display: grid; gap: 0.15rem; min-width: 12rem; padding: 0.35rem;
+    border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg); animation: rise 0.15s var(--ease) both;
+  }
+  .plus-menu .choice:disabled { opacity: 0.5; cursor: default; }
+  .plus-menu .prefs-count { margin-left: auto; }
+  .composer-bar .prefs { order: -1; position: static; }
+  .composer { position: relative; }
+  .composer-bar .prefs-panel { left: 0; right: 0; width: auto; }
 }

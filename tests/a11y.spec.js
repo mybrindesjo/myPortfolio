@@ -35,7 +35,9 @@ test.beforeEach(async ({ page }) => {
 test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
-  if (!isMobile) await expect(page.locator('.brand')).toHaveAccessibleName('MY/AI My Brindesjö – ny chatt')
+  // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
+  await expect(page.locator('.brand')).toHaveCount(0)
+  if (!isMobile) await expect(page.locator('#sidebar').getByRole('button', { name: 'Ny chatt' })).toBeVisible()
   await audit(page, 'startsidan')
 })
 
@@ -206,6 +208,82 @@ test.describe('mobilmenyn med animationer på', () => {
   })
 })
 
+test.describe('mobilens startsida (#80)', () => {
+  test('flikraden, frågechips och kort presentation', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'gäller bara mobil')
+    const tabs = page.getByRole('navigation', { name: 'Snabbval' })
+    await expect(tabs.getByRole('link', { name: 'Chatt' })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('.intro-short')).toBeVisible()
+    await expect(page.locator('.intro-long')).toBeHidden()
+    // Frågorna ligger i en rad, ovanför skrivfältet
+    const chips = page.locator('.prompt-card')
+    const first = await chips.first().boundingBox()
+    const second = await chips.nth(1).boundingBox()
+    expect(Math.abs(first.y - second.y)).toBeLessThan(2)
+    expect(first.y).toBeLessThan((await page.locator('.composer').boundingBox()).y)
+    await audit(page, 'mobil startsida')
+
+    // Projekt ställer frågan i chatten, Agenter öppnar sidan
+    await tabs.getByRole('button', { name: 'Projekt' }).click()
+    await expect(page.locator('.chat-title')).toHaveText('Visa dina projekt')
+    await tabs.getByRole('link', { name: 'Agenter' }).click()
+    await expect(page).toHaveURL(/#\/agenter$/)
+    await expect(tabs.getByRole('link', { name: 'Agenter' })).toHaveAttribute('aria-current', 'page')
+    await audit(page, 'agenter med flikrad')
+  })
+
+  test('fliken Inställningar öppnar inställningarna och lämnar tillbaka fokus', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'gäller bara mobil')
+    const tab = page.getByRole('button', { name: 'Inställningar', exact: true })
+    await tab.click()
+    await expect(page.locator('#settings')).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Ljust' })).toBeFocused()
+    await expect(tab).toHaveAttribute('aria-expanded', 'true')
+    // Första Esc stänger inställningarna, andra stänger menyn och lämnar fokus på fliken
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#settings')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+    await expect(tab).toBeFocused()
+  })
+
+  test('+-knappen samlar bifoga och preferenser', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'gäller bara mobil')
+    const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeHidden()
+    await plus.click()
+    await expect(plus).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeVisible()
+    await audit(page, '+-menyn')
+    await page.keyboard.press('Escape')
+    await expect(plus).toBeFocused()
+    await expect(page.locator('#plus-menu')).toHaveCount(0)
+    // Preferenser öppnar panelen med fokus på första valet; Esc lämnar fokus på +
+    await plus.click()
+    await page.getByRole('button', { name: /^Preferenser/ }).click()
+    await expect(page.getByRole('switch').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(plus).toBeFocused()
+  })
+})
+
+test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.locator('.chat-title').focus().catch(() => {})
+  for (let i = 0; i < 45; i++) {
+    await page.keyboard.press('Tab')
+    const hidden = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el || el === document.body || el.closest('.composer-wrap, .tabbar, #sidebar, .topbar')) return null
+      const r = el.getBoundingClientRect()
+      const cover = Math.min(...['.composer-wrap', '.tabbar'].map((s) => document.querySelector(s)).filter((n) => n && n.offsetParent).map((n) => n.getBoundingClientRect().top))
+      return r.top >= cover ? `${el.tagName}.${el.className} (${Math.round(r.top)} ≥ ${Math.round(cover)})` : null
+    })
+    expect(hidden, `Tabb ${i + 1}`).toBeNull()
+  }
+})
+
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mobilmenyn testas för sig')
   await page.setViewportSize({ width: 1024, height: 500 })
@@ -337,7 +415,6 @@ test('mobilmeny', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Menyknappen finns bara på mobil')
   await page.getByRole('button', { name: 'Öppna meny' }).click()
   await expect(page.getByRole('button', { name: 'Ny chatt', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'MY/AI My Brindesjö – ny chatt', exact: true })).toBeVisible()
   await audit(page, 'mobilmeny')
 })
 
@@ -348,7 +425,9 @@ test('tokenbaren visar bara totalen', async ({ page }) => {
   await expect(page.locator('.token-track .token-seg')).toHaveCount(1)
 })
 
-test('preferenser', async ({ page }) => {
+test('preferenser', async ({ page, isMobile }) => {
+  // På mobil ligger preferenserna under +-knappen
+  if (isMobile) await page.getByRole('button', { name: 'Bifoga fil och preferenser' }).click()
   await page.getByRole('button', { name: /Preferenser/ }).click()
   await expect(page.getByRole('switch').first()).toBeVisible()
   await audit(page, 'preferenser')
@@ -582,7 +661,8 @@ test.describe('guidad tur', () => {
     const step2 = page.getByRole('dialog', { name: /Steg 2 av 3/ })
     await expect(step2).toBeFocused()
     // Agenterna nås via menyn på mobil och via sidopanelen på desktop
-    await expect(page.locator(isMobile ? '.menu-toggle' : '.sidebar a[href$="agenter"]')).toHaveAttribute('data-tour-target', '')
+    // På mobil pekar turen på Agenter i flikraden (#80)
+    await expect(page.locator(isMobile ? '.tabbar [data-tour="agents-tab"]' : '.sidebar a[href$="agenter"]')).toHaveAttribute('data-tour-target', '')
 
     await step2.getByRole('button', { name: 'Nästa' }).click()
     const step3 = page.getByRole('dialog', { name: /Steg 3 av 3/ })

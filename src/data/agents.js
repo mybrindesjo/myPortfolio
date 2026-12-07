@@ -14,6 +14,11 @@ export const agents = [
       sv: 'Hej, jag heter My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI. Fråga mig om min erfarenhet, mina projekt och min bakgrund.',
       en: 'Hi, I’m My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI. Ask me about my experience, projects and background.',
     },
+    // Kortare variant för mobilens startsida
+    short: {
+      sv: 'Hej, jag heter My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
+      en: 'Hi, I’m My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI.',
+    },
     starters: ['who', 'ragnar', 'match', 'projects'],
     lens: {},
   },

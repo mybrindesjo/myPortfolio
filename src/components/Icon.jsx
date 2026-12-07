@@ -1,7 +1,7 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
-  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, Mic,
-  Minus, Monitor, Moon, Palette, PanelLeft, Paperclip, Pause, PenLine, Play, RotateCw, ScanLine, Search, Send, Settings,
+  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, MessageCircle, Mic,
+  Minus, Monitor, Moon, Palette, PanelLeft, Paperclip, Pause, PenLine, Play, Plus, RotateCw, ScanLine, Search, Send, Settings,
   Share, SkipBack, Smartphone, SkipForward, SlidersHorizontal, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
   Volume2, X,
 } from 'lucide-react'
@@ -21,6 +21,7 @@ const icons = {
   mail: Mail,
   help: CircleHelp,
   edit: PenLine,
+  chat: MessageCircle,
   search: Search,
   panel: PanelLeft,
   settings: Settings,
@@ -59,6 +60,7 @@ const icons = {
   external: ExternalLink,
   monitor: Monitor,
   palette: Palette,
+  plus: Plus,
   phone: Smartphone,
 }
 
