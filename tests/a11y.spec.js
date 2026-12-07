@@ -298,9 +298,16 @@ test.describe('mobilens startsida (#80)', () => {
     await expect(page.locator('.profile-btn')).toBeHidden()
   })
 
-  test('+-knappen samlar bifoga och preferenser', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'gäller bara mobil')
+  test('+-knappen samlar bifoga och preferenser', async ({ page }) => {
+    // Samma +-meny på desktop och mobil; ingen separat Preferenser- eller bifoga-knapp (#94)
+    await expect(page.locator('.prefs-btn, .attach-btn')).toHaveCount(0)
     const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    // Tabb följer den visuella ordningen: + till vänster om textfältet
+    await plus.focus()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#ask-input')).toBeFocused()
+    const [px, ix] = await Promise.all([plus.boundingBox(), page.locator('#ask-input').boundingBox()])
+    expect(px.x).toBeLessThan(ix.x)
     await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeHidden()
     await plus.click()
     await expect(plus).toHaveAttribute('aria-expanded', 'true')
@@ -458,13 +465,11 @@ test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async
   await expect(btn).toBeFocused()
 })
 
-test('Esc stänger ett lager i taget: först menyn eller projektet, sedan röntgenläget', async ({ page, isMobile }) => {
+test('Esc stänger ett lager i taget: först menyn eller projektet, sedan röntgenläget', async ({ page }) => {
   const panel = page.locator('.xray-panel')
   await page.getByRole('button', { name: 'Röntgen' }).click()
-  // Preferenser (desktop) eller + -menyn (mobil)
-  const opener = isMobile
-    ? page.getByRole('button', { name: 'Bifoga fil och preferenser' })
-    : page.getByRole('button', { name: /^Preferenser/ })
+  // +-menyn i skrivfältet
+  const opener = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
   await opener.click()
   await expect(opener).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Escape')
@@ -673,9 +678,9 @@ test('tokenbaren visar bara totalen', async ({ page }) => {
   await expect(page.locator('.token-track .token-seg')).toHaveCount(1)
 })
 
-test('preferenser', async ({ page, isMobile }) => {
-  // På mobil ligger preferenserna under +-knappen
-  if (isMobile) await page.getByRole('button', { name: 'Bifoga fil och preferenser' }).click()
+test('preferenser', async ({ page }) => {
+  // Preferenserna ligger under +-knappen
+  await page.getByRole('button', { name: 'Bifoga fil och preferenser' }).click()
   await page.getByRole('button', { name: /Preferenser/ }).click()
   await expect(page.getByRole('switch').first()).toBeVisible()
   await audit(page, 'preferenser')
