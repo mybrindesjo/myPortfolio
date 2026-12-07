@@ -37,6 +37,14 @@ test('startsidan', async ({ page, isMobile }) => {
   // Samma logga i välkomstvyn på desktop och mobil (#99)
   await expect(page.locator('.welcome-logo .duo-icon')).toBeVisible()
   await expect(page.locator('.welcome-mark')).toHaveCount(0)
+  // Prickarna syns även med tvingade färger, i både ljust och mörkt tema
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme })
+    const [bubble, dots] = await page.locator('.welcome-logo').evaluate((el) =>
+      ['.duo-my', '.duo-my-dots'].map((s) => getComputedStyle(el.querySelector(s)).fill))
+    expect(dots).not.toBe(bubble)
+  }
+  await page.emulateMedia({ forcedColors: 'none', colorScheme: 'light' })
   await expect(page.locator('.chat-title')).toBeVisible()
   // Assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
   if (!isMobile) {
