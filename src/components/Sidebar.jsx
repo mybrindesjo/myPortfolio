@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { img, useSettings } from '../context/settings.jsx'
+import { img, useSettings, accents } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
@@ -176,7 +176,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
 // Profil längst ned, med inställningar (tema och språk)
 function ProfileMenu({ onClose }) {
-  const { t, theme, lang, setTheme, setLang, sendKey, setSendKey, setTour } = useSettings()
+  const { t, theme, accent, lang, setTheme, setAccent, setLang, sendKey, setSendKey, setTour } = useSettings()
   const goHome = useGoHome()
   const [open, setOpen] = useState(false)
 
@@ -205,6 +205,19 @@ function ProfileMenu({ onClose }) {
             <legend>{t('Tema', 'Theme')}</legend>
             <Choice name="theme" value="light" current={theme} onChange={setTheme} icon="sun" label={t('Ljust', 'Light')} />
             <Choice name="theme" value="dark" current={theme} onChange={setTheme} icon="moon" label={t('Mörkt', 'Dark')} />
+          </fieldset>
+          <fieldset>
+            <legend>{t('Accentfärg', 'Accent colour')}</legend>
+            {/* Färgprickar som i macOS. Namnet läses upp för varje knapp, och den valda färgens namn syns under pricken. */}
+            <div className="accent-row">
+              {accents.map((a) => (
+                <label key={a.id} className="accent-opt" title={t(a.name)}>
+                  <input type="radio" name="accent" value={a.id} checked={accent === a.id} onChange={() => setAccent(a.id)} aria-label={t(a.name)} />
+                  <span className="accent-dot" style={{ background: a[theme], '--dot': a[theme] }} aria-hidden="true" />
+                  {accent === a.id && <span className="accent-name" aria-hidden="true">{t(a.name)}</span>}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <fieldset>
             <legend>{t('Språk', 'Language')}</legend>

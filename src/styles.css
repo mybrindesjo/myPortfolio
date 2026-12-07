@@ -52,6 +52,25 @@
   color-scheme: dark;
 }
 
+/* Accentfärger som besökaren kan välja (mossgrön är standard ovan), i samma ordning som macOS.
+   Alla klarar minst 5:1 mot bakgrunderna och mot --accent-soft i båda temana. */
+[data-accent='blue'] { --accent: #1f5fae; --accent-soft: #e9eff7; --focus: #1f5fae; }
+[data-accent='purple'] { --accent: #6b45a3; --accent-soft: #f0ecf6; --focus: #6b45a3; }
+[data-accent='pink'] { --accent: #a8336f; --accent-soft: #f6ebf1; --focus: #a8336f; }
+[data-accent='red'] { --accent: #b02a22; --accent-soft: #f7eae9; --focus: #b02a22; }
+[data-accent='orange'] { --accent: #a04a0c; --accent-soft: #f6ede7; --focus: #a04a0c; }
+[data-accent='yellow'] { --accent: #7a5a00; --accent-soft: #f2eee6; --focus: #7a5a00; }
+[data-accent='green'] { --accent: #2f6a32; --accent-soft: #eaf0ea; --focus: #2f6a32; }
+[data-accent='graphite'] { --accent: #57575a; --accent-soft: #eeeeee; --focus: #57575a; }
+[data-theme='dark'][data-accent='blue'] { --accent: #8fbcf5; --accent-soft: #2a3138; --focus: #8fbcf5; }
+[data-theme='dark'][data-accent='purple'] { --accent: #c7a9ee; --accent-soft: #322e37; --focus: #c7a9ee; }
+[data-theme='dark'][data-accent='pink'] { --accent: #f2a3c9; --accent-soft: #382d32; --focus: #f2a3c9; }
+[data-theme='dark'][data-accent='red'] { --accent: #ff9d94; --accent-soft: #3a2c2a; --focus: #ff9d94; }
+[data-theme='dark'][data-accent='orange'] { --accent: #f4b27c; --accent-soft: #392f27; --focus: #f4b27c; }
+[data-theme='dark'][data-accent='yellow'] { --accent: #ecd06a; --accent-soft: #373324; --focus: #ecd06a; }
+[data-theme='dark'][data-accent='green'] { --accent: #9fd39b; --accent-soft: #2d342b; --focus: #9fd39b; }
+[data-theme='dark'][data-accent='graphite'] { --accent: #b9b9bc; --accent-soft: #303030; --focus: #b9b9bc; }
+
 /* ---------- Grund ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--topbar) + 12px); -webkit-text-size-adjust: 100%; }
@@ -220,6 +239,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 40; display: grid; gap: 0.25rem; padding: 0.4rem;
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg);
   animation: rise 0.15s var(--ease) both;
+  /* Får egen scroll i låga fönster och vid zoom, så att de översta valen inte hamnar ovanför skärmen */
+  max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
 }
 .settings-pop fieldset { margin: 0; padding: 0; border: 0; }
 .settings-pop fieldset + fieldset { padding-top: 0.25rem; border-top: 1px solid var(--line); }
@@ -235,6 +256,26 @@ main { flex: 1; display: flex; flex-direction: column; }
 .choice svg:last-child { visibility: hidden; color: var(--accent); }
 .choice:has(input:checked) { font-weight: 550; }
 .choice:has(input:checked) svg:last-child { visibility: visible; }
+/* Accentfärgerna som en rad med färgprickar; den valda får en ring och sitt namn under pricken.
+   Radavståndet lämnar plats för namnet, och sidomarginalen för långa namn vid kanterna. */
+.accent-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.3rem 0; padding: 0.3rem 0.3rem 1.35rem; }
+.accent-opt { position: relative; display: grid; place-items: center; width: 24px; height: 24px; cursor: pointer; }
+.accent-opt input { position: absolute; opacity: 0; pointer-events: none; }
+/* Fokus får en egen ring i textfärg utanför valringen, så att den inte smälter ihop med vald färg */
+.accent-opt:has(input:focus-visible) .accent-dot { outline: 2px solid var(--text); outline-offset: 4px; }
+.accent-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgb(0 0 0 / 0.15); forced-color-adjust: none; transition: transform 0.1s; }
+.accent-opt:hover .accent-dot { transform: scale(1.1); }
+.accent-opt:has(input:checked) .accent-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--dot); }
+.accent-name { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
+/* Namnen vid kanterna linjeras mot kanten i stället för att klippas */
+.accent-opt:first-child .accent-name { left: 0; transform: none; }
+.accent-opt:last-child .accent-name { left: auto; right: 0; transform: none; }
+@media (forced-colors: active) {
+  .accent-dot { border-color: CanvasText; }
+  /* Vald färg som tjock kant (box-shadow försvinner i tvingade färger), fokus som ring utanför */
+  .accent-opt:has(input:checked) .accent-dot { border: 3px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) { .accent-dot { transition: none; } }
 
 /* ---------- Chatt ---------- */
 .chat {
