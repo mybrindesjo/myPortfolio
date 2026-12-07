@@ -35,7 +35,7 @@ export default function Sources({ topicId, onAsk }) {
               </a>
             )
           } else if (to.project) {
-            el = <Link className="source" to={`/projekt/${to.project}`} title={t(src.detail)}>{content}</Link>
+            el = <Link className="source" to={`/projekt/${to.project}`} title={t(src.detail)} draggable={false}>{content}</Link>
           } else if (to.topic && to.topic !== topicId) {
             el = <button className="source" onClick={() => onAsk(to.topic)} disabled={busy} title={t(src.detail)}>{content}</button>
           } else {

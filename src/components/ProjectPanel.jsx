@@ -107,9 +107,10 @@ function ProjectNav({ index }) {
   const next = projects[(index + 1) % projects.length]
   return (
     <nav className="next-project" aria-label={t('Nästa projekt', 'Next project')}>
-      <Link to={`/projekt/${next.slug}`} className="card project-item">
+      {/* draggable={false}: annars avbryter Chrome klicket om musen rör sig några pixlar */}
+      <Link to={`/projekt/${next.slug}`} className="card project-item" draggable={false}>
         <span className="project-thumb" style={{ background: next.color }} aria-hidden="true">
-          <img src={img(next.logo)} alt="" />
+          <img src={img(next.logo)} alt="" draggable={false} />
         </span>
         <span className="project-info">
           <span className="muted small">{t('Nästa projekt', 'Next project')}</span>

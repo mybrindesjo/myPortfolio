@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="eyebrow">404</p>
       <h1>{t('Sidan finns inte', 'Page not found')}</h1>
       <p className="lead">{t('Den här sidan har galopperat iväg.', 'This page has galloped away.')}</p>
-      <Link className="btn btn-primary" to="/">{t('Till startsidan', 'Back to start')}</Link>
+      <Link className="btn btn-primary" to="/" draggable={false}>{t('Till startsidan', 'Back to start')}</Link>
     </section>
   )
 }

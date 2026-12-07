@@ -234,6 +234,50 @@ test('projektens färger visas som text och färgrutor i stället för bilder', 
   await expect(page.locator('.colors')).toContainText('Beige')
 })
 
+test('projektkorten öppnar projektet även om musen rör sig lite under klicket', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'musrörelse')
+  const dragClick = async (locator, dx, at = 'start') => {
+    // Mät tills kortet står still – bilder som laddas kan annars flytta det efter mätningen
+    let box = null
+    for (let i = 0; i < 20; i++) {
+      await locator.scrollIntoViewIfNeeded()
+      const now = await locator.boundingBox()
+      if (box && now && box.x === now.x && box.y === now.y) break
+      box = now
+      await page.waitForTimeout(100)
+    }
+    const x = at === 'start' ? box.x + 30 : box.x + box.width - 30
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, y + 1, { steps: 3 })
+    await page.mouse.up()
+  }
+  // Nästa projekt i panelen, både på logotypen och på texten
+  await page.goto('/#/projekt/buildboard')
+  await dragClick(page.locator('.next-project .project-item'), 6)
+  await expect(page.locator('#canvas-title')).toHaveText('Stalltid')
+  await dragClick(page.locator('.next-project .project-item'), 6, 'end')
+  await expect(page.locator('#canvas-title')).toHaveText('Todo App')
+
+  // Sidopanelens projektlista och länken Agenter
+  await dragClick(page.locator('.side-list a', { hasText: 'BuildBoard' }), 6)
+  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+  await dragClick(page.locator('.side-action', { hasText: 'Agenter' }), 6)
+  await expect(page).toHaveURL(/#\/agenter$/)
+
+  // Projektkorten under svaret
+  await page.goto('/')
+  await ask(page, 'Visa dina projekt')
+  await dragClick(page.locator('.attachment').first(), 6)
+  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+
+  // Knappen på sidan som inte finns
+  await page.goto('/#/finns-inte')
+  await dragClick(page.getByRole('link', { name: 'Till startsidan' }), 6)
+  await expect(page.locator('#ask-input')).toBeVisible()
+})
+
 test('projekten går att prova i en förhandsvisning som laddas vid klick', async ({ page, isMobile }) => {
   await page.goto('/#/projekt/todoapp')
   await page.reload()
