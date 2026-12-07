@@ -87,6 +87,51 @@ test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobi
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#6b45a3')
 })
 
+test('Tabb från profilknappen leder in i inställningsmenyn i visuell ordning', async ({ page, isMobile }) => {
+  if (isMobile) await page.locator('.menu-toggle').click()
+  const profile = page.locator('.profile-btn')
+  await profile.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#settings')).toBeVisible()
+  // En radiogrupp är ett tabbstopp (det valda alternativet), sedan nästa grupp
+  const order = [
+    page.getByRole('radio', { name: 'Ljust' }),
+    page.getByRole('radio', { name: 'Mossgrön' }),
+    page.getByRole('radio', { name: 'Svenska' }),
+    page.getByRole('radio', { name: 'Enter', exact: true }),
+    page.getByRole('button', { name: 'Visa introduktionen' }),
+  ]
+  for (const el of order) {
+    await page.keyboard.press('Tab')
+    await expect(el).toBeFocused()
+  }
+  // Shift+Tabb hela vägen tillbaka landar på profilknappen
+  for (let i = 0; i < order.length; i++) await page.keyboard.press('Shift+Tab')
+  await expect(profile).toBeFocused()
+  // Esc stänger och lämnar fokus på knappen, som förut
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#settings')).toHaveCount(0)
+  await expect(profile).toBeFocused()
+
+  // Fokus som lämnar menyn åt något håll stänger den, så att den inte döljer det som får fokus
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#settings')).toBeVisible()
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('#settings')).toHaveCount(0)
+  await expect(profile).toHaveAttribute('aria-expanded', 'false')
+  await profile.focus()
+  await page.keyboard.press('Enter')
+  for (let i = 0; i <= order.length; i++) await page.keyboard.press('Tab')
+  await expect(page.locator('#settings')).toHaveCount(0)
+  // Ett klick inne i menyn (på en färgprick) stänger den inte
+  await profile.click()
+  await page.locator('.accent-opt', { has: page.getByRole('radio', { name: 'Blå' }) }).click()
+  await expect(page.locator('#settings')).toBeVisible()
+  await page.locator('.settings-pop legend').first().click()
+  await expect(page.locator('#settings')).toBeVisible()
+})
+
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mobilmenyn testas för sig')
   await page.setViewportSize({ width: 1024, height: 500 })
