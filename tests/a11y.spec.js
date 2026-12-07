@@ -34,10 +34,9 @@ test.beforeEach(async ({ page }) => {
 
 test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
-  // Loggan och assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
+  // Assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
   if (!isMobile) {
     await expect(page.locator('#sidebar .sidebar-brand')).toHaveText('My AI-assistent')
-    await expect(page.locator('#sidebar .sidebar-brand .duo-icon')).toBeVisible()
   }
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
   // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
