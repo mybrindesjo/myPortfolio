@@ -140,7 +140,7 @@ export default function XRay({ inert }) {
     return () => { delete root.dataset.keyboardOnly }
   }, [keyboardOnly])
 
-  const reader = useReader({ lang, exclude: [layerRef, panelRef] })
+  const reader = useReader({ lang, exclude: [layerRef, panelRef], paused: inert })
 
   // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
   useEscape(() => setXray(false), true, { ignore: 'dialog[open], [aria-expanded="true"]:not(.xray-min)' })
@@ -251,7 +251,7 @@ export default function XRay({ inert }) {
 }
 
 // Läser upp sidan del för del, med markering av det som läses
-function useReader({ lang, exclude }) {
+function useReader({ lang, exclude, paused }) {
   const [items, setItems] = useState([])
   const [index, setIndex] = useState(-1)
   const [playing, setPlaying] = useState(false)
@@ -306,6 +306,12 @@ function useReader({ lang, exclude }) {
     const i = Math.max(0, Math.min(list.length - 1, index + d))
     go(i, list, playRef.current)
   }
+
+  // Pausa när panelen blir inert (mobilmenyn öppnas): rösten ska inte läsa sidan bakom menyn.
+  // Platsen sparas, så Fortsätt går vidare därifrån när menyn har stängts.
+  useEffect(() => {
+    if (paused && playRef.current) { playRef.current = false; setPlaying(false); stopSpeech() }
+  }, [paused]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Stoppa uppläsningen när röntgenläget stängs; rita om markeringen vid scroll
   useEffect(() => {

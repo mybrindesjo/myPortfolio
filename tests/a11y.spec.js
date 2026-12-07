@@ -318,9 +318,16 @@ test('röntgenpanelen går inte att nå när mobilmenyn är öppen', async ({ pa
   await page.getByRole('button', { name: 'Röntgen' }).click()
   const panel = page.locator('.xray-panel')
   await expect(panel).toBeVisible()
+  // Uppläsningen i gång när menyn öppnas
+  const play = panel.locator('.reader-play')
+  await play.click()
+  await expect(play).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Öppna meny' }).click()
   await expect(panel).toBeHidden()
   await expect(panel).toHaveAttribute('inert', '')
+  // Markeringarna för den inerta sidan ritas inte över menyn, och rösten pausas
+  await expect(page.locator('.xray')).toBeHidden()
+  await expect(play).toHaveAttribute('aria-pressed', 'false')
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab')
     const inPanel = await page.evaluate(() => !!document.activeElement?.closest('.xray-panel'))
@@ -330,6 +337,8 @@ test('röntgenpanelen går inte att nå när mobilmenyn är öppen', async ({ pa
   await page.keyboard.press('Escape')
   await expect(panel).toBeVisible()
   await expect(panel).not.toHaveAttribute('inert')
+  await expect(page.locator('.xray')).toBeVisible()
+  await expect(play).toHaveText('Fortsätt')
   await panel.getByRole('button', { name: 'Stäng röntgenläget' }).click()
   await expect(panel).toHaveCount(0)
 })
