@@ -42,6 +42,8 @@ test('startsidan', async ({ page, isMobile }) => {
     await page.goto('./#/agenter')
     await brand.click()
     await expect(page).toHaveURL(/#\/$/)
+    // Fokus hamnar i skrivfältet, som efter Ny chatt
+    await expect(page.locator('#ask-input')).toBeFocused()
   }
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
   // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
@@ -417,7 +419,9 @@ test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page }
   await expect(page).toHaveTitle('Vem är du? – My Brindesjö')
   // Titeln är vänsterställd, och bakgrunden bakom toppraden blurras (även efter byggsteget)
   expect(await title.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/left|start/)
-  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('blur(10px)')
+  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('blur(10px)')  // En sida som inte finns får en egen titel
+  await page.goto('./#/finns-inte')
+  await expect(page).toHaveTitle('Sidan finns inte – My Brindesjö')
 })
 
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {

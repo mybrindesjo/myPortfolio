@@ -94,17 +94,19 @@ export default function Layout() {
   // Toppradens titel följer sidan (#109): "Agenter" på sidan Agenter, annars chattens namn
   // (samma som i sidopanelens lista). Dela och klassen has-messages gäller bara där chatten visas.
   const agentsPage = pathname === '/agenter'
-  const chatShown = messages.length > 0 && !agentsPage
+  const notFound = !agentsPage && pathname !== '/' && !projectMatch
+  const pageTitle = agentsPage ? t('Agenter', 'Agents') : notFound ? t('Sidan finns inte', 'Page not found') : null
+  const chatShown = messages.length > 0 && !pageTitle
   const question = messages[0]?.question || messages[0]?.files?.[0]?.name
-  const chatTitle = agentsPage ? t('Agenter', 'Agents') : question || t('Ny chatt', 'New chat')
+  const chatTitle = pageTitle || question || t('Ny chatt', 'New chat')
 
   // Fliktiteln följer också sidan och samtalet
   useEffect(() => {
     const short = (s) => (s.length > 50 ? `${s.slice(0, 50)}…` : s)
-    document.title = agentsPage ? `${t('Agenter', 'Agents')} – My Brindesjö`
+    document.title = pageTitle ? `${pageTitle} – My Brindesjö`
       : question ? `${short(question)} – My Brindesjö`
-        : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
-  }, [agentsPage, question, t])
+        : t('My Brindesjö – UX/UI-designer & frontendutvecklare', 'My Brindesjö – UX/UI designer & frontend developer')
+  }, [pageTitle, question, t])
 
   const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
