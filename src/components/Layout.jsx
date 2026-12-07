@@ -12,6 +12,7 @@ import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { copyText, focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
+import { useHideOnScroll } from '../hooks/useHideOnScroll.js'
 import { beta } from '../data/site.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
@@ -32,7 +33,7 @@ function useNarrow() {
 
 // Appskal: sidopanel + samtal + canvas för projekt
 export default function Layout() {
-  const { t, xray, setXray } = useSettings()
+  const { t, xray, setXray, tour } = useSettings()
   const projectMatch = useMatch('/projekt/:slug')
   const { messages } = useChat()
   const [toast, setToast] = useState('')
@@ -42,6 +43,8 @@ export default function Layout() {
   // så att varken Tabb eller skärmläsare når det som ligger under menyn
   const modal = open && narrow
   const [palette, setPalette] = useState(false) // kommandopalett
+  // Raderna döljs vid scroll nedåt, aldrig när menyn, paletten eller den guidade turen är öppen (#115)
+  const barsHidden = useHideOnScroll(open || palette || tour)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
   useEffect(() => { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open') }, [collapsed])
@@ -112,7 +115,7 @@ export default function Layout() {
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}${barsHidden ? ' bars-hidden' : ''}`}>
       <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
