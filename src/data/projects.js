@@ -185,12 +185,12 @@ export const projects = [
     type: { sv: 'Utveckling · HTML & CSS', en: 'Development · HTML & CSS' },
     context: school,
     summary: {
-      sv: 'Min första portfolio, kodad i HTML och CSS med en touch av min passion för hästar.',
-      en: 'My first portfolio, coded in HTML and CSS with a touch of my passion for horses.',
+      sv: 'Mys första portfolio, kodad i HTML och CSS med en touch av hennes passion för hästar.',
+      en: 'My’s first portfolio, coded in HTML and CSS with a touch of her passion for horses.',
     },
     intro: {
-      sv: 'En personlig portfolio med fokus på enkelhet, kreativitet och en liten touch av min passion för hästar. Den är kodad i HTML och CSS med färger i grönt, vitt och orange, och har en strukturerad layout med enkel navigering.',
-      en: 'A personal portfolio focusing on simplicity, creativity and a touch of my passion for horses. It is coded in HTML and CSS in green, white and orange, with a structured layout and easy navigation.',
+      sv: 'En personlig portfolio med fokus på enkelhet, kreativitet och en liten touch av Mys passion för hästar. Den är kodad i HTML och CSS med färger i grönt, vitt och orange, och har en strukturerad layout med enkel navigering.',
+      en: 'A personal portfolio focusing on simplicity, creativity and a touch of My’s passion for horses. It is coded in HTML and CSS in green, white and orange, with a structured layout and easy navigation.',
     },
     tools: ['HTML & CSS', { sv: 'Responsiv design', en: 'Responsive design' }, 'WCAG', 'GitHub Pages'],
     sections: [
@@ -198,8 +198,8 @@ export const projects = [
         title: { sv: 'Design', en: 'Design' },
         text: [
           {
-            sv: 'Grönt symboliserar natur och balans, vitt står för enkelhet och tydlighet och orange tillför energi och värme. Bilderna speglar min spralliga personlighet och passion för hästar.',
-            en: 'Green symbolises nature and balance, white stands for simplicity and clarity, and orange adds energy and warmth. The images reflect my bubbly personality and passion for horses.',
+            sv: 'Grönt symboliserar natur och balans, vitt står för enkelhet och tydlighet och orange tillför energi och värme. Bilderna speglar hennes spralliga personlighet och passion för hästar.',
+            en: 'Green symbolises nature and balance, white stands for simplicity and clarity, and orange adds energy and warmth. The images reflect her bubbly personality and passion for horses.',
           },
         ],
         images: ['FirstPortfolio/color.webp'],

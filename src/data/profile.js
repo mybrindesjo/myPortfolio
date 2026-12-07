@@ -1,16 +1,16 @@
-// Allt innehåll om mig. Texter skrivs som { sv, en }.
+// Allt innehåll om My. Texter skrivs som { sv, en }.
 
 export const profile = {
   name: 'My Brindesjö',
   email: 'my.brindesjo@gmail.com',
   role: { sv: 'UX/UI-designer & frontendutvecklare', en: 'UX/UI designer & frontend developer' },
   tagline: {
-    sv: 'Jag gillar när saker blir enkla – för alla.',
-    en: 'I like it when things get simple – for everyone.',
+    sv: 'Hon gillar när saker blir enkla – för alla.',
+    en: 'She likes it when things get simple – for everyone.',
   },
   intro: {
-    sv: 'Jag designar och bygger digitala tjänster som alla kan använda. Specialiserad på digital tillgänglighet (WCAG) och UX för AI – från användarbehov och Figma till React och TypeScript.',
-    en: 'I design and build digital services that everyone can use. Specialised in digital accessibility (WCAG) and UX for AI – from user needs and Figma to React and TypeScript.',
+    sv: 'My designar och bygger digitala tjänster som alla kan använda. Hon är specialiserad på digital tillgänglighet (WCAG) och UX för AI – från användarbehov och Figma till React och TypeScript.',
+    en: 'My designs and builds digital services that everyone can use. She specialises in digital accessibility (WCAG) and UX for AI – from user needs and Figma to React and TypeScript.',
   },
   now: {
     sv: 'Just nu: frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb',
@@ -20,7 +20,7 @@ export const profile = {
 
 export const stats = [
   { value: '1 800', label: { sv: 'medarbetare har tillgång till Ragnar', en: 'employees have access to Ragnar' } },
-  { value: 'WCAG', label: { sv: 'granskat, åtgärdsplan och rättat själv', en: 'audited, planned and fixed myself' } },
+  { value: 'WCAG', label: { sv: 'granskat, planerat och rättat – på egen hand', en: 'audited, planned and fixed – on her own' } },
   { value: 'VM 2023', label: { sv: 'med svenska sportkörningslandslaget', en: 'with the Swedish carriage driving team' } },
 ]
 
@@ -28,22 +28,22 @@ export const principles = [
   {
     title: { sv: 'Tillgängligt först', en: 'Accessible first' },
     text: {
-      sv: 'Tangentbord, fokus, skärmläsare och kontrast är inte extra – det är grunden. Jag granskar mot WCAG och rättar det jag hittar.',
-      en: 'Keyboard, focus, screen readers and contrast are not extras – they are the foundation. I audit against WCAG and fix what I find.',
+      sv: 'Tangentbord, fokus, skärmläsare och kontrast är inte extra – det är grunden. Hon granskar mot WCAG och rättar det hon hittar.',
+      en: 'Keyboard, focus, screen readers and contrast are not extras – they are the foundation. She audits against WCAG and fixes what she finds.',
     },
   },
   {
     title: { sv: 'Sedan enkelt', en: 'Then simple' },
     text: {
-      sv: 'Ett komplext flöde ska kännas självklart. Jag utgår från användarnas behov och skalar bort allt som inte hjälper dem.',
-      en: 'A complex flow should feel obvious. I start from user needs and strip away everything that does not help them.',
+      sv: 'Ett komplext flöde ska kännas självklart. Hon utgår från användarnas behov och skalar bort allt som inte hjälper dem.',
+      en: 'A complex flow should feel obvious. She starts from user needs and strips away everything that does not help them.',
     },
   },
   {
     title: { sv: 'Sedan effektivt', en: 'Then efficient' },
     text: {
-      sv: 'Återanvändbara komponenter och AI-verktyg för snabba prototyper – men jag granskar alltid resultatet kritiskt.',
-      en: 'Reusable components and AI tools for fast prototypes – but I always review the result critically.',
+      sv: 'Återanvändbara komponenter och AI-verktyg för snabba prototyper – men hon granskar alltid resultatet kritiskt.',
+      en: 'Reusable components and AI tools for fast prototypes – but she always reviews the result critically.',
     },
   },
 ]
@@ -53,8 +53,8 @@ export const featured = {
   eyebrow: { sv: 'Utvalt case · Examensarbete & vikariat', en: 'Featured case · Degree project & position' },
   title: { sv: 'AI för alla', en: 'AI for everyone' },
   subtitle: {
-    sv: 'Jag gjorde Jordbruksverkets AI-assistent Ragnar begriplig och trygg för medarbetare utan teknisk bakgrund.',
-    en: 'I made the Swedish Board of Agriculture’s AI assistant Ragnar understandable and safe for employees without a technical background.',
+    sv: 'My gjorde Jordbruksverkets AI-assistent Ragnar begriplig och trygg för medarbetare utan teknisk bakgrund.',
+    en: 'My made the Swedish Board of Agriculture’s AI assistant Ragnar understandable and safe for employees without a technical background.',
   },
   steps: [
     { sv: 'Expertgranskning', en: 'Expert review' },
