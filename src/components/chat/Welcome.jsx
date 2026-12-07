@@ -24,7 +24,8 @@ export default function Welcome({ onAsk }) {
       <ul className="prompt-grid">
         {a.starters.map((id) => (
           <li key={id}>
-            <button className="prompt-card" onClick={() => onAsk(id)}>
+            {/* På mobil ligger förslagen i en rad som scrollar i sidled: visa hela chippet när det får fokus */}
+            <button className="prompt-card" onClick={() => onAsk(id)} onFocus={(e) => e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest' })}>
               <Icon name={topicById[id].icon} />
               <span className="prompt-title">{t(topicById[id].question)}</span>
               <span className="prompt-blurb">{t(blurbs[id])}</span>

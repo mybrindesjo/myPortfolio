@@ -16,8 +16,8 @@ export const agents = [
     },
     // Kortare variant för mobilens startsida
     short: {
-      sv: 'Hej, jag heter My Brindesjö – UX/UI-designer med fokus på tillgänglighet och UX för AI.',
-      en: 'Hi, I’m My Brindesjö – UX/UI designer focused on accessibility and UX for AI.',
+      sv: 'Hej, jag heter My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
+      en: 'Hi, I’m My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI.',
     },
     starters: ['who', 'ragnar', 'match', 'projects'],
     lens: {},

@@ -211,7 +211,7 @@ test.describe('mobilmenyn med animationer på', () => {
 test.describe('mobilens startsida (#80)', () => {
   test('flikraden, frågechips och kort presentation', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'gäller bara mobil')
-    const tabs = page.getByRole('navigation', { name: 'Genvägar' })
+    const tabs = page.getByRole('navigation', { name: 'Snabbval' })
     await expect(tabs.getByRole('link', { name: 'Chatt' })).toHaveAttribute('aria-current', 'page')
     await expect(page.locator('.intro-short')).toBeVisible()
     await expect(page.locator('.intro-long')).toBeHidden()
@@ -249,11 +249,11 @@ test.describe('mobilens startsida (#80)', () => {
 
   test('+-knappen samlar bifoga och preferenser', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'gäller bara mobil')
-    const plus = page.getByRole('button', { name: 'Bifoga och preferenser' })
-    await expect(page.getByRole('button', { name: 'Bifoga fil' })).toBeHidden()
+    const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeHidden()
     await plus.click()
     await expect(plus).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByRole('button', { name: 'Bifoga fil' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeVisible()
     await audit(page, '+-menyn')
     await page.keyboard.press('Escape')
     await expect(plus).toBeFocused()
@@ -265,6 +265,23 @@ test.describe('mobilens startsida (#80)', () => {
     await page.keyboard.press('Escape')
     await expect(plus).toBeFocused()
   })
+})
+
+test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.locator('.chat-title').focus().catch(() => {})
+  for (let i = 0; i < 45; i++) {
+    await page.keyboard.press('Tab')
+    const hidden = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el || el === document.body || el.closest('.composer-wrap, .tabbar, #sidebar, .topbar')) return null
+      const r = el.getBoundingClientRect()
+      const cover = Math.min(...['.composer-wrap', '.tabbar'].map((s) => document.querySelector(s)).filter((n) => n && n.offsetParent).map((n) => n.getBoundingClientRect().top))
+      return r.top >= cover ? `${el.tagName}.${el.className} (${Math.round(r.top)} ≥ ${Math.round(cover)})` : null
+    })
+    expect(hidden, `Tabb ${i + 1}`).toBeNull()
+  }
 })
 
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
@@ -410,7 +427,7 @@ test('tokenbaren visar bara totalen', async ({ page }) => {
 
 test('preferenser', async ({ page, isMobile }) => {
   // På mobil ligger preferenserna under +-knappen
-  if (isMobile) await page.getByRole('button', { name: 'Bifoga och preferenser' }).click()
+  if (isMobile) await page.getByRole('button', { name: 'Bifoga fil och preferenser' }).click()
   await page.getByRole('button', { name: /Preferenser/ }).click()
   await expect(page.getByRole('switch').first()).toBeVisible()
   await audit(page, 'preferenser')
@@ -644,7 +661,8 @@ test.describe('guidad tur', () => {
     const step2 = page.getByRole('dialog', { name: /Steg 2 av 3/ })
     await expect(step2).toBeFocused()
     // Agenterna nås via menyn på mobil och via sidopanelen på desktop
-    await expect(page.locator(isMobile ? '.menu-toggle' : '.sidebar a[href$="agenter"]')).toHaveAttribute('data-tour-target', '')
+    // På mobil pekar turen på Agenter i flikraden (#80)
+    await expect(page.locator(isMobile ? '.tabbar [data-tour="agents-tab"]' : '.sidebar a[href$="agenter"]')).toHaveAttribute('data-tour-target', '')
 
     await step2.getByRole('button', { name: 'Nästa' }).click()
     const step3 = page.getByRole('dialog', { name: /Steg 3 av 3/ })

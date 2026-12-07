@@ -19,14 +19,14 @@ export default function TabBar({ onSettings, settingsOpen }) {
   }
 
   return (
-    <nav className="tabbar" aria-label={t('Genvägar', 'Shortcuts')}>
+    <nav className="tabbar" aria-label={t('Snabbval', 'Quick links')}>
       <NavLink to="/" end className="tab" draggable={false}>
-        <Icon name="edit" size={20} /><span>{t('Chatt', 'Chat')}</span>
+        <Icon name="chat" size={20} /><span>{t('Chatt', 'Chat')}</span>
       </NavLink>
       <button type="button" className="tab" onClick={showProjects}>
         <Icon name="folder" size={20} /><span>{t('Projekt', 'Projects')}</span>
       </button>
-      <NavLink to="/agenter" className="tab" draggable={false}>
+      <NavLink to="/agenter" className="tab" data-tour="agents-tab" draggable={false}>
         <Icon name="users" size={20} /><span>{t('Agenter', 'Agents')}</span>
       </NavLink>
       <button type="button" className="tab tab-settings" onClick={onSettings} aria-expanded={settingsOpen} aria-controls="sidebar">

@@ -20,8 +20,12 @@ const visible = (el) => {
 // Turens mål märks med data-tour="…" i stället för att hittas via CSS-klasser
 const tourTarget = (name) => `[data-tour="${name}"]`
 
-// Var agenterna nås just nu: i sidopanelen, via knappen som visar den eller via menyn
+// Flikraden finns bara på smala mobiler (samma brytpunkt som i styles.css)
+const hasTabs = () => window.matchMedia('(max-width: 600px)').matches
+
+// Var agenterna nås just nu: i flikraden, i sidopanelen, via knappen som visar den eller via menyn
 const agentsTarget = () => {
+  if (hasTabs()) return tourTarget('agents-tab')
   if (isMobile()) return tourTarget('menu')
   if (document.querySelector(tourTarget('expand'))) return tourTarget('expand')
   return tourTarget('agents')
@@ -38,7 +42,7 @@ export default function Tour({ collapsed }) {
   const returnTo = useRef(null)
   const id = useId()
 
-  const where = isMobile() ? 'menu' : collapsed ? 'collapsed' : 'sidebar'
+  const where = hasTabs() ? 'tabs' : isMobile() ? 'menu' : collapsed ? 'collapsed' : 'sidebar'
   const steps = [
     {
       target: () => tourTarget('composer'),
@@ -58,6 +62,7 @@ export default function Tour({ collapsed }) {
         sidebar: t('Du hittar dem under Agenter i sidopanelen.', 'You’ll find them under Agents in the sidebar.'),
         collapsed: t('Visa sidopanelen med den här knappen och välj Agenter.', 'Show the sidebar with this button and choose Agents.'),
         menu: t('Öppna menyn med den här knappen och välj Agenter.', 'Open the menu with this button and choose Agents.'),
+        tabs: t('Du hittar dem under Agenter i flikraden längst ner.', 'You’ll find them under Agents in the tab bar at the bottom.'),
       }[where]}`,
     },
     {

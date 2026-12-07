@@ -125,6 +125,35 @@ export default function Composer({ inputRef }) {
             ))}
           </ul>
         )}
+        {/* + står före textfältet i koden så att Tabb följer den visuella ordningen på mobil (dold på desktop) */}
+        <div className="plus" ref={plusRef}>
+          <button
+            type="button"
+            className="icon-action plus-btn"
+            aria-expanded={plusOpen}
+            aria-controls={plusOpen ? 'plus-menu' : undefined}
+            onClick={() => setPlusOpen((v) => !v)}
+            title={t('Bifoga fil och preferenser', 'Attach file and preferences')}
+          >
+            <Icon name="plus" />
+            <span className="sr-only">{t('Bifoga fil och preferenser', 'Attach file and preferences')}</span>
+            {activePrefs.length > 0 && <span className="sr-only">, {activePrefs.length} {t('aktiva', 'active')}</span>}
+            {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
+          </button>
+          {plusOpen && (
+            <div id="plus-menu" className="plus-menu">
+              <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
+                <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
+              </button>
+              <button type="button" className="choice" onClick={plusPrefs}>
+                <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
+                {activePrefs.length > 0 && (
+                  <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
         <label htmlFor="ask-input" className="sr-only">{t('Fråga mig vad som helst – meddelande till My Brindesjö', 'Ask me anything – message to My Brindesjö')}</label>
         <textarea
           id="ask-input"
@@ -149,33 +178,6 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
-          <div className="plus" ref={plusRef}>
-            <button
-              type="button"
-              className="icon-action plus-btn"
-              aria-expanded={plusOpen}
-              aria-controls="plus-menu"
-              onClick={() => setPlusOpen((v) => !v)}
-              title={t('Bifoga och preferenser', 'Attach and preferences')}
-            >
-              <Icon name="plus" />
-              <span className="sr-only">{t('Bifoga och preferenser', 'Attach and preferences')}</span>
-              {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
-            </button>
-            {plusOpen && (
-              <div id="plus-menu" className="plus-menu">
-                <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
-                  <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
-                </button>
-                <button type="button" className="choice" onClick={plusPrefs}>
-                  <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
-                  {activePrefs.length > 0 && (
-                    <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
           <button
             type="button"
             className="icon-action attach-btn"
@@ -217,7 +219,7 @@ export default function Composer({ inputRef }) {
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
           {Recognition && (
-            <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning', 'Voice input')}>
+            <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (your browser’s speech recognition)')}>
               <Icon name="mic" />
               <span className="sr-only">{listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning', 'Voice input')}</span>
             </button>
