@@ -237,9 +237,9 @@ main { flex: 1; display: flex; flex-direction: column; }
   /* Får egen scroll i låga fönster och vid zoom, så att de översta valen inte hamnar ovanför skärmen */
   max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
 }
-.settings-pop fieldset { margin: 0; padding: 0; border: 0; }
-.settings-pop fieldset + fieldset { padding-top: 0.25rem; border-top: 1px solid var(--line); }
-.settings-pop legend { padding: 0.35rem 0.6rem 0.15rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.settings-pop fieldset, .settings-sheet fieldset { margin: 0; padding: 0; border: 0; }
+.settings-pop fieldset + fieldset, .settings-sheet fieldset + fieldset { padding-top: 0.25rem; border-top: 1px solid var(--line); }
+.settings-pop legend, .settings-sheet legend { padding: 0.35rem 0.6rem 0.15rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .choice {
   position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 36px; padding: 0 0.6rem;
   border-radius: var(--r-sm); font-size: 0.9rem; cursor: pointer;
@@ -1011,3 +1011,20 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer { position: relative; }
   .composer-bar .prefs-panel { left: 0; right: 0; width: auto; }
 }
+
+/* ---------- Inställningar som blad nerifrån (mobil, #85) ---------- */
+.settings-sheet {
+  width: 100%; max-width: 100%; max-height: min(85dvh, 640px); margin: auto 0 0; padding: 0;
+  border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+}
+.settings-sheet[open] { display: flex; flex-direction: column; animation: sheet-up 0.2s var(--ease) both; }
+.settings-sheet::backdrop { background: rgb(0 0 0 / 0.35); }
+.settings-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.6rem 0.2rem 1.1rem; }
+.settings-sheet-head h2 { margin: 0; font-size: 1.05rem; }
+.settings-sheet-body { display: grid; gap: 0.25rem; padding: 0.2rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .settings-sheet[open] { animation: none; } }
+@media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; } }
+/* Där flikraden finns ligger inställningarna under fliken, inte i menyn */
+@media (max-width: 600px) { .sidebar-bottom { display: none; } }

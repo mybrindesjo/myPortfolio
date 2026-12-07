@@ -1,0 +1,61 @@
+import { useEffect, useRef } from 'react'
+import { useSettings } from '../context/settings.jsx'
+import { useGoHome } from '../hooks/useGoHome.js'
+import Icon from './Icon.jsx'
+import SettingsFields from './SettingsFields.jsx'
+
+// Inställningar på mobil: ett blad nerifrån, öppnat från fliken Inställningar.
+// <dialog> med showModal() gör sidan bakom inert, fångar fokus och stängs med Esc.
+export default function SettingsSheet({ open, onClose }) {
+  const { t, setTour } = useSettings()
+  const goHome = useGoHome()
+  const ref = useRef(null)
+  const returnTo = useRef(null)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) {
+      returnTo.current = document.activeElement
+      d.showModal()
+      d.querySelector('input:checked')?.focus() // första gruppens valda alternativ
+    } else if (!open && d.open) {
+      d.close()
+    }
+  }, [open])
+
+  // Stängd på något sätt (Esc, Stäng, klick bredvid): fokus tillbaka till fliken
+  const onDialogClose = () => {
+    onClose()
+    setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
+  }
+
+  const startTour = () => {
+    ref.current?.close()
+    goHome()
+    setTimeout(() => setTour(true), 50)
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="settings-sheet"
+      aria-labelledby="settings-sheet-title"
+      onClose={onDialogClose}
+      // Klick på bakgrunden (utanför bladet) stänger
+      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}
+    >
+      <div className="settings-sheet-head">
+        <h2 id="settings-sheet-title">{t('Inställningar', 'Settings')}</h2>
+        <button type="button" className="icon-btn" onClick={() => ref.current?.close()}>
+          <span className="sr-only">{t('Stäng inställningarna', 'Close settings')}</span>
+          <Icon name="close" />
+        </button>
+      </div>
+      {/* Valen finns bara i DOM:en när bladet är öppet – annars skulle radioknapparna dela namn med profilmenyns på desktop */}
+      <div className="settings-sheet-body">
+        {open && <SettingsFields onTour={startTour} />}
+      </div>
+    </dialog>
+  )
+}
