@@ -208,9 +208,16 @@ function ProfileMenu({ onClose }) {
           </fieldset>
           <fieldset>
             <legend>{t('Accentfärg', 'Accent colour')}</legend>
-            {accents.map((a) => (
-              <Choice key={a.id} name="accent" value={a.id} current={accent} onChange={setAccent} dot={a[theme]} label={t(a.name)} />
-            ))}
+            {/* Färgprickar som i macOS. Namnet läses upp för varje knapp, och den valda färgens namn syns under pricken. */}
+            <div className="accent-row">
+              {accents.map((a) => (
+                <label key={a.id} className="accent-opt" title={t(a.name)}>
+                  <input type="radio" name="accent" value={a.id} checked={accent === a.id} onChange={() => setAccent(a.id)} aria-label={t(a.name)} />
+                  <span className="accent-dot" style={{ background: a[theme], '--dot': a[theme] }} aria-hidden="true" />
+                  {accent === a.id && <span className="accent-name" aria-hidden="true">{t(a.name)}</span>}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <fieldset>
             <legend>{t('Språk', 'Language')}</legend>

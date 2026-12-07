@@ -52,14 +52,24 @@
   color-scheme: dark;
 }
 
-/* Accentfärger som besökaren kan välja (mossgrön är standard ovan).
-   Alla klarar minst 5,5:1 mot bakgrunderna och mot --accent-soft i båda temana. */
-[data-accent='blue'] { --accent: #2f5a85; --accent-soft: #e8eef5; --focus: #2f5a85; }
-[data-accent='plum'] { --accent: #6c3f68; --accent-soft: #f2eaf1; --focus: #6c3f68; }
-[data-accent='terracotta'] { --accent: #97452a; --accent-soft: #f6ebe6; --focus: #97452a; }
-[data-theme='dark'][data-accent='blue'] { --accent: #a9c4e0; --accent-soft: #212b36; --focus: #a9c4e0; }
-[data-theme='dark'][data-accent='plum'] { --accent: #d4b3cf; --accent-soft: #30252f; --focus: #d4b3cf; }
-[data-theme='dark'][data-accent='terracotta'] { --accent: #e6ad94; --accent-soft: #352621; --focus: #e6ad94; }
+/* Accentfärger som besökaren kan välja (mossgrön är standard ovan), i samma ordning som macOS.
+   Alla klarar minst 5:1 mot bakgrunderna och mot --accent-soft i båda temana. */
+[data-accent='blue'] { --accent: #1f5fae; --accent-soft: #e9eff7; --focus: #1f5fae; }
+[data-accent='purple'] { --accent: #6b45a3; --accent-soft: #f0ecf6; --focus: #6b45a3; }
+[data-accent='pink'] { --accent: #a8336f; --accent-soft: #f6ebf1; --focus: #a8336f; }
+[data-accent='red'] { --accent: #b02a22; --accent-soft: #f7eae9; --focus: #b02a22; }
+[data-accent='orange'] { --accent: #a04a0c; --accent-soft: #f6ede7; --focus: #a04a0c; }
+[data-accent='yellow'] { --accent: #7a5a00; --accent-soft: #f2eee6; --focus: #7a5a00; }
+[data-accent='green'] { --accent: #2f6a32; --accent-soft: #eaf0ea; --focus: #2f6a32; }
+[data-accent='graphite'] { --accent: #57575a; --accent-soft: #eeeeee; --focus: #57575a; }
+[data-theme='dark'][data-accent='blue'] { --accent: #8fbcf5; --accent-soft: #2a3138; --focus: #8fbcf5; }
+[data-theme='dark'][data-accent='purple'] { --accent: #c7a9ee; --accent-soft: #322e37; --focus: #c7a9ee; }
+[data-theme='dark'][data-accent='pink'] { --accent: #f2a3c9; --accent-soft: #382d32; --focus: #f2a3c9; }
+[data-theme='dark'][data-accent='red'] { --accent: #ff9d94; --accent-soft: #3a2c2a; --focus: #ff9d94; }
+[data-theme='dark'][data-accent='orange'] { --accent: #f4b27c; --accent-soft: #392f27; --focus: #f4b27c; }
+[data-theme='dark'][data-accent='yellow'] { --accent: #ecd06a; --accent-soft: #373324; --focus: #ecd06a; }
+[data-theme='dark'][data-accent='green'] { --accent: #9fd39b; --accent-soft: #2d342b; --focus: #9fd39b; }
+[data-theme='dark'][data-accent='graphite'] { --accent: #b9b9bc; --accent-soft: #303030; --focus: #b9b9bc; }
 
 /* ---------- Grund ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -246,8 +256,24 @@ main { flex: 1; display: flex; flex-direction: column; }
 .choice svg:last-child { visibility: hidden; color: var(--accent); }
 .choice:has(input:checked) { font-weight: 550; }
 .choice:has(input:checked) svg:last-child { visibility: visible; }
-.accent-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--muted); forced-color-adjust: none; }
-@media (forced-colors: active) { .accent-dot { border-color: CanvasText; } }
+/* Accentfärgerna som en rad med färgprickar; den valda får en ring och sitt namn under pricken.
+   Radavståndet lämnar plats för namnet, och sidomarginalen för långa namn vid kanterna. */
+.accent-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.3rem 0; padding: 0.3rem 0.3rem 1.35rem; }
+.accent-opt { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; }
+.accent-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.accent-opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 0; }
+.accent-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(0 0 0 / 0.15); forced-color-adjust: none; transition: transform 0.1s; }
+.accent-opt:hover .accent-dot { transform: scale(1.1); }
+.accent-opt:has(input:checked) .accent-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--dot); }
+.accent-name { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
+/* Namnen vid kanterna linjeras mot kanten i stället för att klippas */
+.accent-opt:first-child .accent-name { left: 0; transform: none; }
+.accent-opt:last-child .accent-name { left: auto; right: 0; transform: none; }
+@media (forced-colors: active) {
+  .accent-dot { border-color: CanvasText; }
+  .accent-opt:has(input:checked) { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) { .accent-dot { transition: none; } }
 
 /* ---------- Chatt ---------- */
 .chat {

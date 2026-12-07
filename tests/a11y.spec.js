@@ -6,7 +6,8 @@ async function audit(page, name) {
   // Scrolla till botten först, så att den flytande "till botten"-knappen inte
   // hamnar ovanpå olika knappar beroende på var sidan råkar stå (gav ostabila resultat)
   const down = page.locator('.to-bottom')
-  if (await down.count()) {
+  // (bara om den syns – när ett projekt är öppet finns den kvar men är dold)
+  if (await down.isVisible()) {
     await down.click()
     await expect(down).toHaveCount(0)
   }
@@ -48,7 +49,7 @@ test('mörkt läge', async ({ page }) => {
 })
 
 // Varje accentfärg granskas i båda temana, med ett svar och ett öppet projekt (där accenten syns mest)
-for (const accent of ['moss', 'blue', 'plum', 'terracotta']) {
+for (const accent of ['moss', 'blue', 'purple', 'pink', 'red', 'orange', 'yellow', 'green', 'graphite']) {
   for (const theme of ['light', 'dark']) {
     test(`accentfärg ${accent} i ${theme === 'dark' ? 'mörkt' : 'ljust'} tema`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'färgerna är desamma på mobil')
@@ -68,20 +69,22 @@ test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobi
   if (isMobile) await page.locator('.menu-toggle').click()
   await page.locator('.profile-btn').click()
   const group = page.getByRole('group', { name: 'Accentfärg' })
-  await expect(group.getByRole('radio')).toHaveCount(4)
+  await expect(group.getByRole('radio')).toHaveCount(9)
   await expect(group.getByRole('radio', { name: 'Mossgrön' })).toBeChecked()
   // Med tangentbord: piltangenten flyttar valet i radiogruppen
   await group.getByRole('radio', { name: 'Mossgrön' }).focus()
   await page.keyboard.press('ArrowDown')
   await expect(group.getByRole('radio', { name: 'Blå' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'blue')
-  await group.getByText('Plommon').click()
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'plum')
-  await audit(page, 'inställningar med plommon')
+  await expect(page.locator('.accent-name')).toHaveText('Blå')
+  await group.locator('label', { has: page.getByRole('radio', { name: 'Lila' }) }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'purple')
+  await expect(page.locator('.accent-name')).toHaveText('Lila')
+  await audit(page, 'inställningar med lila')
   // Valet finns kvar efter omladdning, utan att sidan först visar standardfärgen
   await page.reload()
-  expect(await page.evaluate(() => document.documentElement.dataset.accent)).toBe('plum')
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#6c3f68')
+  expect(await page.evaluate(() => document.documentElement.dataset.accent)).toBe('purple')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#6b45a3')
 })
 
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
@@ -99,9 +102,9 @@ test('accentfärgen går att byta från kommandopaletten', async ({ page, isMobi
   test.skip(isMobile, 'kortkommandot testas på desktop')
   await page.locator('#ask-input').focus()
   await page.keyboard.press('ControlOrMeta+k')
-  await page.keyboard.type('terrakotta')
+  await page.keyboard.type('grafit')
   await page.keyboard.press('Enter')
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'terracotta')
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'graphite')
   await expect(page.locator('#ask-input')).toBeFocused()
 })
 

@@ -6,9 +6,14 @@ const SettingsContext = createContext(null)
 // Accentfärgerna som går att välja. Färgerna finns i styles.css ([data-accent]); hex här bara för färgpricken.
 export const accents = [
   { id: 'moss', name: { sv: 'Mossgrön', en: 'Moss green' }, light: '#3f5e50', dark: '#a7c4b5' },
-  { id: 'blue', name: { sv: 'Blå', en: 'Blue' }, light: '#2f5a85', dark: '#a9c4e0' },
-  { id: 'plum', name: { sv: 'Plommon', en: 'Plum' }, light: '#6c3f68', dark: '#d4b3cf' },
-  { id: 'terracotta', name: { sv: 'Terrakotta', en: 'Terracotta' }, light: '#97452a', dark: '#e6ad94' },
+  { id: 'blue', name: { sv: 'Blå', en: 'Blue' }, light: '#1f5fae', dark: '#8fbcf5' },
+  { id: 'purple', name: { sv: 'Lila', en: 'Purple' }, light: '#6b45a3', dark: '#c7a9ee' },
+  { id: 'pink', name: { sv: 'Rosa', en: 'Pink' }, light: '#a8336f', dark: '#f2a3c9' },
+  { id: 'red', name: { sv: 'Röd', en: 'Red' }, light: '#b02a22', dark: '#ff9d94' },
+  { id: 'orange', name: { sv: 'Orange', en: 'Orange' }, light: '#a04a0c', dark: '#f4b27c' },
+  { id: 'yellow', name: { sv: 'Gul', en: 'Yellow' }, light: '#7a5a00', dark: '#ecd06a' },
+  { id: 'green', name: { sv: 'Grön', en: 'Green' }, light: '#2f6a32', dark: '#9fd39b' },
+  { id: 'graphite', name: { sv: 'Grafit', en: 'Graphite' }, light: '#57575a', dark: '#b9b9bc' },
 ]
 
 export function SettingsProvider({ children }) {
