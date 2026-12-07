@@ -1,14 +1,15 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
-import { useChat } from '../chat.jsx'
+import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { sampleAd } from '../data/match.js'
-import { img, useSettings } from '../settings.jsx'
+import { img, useSettings } from '../context/settings.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
 } from '../data/profile.js'
 import { projects } from '../data/projects.js'
+import Table from './Table.jsx'
+import CodeBlock from './CodeBlock.jsx'
 
 // Innehåll under assistentens svar, formaterat som ett klassiskt AI-svar:
 // rubriker, listor, tabeller, citat och "bilagor".
@@ -117,32 +118,6 @@ function Experience() {
   )
 }
 
-function Table({ items, label }) {
-  const { t } = useSettings()
-  return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t('Period', 'Period')}</th>
-            <th scope="col">{t('Organisation', 'Organisation')}</th>
-            <th scope="col">{t('Roll', 'Role')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, i) => (
-            <tr key={i}>
-              <td className="nowrap">{t(item.date)}</td>
-              <td>{t(item.name)}</td>
-              <td>{t(item.role)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
 function Skills() {
   const { t } = useSettings()
   return (
@@ -165,30 +140,6 @@ const codeSv = `<button aria-pressed={listening} onClick={toggleMic}>
   <span className="sr-only">Röstinmatning</span>
 </button>`
 const codeEn = codeSv.replace('Röstinmatning', 'Voice input')
-
-function CodeBlock({ lang, code }) {
-  const { t } = useSettings()
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch { /* urklipp ej tillgängligt */ }
-  }
-  return (
-    <div className="code-block">
-      <div className="code-head">
-        <span>{lang}</span>
-        <button onClick={copy}>
-          <Icon name={copied ? 'check' : 'copy'} size={14} />
-          {copied ? t('Kopierat', 'Copied') : t('Kopiera kod', 'Copy code')}
-        </button>
-      </div>
-      <pre tabIndex={0} aria-label={t('Kodexempel', 'Code example')}><code>{code}</code></pre>
-    </div>
-  )
-}
 
 function Story() {
   const { t } = useSettings()

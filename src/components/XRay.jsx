@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSettings } from '../settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 import Icon from './Icon.jsx'
 import { LANDMARK, linearize } from '../lib/reader.js'
-import { reducedMotion } from '../chat.jsx'
+import { langTag } from '../lib/dom.js'
+import { useEscape } from '../hooks/useEscape.js'
+import { reducedMotion } from '../context/chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
 // landmärken, rubriker, tabbordning och alt-texter, som en skärmläsare uppfattar dem.
@@ -140,14 +142,7 @@ export default function XRay() {
   const reader = useReader({ lang, exclude: [layerRef, panelRef] })
 
   // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open], [aria-expanded="true"]:not(.xray-min)')) return
-      setXray(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [setXray])
+  useEscape(() => setXray(false), true, { ignore: 'dialog[open], [aria-expanded="true"]:not(.xray-min)' })
 
   const legend = [
     { id: 'landmark', label: t('Landmärken', 'Landmarks'), count: state.counts?.landmarks },
@@ -288,7 +283,7 @@ function useReader({ lang, exclude }) {
     const advance = () => { if (playRef.current && idxRef.current === i) go(i + 1, list, true) }
     if (canSpeak) {
       const u = new SpeechSynthesisUtterance(item.text)
-      u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+      u.lang = langTag(lang)
       u.rate = 1.1
       u.onend = advance
       window.speechSynthesis.speak(u)

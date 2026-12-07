@@ -1,5 +1,5 @@
-import { useSettings } from '../../settings.jsx'
-import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../../chat.jsx'
+import { useSettings } from '../../context/settings.jsx'
+import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../../context/chat.jsx'
 
 // Tokenbar: hur stor del av "kontextfönstret" samtalet använder – preferenser, meddelanden och svar
 export default function TokenBar() {

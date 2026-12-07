@@ -1,5 +1,5 @@
-import { useSettings } from '../../settings.jsx'
-import { useChat } from '../../chat.jsx'
+import { useSettings } from '../../context/settings.jsx'
+import { useChat } from '../../context/chat.jsx'
 import Icon from '../Icon.jsx'
 import { topicById, blurbs } from '../../data/assistant.js'
 import { agentById } from '../../data/agents.js'

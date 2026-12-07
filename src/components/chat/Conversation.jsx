@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSettings } from '../../settings.jsx'
-import { useChat, answerText } from '../../chat.jsx'
+import { useSettings } from '../../context/settings.jsx'
+import { useChat, answerText } from '../../context/chat.jsx'
 import Icon from '../Icon.jsx'
 import Message from './Message.jsx'
 

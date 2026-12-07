@@ -6,9 +6,11 @@ import XRay from './XRay.jsx'
 import CommandPalette from './CommandPalette.jsx'
 import Tour from './Tour.jsx'
 import ProjectPanel from './ProjectPanel.jsx'
-import { useSettings } from '../settings.jsx'
-import { useChat } from '../chat.jsx'
+import { useSettings } from '../context/settings.jsx'
+import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
+import { copyText, focusComposer } from '../lib/dom.js'
+import { useEscape } from '../hooks/useEscape.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -40,23 +42,13 @@ export default function Layout() {
   }, [])
 
   // Stäng mobilmenyn med Esc
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && !document.querySelector('dialog[open]') && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  useEscape(() => setOpen(false), open)
 
   // Dela: kopiera en länk som startar samma fråga (#/?q=ämne)
   const share = async () => {
     const topicId = messages.find((m) => topicById[m.topic?.id])?.topic.id
     const url = `${location.origin}${location.pathname}#/${topicId ? `?q=${topicId}` : ''}`
-    try {
-      await navigator.clipboard.writeText(url)
-      setToast(t('Länken är kopierad', 'Link copied'))
-    } catch {
-      setToast(url)
-    }
+    setToast(await copyText(url) ? t('Länken är kopierad', 'Link copied') : url)
     setTimeout(() => setToast(''), 2500)
   }
 
@@ -69,7 +61,7 @@ export default function Layout() {
 
   return (
     <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
-      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('ask-input')?.focus() }}>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 
@@ -78,12 +70,12 @@ export default function Layout() {
 
       <div className="app-main">
         <header className="topbar">
-          <button className="icon-btn menu-toggle" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
             <span className="sr-only">{t('Öppna meny', 'Open menu')}</span>
             <Icon name="panel" />
           </button>
           {collapsed && (
-            <button className="icon-btn expand-toggle" onClick={expand} title={t('Visa sidopanelen', 'Show sidebar')}>
+            <button className="icon-btn expand-toggle" data-tour="expand" onClick={expand} title={t('Visa sidopanelen', 'Show sidebar')}>
               <span className="sr-only">{t('Visa sidopanelen', 'Show sidebar')}</span>
               <Icon name="panel" />
             </button>
@@ -98,7 +90,7 @@ export default function Layout() {
             <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
             <Icon name="search" />
           </button>
-          <button className="share-btn xray-btn" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
+          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>
           {messages.length > 0 && (

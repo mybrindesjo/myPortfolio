@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { img, useSettings } from '../settings.jsx'
-import { useChat } from '../chat.jsx'
+import { img, useSettings } from '../context/settings.jsx'
+import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import Choice from './Choice.jsx'
+import { focusComposer } from '../lib/dom.js'
+import { useDismiss } from '../hooks/useDismiss.js'
+import { useGoHome } from '../hooks/useGoHome.js'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -28,6 +32,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const goHome = useGoHome()
   const [query, setQuery] = useState('')
 
   const q = query.trim().toLowerCase()
@@ -45,10 +50,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const foundProjects = projects.filter((p) => match(p.name))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
 
-  // Chatten visas även när ett projekt är öppet i canvasen
-  const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
-  const focusInput = () => setTimeout(() => document.getElementById('ask-input')?.focus({ preventScroll: true }), 50)
-  const done = () => { onClose(); focusInput() }
+  const done = () => { onClose(); focusComposer(50) }
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
   const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); done() }
@@ -80,7 +82,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
       </button>
-      <Link to="/agenter" className="side-action" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
+      <Link to="/agenter" className="side-action" data-tour="agents" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}
       </Link>
       <div className="side-search">
@@ -175,8 +177,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 // Profil längst ned, med inställningar (tema och språk)
 function ProfileMenu({ onClose }) {
   const { t, theme, lang, setTheme, setLang, sendKey, setSendKey, setTour } = useSettings()
-  const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const goHome = useGoHome()
   const [open, setOpen] = useState(false)
 
   // Starta den guidade turen igen – på startsidan, där skrivfältet finns
@@ -185,21 +186,16 @@ function ProfileMenu({ onClose }) {
     // Fokus på profilknappen, så att den får tillbaka fokus när turen stängs
     ref.current?.querySelector('.profile-btn')?.focus()
     onClose()
-    if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/')
+    goHome()
     setTimeout(() => setTour(true), 50)
   }
   const ref = useRef(null)
 
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.stopPropagation(); setOpen(false); ref.current?.querySelector('.profile-btn')?.focus() }
-    }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey, true)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey, true) }
-  }, [open])
+  // Stäng vid klick utanför eller Esc. Esc fångas först (capture) så att inte mobilmenyn stängs samtidigt.
+  useDismiss(ref, open, (how) => {
+    setOpen(false)
+    if (how === 'escape') ref.current?.querySelector('.profile-btn')?.focus()
+  }, { capture: true })
 
   return (
     <div className="sidebar-bottom" ref={ref}>
@@ -236,16 +232,5 @@ function ProfileMenu({ onClose }) {
         <span className="sr-only">– {t('inställningar', 'settings')}</span>
       </button>
     </div>
-  )
-}
-
-function Choice({ name, value, current, onChange, icon, label }) {
-  return (
-    <label className="choice">
-      <input type="radio" name={name} value={value} checked={current === value} onChange={() => onChange(value)} />
-      <Icon name={icon} size={16} />
-      <span>{label}</span>
-      <Icon name="check" size={16} style={{ marginLeft: 'auto' }} />
-    </label>
   )
 }

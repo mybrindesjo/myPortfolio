@@ -20,7 +20,7 @@ export default defineConfig([
   },
   {
     // Contextfilerna exporterar hooks och hjälpfunktioner bredvid sin provider
-    files: ['src/chat.jsx', 'src/settings.jsx'],
+    files: ['src/context/*.jsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {

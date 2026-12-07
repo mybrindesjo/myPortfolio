@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSettings } from '../../settings.jsx'
+import { useSettings } from '../../context/settings.jsx'
 
 // Långa meddelanden (t.ex. en inklistrad annons) fälls ihop
 export default function Bubble({ text }) {
