@@ -10,7 +10,7 @@ export const sources = {
   },
   thesis: {
     label: { sv: 'Examensarbete: AI för alla', en: 'Degree project: AI for everyone' },
-    detail: { sv: 'YH-examensarbete 2026 om AI-assistenten Ragnar', en: 'Vocational degree project 2026 on the AI assistant Ragnar' },
+    detail: { sv: 'YH-examensarbete 2026 om AI-assistenten Ragnar', en: 'Higher vocational degree project 2026 on the AI assistant Ragnar' },
     to: { topic: 'ragnar' },
   },
   story: {

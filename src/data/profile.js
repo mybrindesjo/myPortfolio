@@ -171,7 +171,7 @@ export const education = [
   {
     logo: 'CompanyLogo/chasacademy.webp',
     name: 'Chas Academy',
-    role: { sv: 'UX/UI-designer med frontendkompetens, YH-examen (420 YH-poäng)', en: 'UX/UI designer with frontend skills, HVE degree (420 credits)' },
+    role: { sv: 'UX/UI-designer med frontendkompetens, YH-examen (420 YH-poäng)', en: 'UX/UI designer with frontend skills, higher vocational degree (420 higher vocational education credits)' },
     date: { sv: 'sep 2024 – jun 2026', en: 'Sep 2024 – Jun 2026' },
     details: {
       sv: 'Specialisering inom digital tillgänglighet och WCAG. UI-design och grafisk formgivning · Frontendprogrammering · React · Interaktionsdesign · IT Tech and Operations',

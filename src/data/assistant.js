@@ -60,7 +60,7 @@ export const topics = [
     id: 'experience',
     icon: 'briefcase',
     question: { sv: 'Var har hon jobbat och studerat?', en: 'Where has she worked and studied?' },
-    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen'],
+    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'vocational', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen'],
     answer: {
       sv: 'My är UX/UI-designer och frontendutvecklare på Jordbruksverkets AI-labb sedan november 2025. Hon har en YH-examen från Chas Academy med specialisering inom tillgänglighet och läser nu DevSecOps på halvfart.',
       en: 'My has been a UX/UI designer and frontend developer at the Swedish Board of Agriculture’s AI lab since November 2025. She holds a higher vocational degree from Chas Academy specialising in accessibility and is now studying DevSecOps part-time.',
