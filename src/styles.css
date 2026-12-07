@@ -259,10 +259,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* Accentfärgerna som en rad med färgprickar; den valda får en ring och sitt namn under pricken.
    Radavståndet lämnar plats för namnet, och sidomarginalen för långa namn vid kanterna. */
 .accent-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.3rem 0; padding: 0.3rem 0.3rem 1.35rem; }
-.accent-opt { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; }
+.accent-opt { position: relative; display: grid; place-items: center; width: 24px; height: 24px; cursor: pointer; }
 .accent-opt input { position: absolute; opacity: 0; pointer-events: none; }
-.accent-opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 0; }
-.accent-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(0 0 0 / 0.15); forced-color-adjust: none; transition: transform 0.1s; }
+/* Fokus får en egen ring i textfärg utanför valringen, så att den inte smälter ihop med vald färg */
+.accent-opt:has(input:focus-visible) .accent-dot { outline: 2px solid var(--text); outline-offset: 4px; }
+.accent-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgb(0 0 0 / 0.15); forced-color-adjust: none; transition: transform 0.1s; }
 .accent-opt:hover .accent-dot { transform: scale(1.1); }
 .accent-opt:has(input:checked) .accent-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--dot); }
 .accent-name { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
@@ -271,7 +272,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .accent-opt:last-child .accent-name { left: auto; right: 0; transform: none; }
 @media (forced-colors: active) {
   .accent-dot { border-color: CanvasText; }
-  .accent-opt:has(input:checked) { outline: 2px solid Highlight; }
+  /* Vald färg som tjock kant (box-shadow försvinner i tvingade färger), fokus som ring utanför */
+  .accent-opt:has(input:checked) .accent-dot { border: 3px solid Highlight; }
 }
 @media (prefers-reduced-motion: reduce) { .accent-dot { transition: none; } }
 
