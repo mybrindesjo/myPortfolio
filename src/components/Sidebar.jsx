@@ -6,6 +6,7 @@ import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import { focusComposer } from '../lib/dom.js'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -47,8 +48,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 
   // Chatten visas även när ett projekt är öppet i canvasen
   const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
-  const focusInput = () => setTimeout(() => document.getElementById('ask-input')?.focus({ preventScroll: true }), 50)
-  const done = () => { onClose(); focusInput() }
+  const done = () => { onClose(); focusComposer(50) }
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
   const askTopic = (tp) => { goHome(); ask(t(tp.question), tp); done() }

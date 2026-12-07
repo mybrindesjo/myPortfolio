@@ -5,11 +5,12 @@ import Icon from '../Icon.jsx'
 import { topicById, fallback } from '../../data/assistant.js'
 import { agentById } from '../../data/agents.js'
 import { fileSize } from '../../lib/format.js'
+import { langTag } from '../../lib/dom.js'
 import Bubble from './Bubble.jsx'
 import Sources from './Sources.jsx'
 import Actions from './Actions.jsx'
 
-const dateFmt = (at, lang) => new Date(at).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
+const dateFmt = (at, lang) => new Date(at).toLocaleString(langTag(lang), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
 
 export default function Message({ m, isLast, ref, onAsk }) {
   const { t, lang } = useSettings()

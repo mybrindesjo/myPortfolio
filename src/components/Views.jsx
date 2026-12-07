@@ -9,6 +9,7 @@ import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
 } from '../data/profile.js'
 import { projects } from '../data/projects.js'
+import { copyText } from '../lib/dom.js'
 
 // Innehåll under assistentens svar, formaterat som ett klassiskt AI-svar:
 // rubriker, listor, tabeller, citat och "bilagor".
@@ -170,11 +171,9 @@ function CodeBlock({ lang, code }) {
   const { t } = useSettings()
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch { /* urklipp ej tillgängligt */ }
+    if (!(await copyText(code))) return // urklipp ej tillgängligt
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
   return (
     <div className="code-block">

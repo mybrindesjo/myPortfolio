@@ -4,6 +4,7 @@ import { img, useSettings } from '../settings.jsx'
 import { projects } from '../data/projects.js'
 import Gallery from './Gallery.jsx'
 import Icon from './Icon.jsx'
+import { focusComposer } from '../lib/dom.js'
 
 // Projektet öppnas i en "canvas" bredvid chatten, som i många AI-verktyg
 export default function ProjectPanel({ slug }) {
@@ -16,7 +17,7 @@ export default function ProjectPanel({ slug }) {
 
   const close = () => {
     navigate('/')
-    setTimeout(() => document.getElementById('ask-input')?.focus({ preventScroll: true }), 0)
+    focusComposer(0)
   }
 
   // Nytt projekt: flytta fokus till rubriken och scrolla upp

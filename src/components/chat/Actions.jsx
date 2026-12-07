@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSettings } from '../../settings.jsx'
 import { useChat } from '../../chat.jsx'
 import Icon from '../Icon.jsx'
+import { copyText, langTag } from '../../lib/dom.js'
 
 // Kopiera, läs upp, tumme upp/ner och generera om
 export default function Actions({ text, isLast }) {
@@ -15,11 +16,9 @@ export default function Actions({ text, isLast }) {
   useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel() }, [canSpeak])
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch { /* urklipp ej tillgängligt */ }
+    if (!(await copyText(text))) return // urklipp ej tillgängligt
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const speak = () => {
@@ -27,7 +26,7 @@ export default function Actions({ text, isLast }) {
     if (speaking) { synth.cancel(); setSpeaking(false); return }
     synth.cancel()
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+    u.lang = langTag(lang)
     u.onend = u.onerror = () => setSpeaking(false)
     synth.speak(u)
     setSpeaking(true)

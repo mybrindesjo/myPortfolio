@@ -3,6 +3,7 @@ import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
 import { agents } from '../data/agents.js'
 import Icon from '../components/Icon.jsx'
+import { focusComposer } from '../lib/dom.js'
 
 // Agentvy: välj vilket perspektiv assistenten ska svara utifrån.
 // Rollen och styrkorna visas innan samtalet börjar, så att förväntningarna blir rätt.
@@ -15,7 +16,7 @@ export default function Agents() {
     newChat()
     setAgent(id)
     navigate('/')
-    setTimeout(() => document.getElementById('ask-input')?.focus(), 50)
+    focusComposer(50, { scroll: true })
   }
 
   return (

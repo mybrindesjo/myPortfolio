@@ -6,6 +6,7 @@ import { topics } from '../data/assistant.js'
 import { projects } from '../data/projects.js'
 import { agents } from '../data/agents.js'
 import Icon from './Icon.jsx'
+import { focusComposer, focusHeading, isMobile } from '../lib/dom.js'
 
 // Kommandopalett (⌘K / Ctrl+K): sök bland frågor, projekt, agenter och inställningar.
 // Combobox-mönstret enligt ARIA APG: fokus stannar i sökfältet, pilarna flyttar
@@ -23,7 +24,6 @@ export default function CommandPalette({ open, onClose, sidebar }) {
   const [active, setActive] = useState(0)
   const id = useId()
 
-  const focusInput = () => setTimeout(() => document.getElementById('ask-input')?.focus({ preventScroll: true }), 50)
   const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
   const onOff = (on) => (on ? t('på', 'on') : t('av', 'off'))
 
@@ -71,7 +71,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     settings: t('Inställningar', 'Settings'),
   }
 
-  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches
+  const mobile = isMobile()
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   // Träff i namnet går före träff bara i nyckelorden; grupperna sorteras efter sin bästa träff
   const score = (c) => (words.every((w) => c.label.toLowerCase().includes(w)) ? 0 : 1)
@@ -115,14 +115,9 @@ export default function CommandPalette({ open, onClose, sidebar }) {
 
   const close = (focus = 'return') => {
     onClose()
-    if (focus === 'input') focusInput()
-    else if (focus === 'heading') {
-      // Ny sida: flytta fokus till rubriken så att skärmläsaren hör var man hamnat
-      setTimeout(() => {
-        const h = document.querySelector('main h1')
-        if (h) { h.tabIndex = -1; h.focus() }
-      }, 50)
-    } else if (focus === 'return') setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
+    if (focus === 'input') focusComposer(50)
+    else if (focus === 'heading') focusHeading(50) // ny sida: skärmläsaren hör var man hamnat
+    else if (focus === 'return') setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
   }
 
   const run = (c) => {

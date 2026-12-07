@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useSettings } from './settings.jsx'
 import { attachmentTopic, fallback, findTopic, matchTopic } from './data/assistant.js'
 import { analyzeJobAd, isJobAd } from './data/match.js'
+import { langTag } from './lib/dom.js'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.
@@ -110,7 +111,7 @@ export function ChatProvider({ children }) {
     if (!('speechSynthesis' in window)) return
     spokenId.current = current.id
     const u = new SpeechSynthesisUtterance(answerText(t, current))
-    u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+    u.lang = langTag(lang)
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(u)
   }, [current, prefs.speak, t, lang])

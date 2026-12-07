@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../settings.jsx'
 import Icon from './Icon.jsx'
 import { LANDMARK, linearize } from '../lib/reader.js'
+import { langTag } from '../lib/dom.js'
 import { reducedMotion } from '../chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
@@ -288,7 +289,7 @@ function useReader({ lang, exclude }) {
     const advance = () => { if (playRef.current && idxRef.current === i) go(i + 1, list, true) }
     if (canSpeak) {
       const u = new SpeechSynthesisUtterance(item.text)
-      u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+      u.lang = langTag(lang)
       u.rate = 1.1
       u.onend = advance
       window.speechSynthesis.speak(u)

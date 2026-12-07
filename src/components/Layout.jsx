@@ -9,6 +9,7 @@ import ProjectPanel from './ProjectPanel.jsx'
 import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
 import { topicById } from '../data/assistant.js'
+import { copyText, focusComposer } from '../lib/dom.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -51,12 +52,7 @@ export default function Layout() {
   const share = async () => {
     const topicId = messages.find((m) => topicById[m.topic?.id])?.topic.id
     const url = `${location.origin}${location.pathname}#/${topicId ? `?q=${topicId}` : ''}`
-    try {
-      await navigator.clipboard.writeText(url)
-      setToast(t('Länken är kopierad', 'Link copied'))
-    } catch {
-      setToast(url)
-    }
+    setToast(await copyText(url) ? t('Länken är kopierad', 'Link copied') : url)
     setTimeout(() => setToast(''), 2500)
   }
 
@@ -69,7 +65,7 @@ export default function Layout() {
 
   return (
     <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
-      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('ask-input')?.focus() }}>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 

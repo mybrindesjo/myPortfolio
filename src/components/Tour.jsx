@@ -2,13 +2,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
+import { focusComposer, focusHeading, isMobile } from '../lib/dom.js'
 
 // Guidad tur i tre steg för nya besökare: skrivfältet, agenterna och röntgenläget.
 // "Visa och vägled": en modal dialog bredvid det den beskriver. Resten av sidan dimmas
 // och är inaktiv medan turen visas – det steget handlar om syns upplyst genom ett hål
 // i dimningen. Visas första besöket och kan startas igen från inställningarna eller
 // kommandopaletten. Esc, "Hoppa över" eller "Klar" stänger.
-const mobile = () => window.matchMedia('(max-width: 900px)').matches
 
 // Synlig på skärmen (sidopanelen ligger utanför bild på mobil och är hopfälld ibland)
 const visible = (el) => {
@@ -19,7 +19,7 @@ const visible = (el) => {
 
 // Var agenterna nås just nu: i sidopanelen, via knappen som visar den eller via menyn
 const agentsTarget = () => {
-  if (mobile()) return '.menu-toggle'
+  if (isMobile()) return '.menu-toggle'
   if (document.querySelector('.expand-toggle')) return '.expand-toggle'
   return '.sidebar a[href$="agenter"]'
 }
@@ -35,7 +35,7 @@ export default function Tour({ collapsed }) {
   const returnTo = useRef(null)
   const id = useId()
 
-  const where = mobile() ? 'menu' : collapsed ? 'collapsed' : 'sidebar'
+  const where = isMobile() ? 'menu' : collapsed ? 'collapsed' : 'sidebar'
   const steps = [
     {
       target: () => '.composer',
@@ -151,11 +151,8 @@ export default function Tour({ collapsed }) {
     setTimeout(() => {
       const back = returnTo.current
       if (back?.isConnected && back !== document.body && visible(back)) back.focus()
-      else if (!mobile()) document.getElementById('ask-input')?.focus({ preventScroll: true })
-      else {
-        const h = document.querySelector('main h1')
-        if (h) { h.tabIndex = -1; h.focus() }
-      }
+      else if (!isMobile()) focusComposer()
+      else focusHeading()
     }, 0)
   }
 
