@@ -37,6 +37,18 @@ export default function Composer({ inputRef }) {
 
   useEffect(() => () => recRef.current?.abort(), [])
 
+  // Skrivfältets höjd som --composer-h, så att scroll-padding håller fokus ovanför det
+  // även när det växer med text eller bifogade filer (WCAG 2.4.11, #95)
+  const wrapRef = useRef(null)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const ro = new ResizeObserver(() => root.style.setProperty('--composer-h', `${Math.ceil(el.offsetHeight)}px`))
+    ro.observe(el)
+    return () => { ro.disconnect(); root.style.removeProperty('--composer-h') }
+  }, [])
+
   const focusPlus = () => plusRef.current?.querySelector('.plus-btn')?.focus()
 
   // Stäng preferenspanelen vid klick utanför, Esc eller när fokus lämnar den; Esc lämnar fokus på +
@@ -97,7 +109,7 @@ export default function Composer({ inputRef }) {
   }
 
   return (
-    <div className="composer-wrap">
+    <div className="composer-wrap" ref={wrapRef}>
       <form
         aria-label={t('Skriv meddelande', 'Write a message')}
         className={`composer${listening ? ' is-listening' : ''}`}
