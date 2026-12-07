@@ -99,7 +99,7 @@ export default function Layout() {
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${messages.length > 0 ? ' has-messages' : ''}`}>
       <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
