@@ -316,19 +316,19 @@ function Actions({ text, isLast }) {
 
   return (
     <div className="actions-row">
-      <ActionBtn label={copied ? t('Kopierat', 'Copied') : t('Kopiera', 'Copy')} onClick={copy} icon={copied ? 'check' : 'copy'} />
+      <ActionButton label={copied ? t('Kopierat', 'Copied') : t('Kopiera', 'Copy')} onClick={copy} icon={copied ? 'check' : 'copy'} />
       {canSpeak && (
-        <ActionBtn label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
+        <ActionButton label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
       )}
-      <ActionBtn label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
-      <ActionBtn label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumbDown" />
-      {isLast && <ActionBtn label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
+      <ActionButton label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
+      <ActionButton label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumbDown" />
+      {isLast && <ActionButton label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
       <span className="action-status" role="status">{status}</span>
     </div>
   )
 }
 
-function ActionBtn({ label, onClick, pressed, icon }) {
+function ActionButton({ label, onClick, pressed, icon }) {
   return (
     <button className="icon-action" onClick={onClick} aria-pressed={pressed} title={label}>
       <Icon name={icon} size={16} />
