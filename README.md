@@ -19,7 +19,7 @@ src/
   data/profile.js        om mig, erfarenhet, utbildning, kompetenser
   data/projects.js       alla projekt – varje projekt får en egen sida
   pages/Home.jsx         startsidan (hero, om mig, projekt, erfarenhet, kontakt)
-  pages/Project.jsx      mall för projektsidorna
+  components/ProjectPanel.jsx  projektpanelen bredvid chatten
   components/            header, footer, galleri, projektkort ...
   settings.jsx           ljust/mörkt läge och svenska/engelska
   styles.css             all CSS (färgerna ligger överst)

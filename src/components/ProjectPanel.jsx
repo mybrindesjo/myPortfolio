@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
 import { projects } from '../data/projects.js'
-import Gallery from '../components/Gallery.jsx'
-import Icon from '../components/Icon.jsx'
+import Gallery from './Gallery.jsx'
+import Icon from './Icon.jsx'
 
 // Projektet öppnas i en "canvas" bredvid chatten, som i många AI-verktyg
 export default function ProjectPanel({ slug }) {

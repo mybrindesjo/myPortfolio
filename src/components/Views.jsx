@@ -17,7 +17,7 @@ export default function View({ name, data }) {
   return V ? <div className="view prose"><V data={data} /></div> : null
 }
 
-function Profile() {
+function ProfileView() {
   const { t } = useSettings()
   return (
     <>
@@ -332,7 +332,7 @@ const views = {
   match: Match,
   matchIntro: MatchIntro,
   xray: XRayIntro,
-  profile: Profile,
+  profile: ProfileView,
   case: Case,
   principles: Principles,
   projects: Projects,
