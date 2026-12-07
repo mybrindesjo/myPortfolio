@@ -3,6 +3,8 @@
 
 const stalltidFigma = 'https://www.figma.com/proto/1mlhuHdmKI0ZTOGpLe5vM3/Stalltid-app-v.1.1-(Copy)'
 const stalltidFinal = 'https://www.figma.com/proto/8mIqncMmlUloP5YrlgQa56/Projekt%3A-Stalltid'
+// Märkning för projekten som gjordes under utbildningen
+const school = { sv: 'Skolprojekt · Chas Academy', en: 'School project · Chas Academy' }
 const range = (folder, from, to, ext = 'webp') =>
   Array.from({ length: to - from + 1 }, (_, i) => `${folder}/photo${from + i}.${ext}`)
 
@@ -13,6 +15,7 @@ export const projects = [
     logo: 'BuildBoard/logo.webp',
     color: '#242424',
     type: { sv: 'UX/UI · Webbverktyg', en: 'UX/UI · Web tool' },
+    context: school,
     summary: {
       sv: 'Ett interaktivt webbverktyg som stärker samarbete och självledarskap i team.',
       en: 'An interactive web tool that strengthens collaboration and self-leadership in teams.',
@@ -64,6 +67,7 @@ export const projects = [
     logo: 'Stalltid/logo.webp',
     color: '#133a0d',
     type: { sv: 'UX/UI · App', en: 'UX/UI · App' },
+    context: school,
     summary: {
       sv: 'En app för att boka hästupplevelser – från skiss till tre färgteman och en slutgiltig design.',
       en: 'An app for booking horse experiences – from sketch to three colour themes and a final design.',
@@ -144,6 +148,7 @@ export const projects = [
     logo: 'TodoApp/logo.webp',
     color: '#1b1b1b',
     type: { sv: 'Utveckling · React', en: 'Development · React' },
+    context: school,
     summary: {
       sv: 'En stilren todo-app byggd i React med mörkt tema och responsiv design.',
       en: 'A sleek todo app built in React with a dark theme and responsive design.',
@@ -178,6 +183,7 @@ export const projects = [
     logo: 'FirstPortfolio/logo.webp',
     color: '#183b0c',
     type: { sv: 'Utveckling · HTML & CSS', en: 'Development · HTML & CSS' },
+    context: school,
     summary: {
       sv: 'Min första portfolio, kodad i HTML och CSS med en touch av min passion för hästar.',
       en: 'My first portfolio, coded in HTML and CSS with a touch of my passion for horses.',

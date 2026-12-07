@@ -55,6 +55,7 @@ export default function ProjectPanel({ slug }) {
               <div>
                 <p className="overline">{t(project.type)}</p>
                 <h2 id="canvas-title" ref={headingRef} tabIndex={-1}>{project.name}</h2>
+                {project.context && <p className="case-context">{t(project.context)}</p>}
               </div>
             </div>
             <p className="answer">{t(project.intro)}</p>

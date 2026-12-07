@@ -183,6 +183,36 @@ test('projekt i canvas', async ({ page }) => {
   await expect(page.locator('.canvas')).toHaveCount(0)
 })
 
+test('skolprojekten är märkta på korten och i projektet, på båda språken', async ({ page }) => {
+  await ask(page, 'Visa hennes projekt')
+  const cards = page.locator('.attachment')
+  await expect(cards).toHaveCount(4)
+  for (const card of await cards.all()) {
+    await expect(card.locator('.attachment-context')).toHaveText('Skolprojekt · Chas Academy')
+  }
+  await cards.first().click()
+  await expect(page.locator('.case-context')).toHaveText('Skolprojekt · Chas Academy')
+  await audit(page, 'skolprojekt')
+
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.goto('/#/projekt/stalltid')
+  await page.reload()
+  await expect(page.locator('.case-context')).toHaveText('School project · Chas Academy')
+})
+
+test('märkningen på projektkorten syns hel på smal skärm på engelska', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await ask(page, 'Show her projects')
+  const labels = page.locator('.attachment-context')
+  await expect(labels).toHaveCount(4)
+  for (const label of await labels.all()) {
+    await expect(label).toHaveText('School project · Chas Academy')
+    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  }
+})
+
 test('agenter', async ({ page }) => {
   await page.goto('/#/agenter')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()

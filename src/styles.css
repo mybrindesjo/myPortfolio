@@ -417,7 +417,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .attachment-thumb img { width: 76%; height: 76%; object-fit: contain; }
 .attachment-info { display: grid; min-width: 0; line-height: 1.35; }
 .attachment-name { font-weight: 600; font-size: 0.92rem; }
-.attachment-meta { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-meta { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.attachment-context { color: var(--text); }
 .attachment-open { margin-left: auto; color: var(--muted); transition: transform 0.15s; }
 .attachment:hover .attachment-open { color: var(--text); transform: translateX(2px); }
 
@@ -447,6 +448,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .case-cover { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; }
 .case-cover img { width: 76%; height: 76%; object-fit: contain; }
 .overline { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.case-context { display: inline-block; margin: 0.35rem 0 0; padding: 0.1rem 0.5rem; font-size: 0.8rem; font-weight: 600; background: var(--soft); border-radius: var(--r-sm); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
 .tags li { padding: 0.15rem 0.55rem; border-radius: 6px; background: var(--soft); font-size: 0.82rem; }
 .case-section { margin-top: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
