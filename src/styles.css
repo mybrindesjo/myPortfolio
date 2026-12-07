@@ -185,7 +185,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .sidebar-brand {
   display: flex; align-items: center; gap: 0.5rem; min-width: 0; margin: 0 auto 0 0; padding-left: 0.35rem;
   font-weight: 650; font-size: 0.98rem; line-height: 1.3;
+  min-height: 36px; border-radius: var(--r-sm); color: var(--text); text-decoration: none;
 }
+.sidebar-brand:hover { color: var(--accent); }
+/* Versaler bara visuellt – texten i koden är vanlig, så skärmläsare läser ord och inte bokstäver */
+.uppercase { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; }
 /* Stor text: namnet bryts i stället för att klippas (1.4.4) */
 .sidebar-brand span { min-width: 0; overflow-wrap: anywhere; }
 .sidebar-top > .icon-btn { flex: none; }
@@ -974,10 +978,9 @@ a.side-action[aria-current] { background: var(--hover); }
     width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%;
     border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   }
-  /* Vänsterställd titel (#109); i tom chatt tas den bort helt, så att beta-märkningen hamnar bredvid menyknappen */
+  /* Vänsterställd titel (#109), även "Ny chatt" i tom chatt */
   .chat-title { flex: 0 1 auto; text-align: left; }
   .topbar .palette-btn { margin-left: auto; } /* knapparna till höger, även när titeln är kort */
-  .app:has(.chat.is-empty) .chat-title { display: none; }
 
   /* Centrerad välkomst med loggan, frågorna som chips ovanför skrivfältet */
   .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0 0.75rem; text-align: center; }
