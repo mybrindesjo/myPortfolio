@@ -120,16 +120,90 @@ test('Tabb från profilknappen leder in i inställningsmenyn i visuell ordning',
   await page.keyboard.press('Shift+Tab')
   await expect(page.locator('#settings')).toHaveCount(0)
   await expect(profile).toHaveAttribute('aria-expanded', 'false')
-  await profile.focus()
-  await page.keyboard.press('Enter')
-  for (let i = 0; i <= order.length; i++) await page.keyboard.press('Tab')
-  await expect(page.locator('#settings')).toHaveCount(0)
+  // Tabb förbi sista valet: på desktop går fokus vidare i sidan och menyn stängs.
+  // I mobilmenyn är sidan bakom inert, så där lämnar fokus till webbläsaren och menyn får vara kvar.
+  if (!isMobile) {
+    await profile.focus()
+    await page.keyboard.press('Enter')
+    for (let i = 0; i <= order.length; i++) await page.keyboard.press('Tab')
+    await expect(page.locator('#settings')).toHaveCount(0)
+  }
   // Ett klick inne i menyn (på en färgprick) stänger den inte
   await profile.click()
   await page.locator('.accent-opt', { has: page.getByRole('radio', { name: 'Blå' }) }).click()
   await expect(page.locator('#settings')).toBeVisible()
   await page.locator('.settings-pop legend').first().click()
   await expect(page.locator('#settings')).toBeVisible()
+})
+
+test('den öppna mobilmenyn håller kvar fokus och stänger tillbaka till menyknappen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobilmenyn finns bara i smala fönster')
+  const toggle = page.getByRole('button', { name: 'Öppna meny' })
+  const sidebar = page.locator('#sidebar')
+  const inSidebar = () => page.evaluate(() => !!document.activeElement?.closest('#sidebar'))
+
+  // Öppna: fokus flyttas in i menyn, och sidan bakom är inert
+  await toggle.click()
+  await expect(page.getByRole('button', { name: 'Stäng meny' })).toBeFocused()
+  await expect(page.locator('.app-main')).toHaveAttribute('inert', '')
+  // Tabba förbi sista elementet: fokus hamnar aldrig bakom menyn
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab')
+    const inside = await inSidebar()
+    const onBody = await page.evaluate(() => document.activeElement === document.body)
+    expect(inside || onBody, `Tabb ${i + 1} hamnade utanför menyn`).toBe(true)
+  }
+  await audit(page, 'öppen mobilmeny')
+
+  // Esc, bakgrunden och stängknappen stänger och lämnar fokus på menyknappen
+  await page.keyboard.press('Escape')
+  await expect(sidebar).not.toHaveClass(/is-open/)
+  await expect(toggle).toBeFocused()
+  await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
+
+  // Bakgrunden syns till höger om menyn
+  const box = page.viewportSize()
+  await toggle.click()
+  await page.mouse.click(box.width - 10, box.height / 2)
+  await expect(sidebar).not.toHaveClass(/is-open/)
+  await expect(toggle).toBeFocused()
+
+  await toggle.click()
+  await page.getByRole('button', { name: 'Stäng meny' }).click()
+  await expect(toggle).toBeFocused()
+
+  // En länk i menyn stänger den och öppnar sidan som vanligt
+  await toggle.click()
+  await page.locator('.side-list a', { hasText: 'BuildBoard' }).click()
+  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+  await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
+})
+
+test.describe('mobilmenyn med animationer på', () => {
+  // Resten av testerna kör med reducerad rörelse; här syns om övergången stoppar fokusflytten
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('fokus flyttas in i menyn och menyn stängs vid sidbyte och bred skärm', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobilmenyn finns bara i smala fönster')
+    const toggle = page.getByRole('button', { name: 'Öppna meny' })
+    await toggle.click()
+    await expect(page.getByRole('button', { name: 'Stäng meny' })).toBeFocused()
+
+    // Agenter: menyn stängs och fokus går till sidans rubrik
+    await page.locator('.side-action', { hasText: 'Agenter' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeFocused()
+    await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+
+    // Bredare fönster stänger menyn, så att den inte öppnas igen när fönstret blir smalt
+    await toggle.click()
+    await expect(page.locator('#sidebar')).toHaveClass(/is-open/)
+    const size = page.viewportSize()
+    await page.setViewportSize({ width: 1200, height: size.height })
+    await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
+    await page.setViewportSize(size)
+    await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
 })
 
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {

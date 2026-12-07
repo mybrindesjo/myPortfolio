@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useMatch } from 'react-router'
+import { Outlet, useLocation, useMatch } from 'react-router'
 import Sidebar from './Sidebar.jsx'
 import Icon from './Icon.jsx'
 import XRay from './XRay.jsx'
@@ -15,6 +15,19 @@ import { useEscape } from '../hooks/useEscape.js'
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
+// Samma brytpunkt som i styles.css, där sidopanelen blir en meny som läggs över sidan
+const narrowQuery = '(max-width: 900px)'
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => matchMedia(narrowQuery).matches)
+  useEffect(() => {
+    const mq = matchMedia(narrowQuery)
+    const onChange = () => setNarrow(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return narrow
+}
+
 // Appskal: sidopanel + samtal + canvas för projekt
 export default function Layout() {
   const { t, xray, setXray } = useSettings()
@@ -22,6 +35,10 @@ export default function Layout() {
   const { messages } = useChat()
   const [toast, setToast] = useState('')
   const [open, setOpen] = useState(false) // mobilmeny
+  const narrow = useNarrow()
+  // Öppen mobilmeny fungerar som ett modalt fönster: sidan bakom blir inert,
+  // så att varken Tabb eller skärmläsare når det som ligger under menyn
+  const modal = open && narrow
   const [palette, setPalette] = useState(false) // kommandopalett
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
@@ -41,8 +58,28 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Mobilmenyn stängs när sidan byts (t.ex. från kommandopaletten) och när fönstret blir brett,
+  // så att den inte ligger kvar öppen och tar fokus nästa gång fönstret blir smalt
+  const { pathname } = useLocation()
+  const [seen, setSeen] = useState({ pathname, narrow })
+  if (seen.pathname !== pathname || seen.narrow !== narrow) {
+    setSeen({ pathname, narrow })
+    if (seen.pathname !== pathname || !narrow) setOpen(false)
+  }
+
+  // Fokus in i menyn när den öppnas (knappen som öppnade den blir inert)
+  useEffect(() => {
+    if (modal) document.querySelector('#sidebar .mobile-only')?.focus()
+  }, [modal])
+
+  // Stäng menyn och lämna fokus på knappen som öppnade den
+  const closeMenu = () => {
+    setOpen(false)
+    setTimeout(() => document.querySelector('.menu-toggle')?.focus(), 0)
+  }
+
   // Stäng mobilmenyn med Esc
-  useEscape(() => setOpen(false), open)
+  useEscape(closeMenu, open)
 
   // Dela: kopiera en länk som startar samma fråga (#/?q=ämne)
   const share = async () => {
@@ -61,14 +98,14 @@ export default function Layout() {
 
   return (
     <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
-      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
+      <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 
-      <Sidebar open={open} onClose={() => setOpen(false)} onCollapse={collapse} />
-      <div className="backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
+      <Sidebar open={open} onClose={() => setOpen(false)} onDismiss={closeMenu} onCollapse={collapse} />
+      <div className="backdrop" aria-hidden="true" onClick={closeMenu} />
 
-      <div className="app-main">
+      <div className="app-main" inert={modal}>
         <header className="topbar">
           <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
             <span className="sr-only">{t('Öppna meny', 'Open menu')}</span>
@@ -105,6 +142,7 @@ export default function Layout() {
         </main>
       </div>
 
+      {/* Projektpanelen täcker hela bredden på mobil, även menyknappen, så menyn kan inte ligga över den */}
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
       {xray && <XRay />}
       <Tour collapsed={collapsed} />
