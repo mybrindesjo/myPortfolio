@@ -13,13 +13,12 @@ export default function Sources({ topicId, onAsk }) {
 
   return (
     <div className="sources">
-      <span className="sources-title" aria-hidden="true">{t('Källor', 'Sources')}</span>
+      <span className="sources-title" aria-hidden="true">{t('Källor:', 'Sources:')}</span>
       <ol aria-label={t('Källor till svaret', 'Sources for the answer')}>
-        {ids.map((id, i) => {
+        {ids.map((id) => {
           const src = sources[id]
           const content = (
             <>
-              <span className="source-num" aria-hidden="true">{i + 1}</span>
               {/* Hela namnet i en sr-only-text, så att inget extra blanksteg hamnar före kommat */}
               <span aria-hidden="true">{t(src.label)}</span>
               <span className="sr-only">{t(src.label)}, {t(src.detail)}</span>
