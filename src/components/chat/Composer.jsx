@@ -15,6 +15,8 @@ export default function Composer({ inputRef }) {
   const { ask, stop, busy, prefs, agent, setAgent } = useChat()
   const [prefsOpen, setPrefsOpen] = useState(false)
   const prefsRef = useRef(null)
+  const [plusOpen, setPlusOpen] = useState(false) // mobil: bifoga och preferenser under +
+  const plusRef = useRef(null)
   const activePrefs = preferences.filter((p) => prefs[p.id])
   const [value, setValue] = useState('')
   const [files, setFiles] = useState([])
@@ -35,11 +37,30 @@ export default function Composer({ inputRef }) {
 
   useEffect(() => () => recRef.current?.abort(), [])
 
+  // Knappen som syns just nu: Preferenser på desktop, + på mobil (där preferensknappen är dold)
+  const visibleOpener = () => {
+    const prefsBtn = prefsRef.current?.querySelector('.prefs-btn')
+    return prefsBtn?.offsetParent ? prefsBtn : plusRef.current?.querySelector('.plus-btn')
+  }
+
   // Stäng preferenspanelen vid klick utanför eller Esc
   useDismiss(prefsRef, prefsOpen, (how) => {
     setPrefsOpen(false)
-    if (how === 'escape') prefsRef.current?.querySelector('.prefs-btn')?.focus()
+    if (how === 'escape') visibleOpener()?.focus()
   })
+
+  // Stäng +-menyn vid klick utanför, Esc eller när fokus lämnar den
+  useDismiss(plusRef, plusOpen, (how) => {
+    setPlusOpen(false)
+    if (how === 'escape') plusRef.current?.querySelector('.plus-btn')?.focus()
+  }, { blur: true })
+
+  const plusAttach = () => { setPlusOpen(false); fileRef.current?.click() }
+  const plusPrefs = () => {
+    setPlusOpen(false)
+    setPrefsOpen(true)
+    setTimeout(() => prefsRef.current?.querySelector('.pref')?.focus(), 0)
+  }
 
   const send = () => {
     if (!canSend) return
@@ -128,9 +149,36 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
+          <div className="plus" ref={plusRef}>
+            <button
+              type="button"
+              className="icon-action plus-btn"
+              aria-expanded={plusOpen}
+              aria-controls="plus-menu"
+              onClick={() => setPlusOpen((v) => !v)}
+              title={t('Bifoga och preferenser', 'Attach and preferences')}
+            >
+              <Icon name="plus" />
+              <span className="sr-only">{t('Bifoga och preferenser', 'Attach and preferences')}</span>
+              {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
+            </button>
+            {plusOpen && (
+              <div id="plus-menu" className="plus-menu">
+                <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
+                  <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
+                </button>
+                <button type="button" className="choice" onClick={plusPrefs}>
+                  <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
+                  {activePrefs.length > 0 && (
+                    <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="button"
-            className="icon-action"
+            className="icon-action attach-btn"
             onClick={() => fileRef.current?.click()}
             disabled={files.length >= MAX_FILES}
             title={t('Bifoga fil', 'Attach file')}
@@ -195,7 +243,7 @@ export default function Composer({ inputRef }) {
             : <><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Enter</kbd> {t('ny rad', 'new line')}</>}
           {' · '}
         </span>
-        {t('Förskrivna svar – inget du skriver eller bifogar sparas.', 'Pre-written answers – nothing you type or attach is stored.')}
+        {t('Inget du skriver eller bifogar lämnar din webbläsare.', 'Nothing you type or attach leaves your browser.')}
       </p>
     </div>
   )

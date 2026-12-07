@@ -1,6 +1,7 @@
 import { useSettings } from '../../context/settings.jsx'
 import { useChat } from '../../context/chat.jsx'
 import Icon from '../Icon.jsx'
+import Logo from '../Logo.jsx'
 import { topicById, blurbs } from '../../data/assistant.js'
 import { agentById } from '../../data/agents.js'
 
@@ -11,9 +12,14 @@ export default function Welcome({ onAsk }) {
   return (
     <div className="welcome">
       <span className="welcome-mark" aria-hidden="true"><Icon name="star" size={22} /></span>
+      <span className="welcome-logo" aria-hidden="true"><Logo size={44} /></span>
       {agent !== 'general' && <p className="welcome-agent">{t('Agent:', 'Agent:')} {t(a.name)}</p>}
       <h1>{t('Vad vill du veta om mig?', 'What would you like to know about me?')}</h1>
-      <p className="welcome-intro">{t(a.intro)}</p>
+      {/* På mobil visas den korta varianten (styles.css). display: none döljer den andra även för skärmläsare. */}
+      <p className="welcome-intro">
+        <span className={a.short ? 'intro-long' : undefined}>{t(a.intro)}</span>
+        {a.short && <span className="intro-short">{t(a.short)}</span>}
+      </p>
       <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
       <ul className="prompt-grid">
         {a.starters.map((id) => (

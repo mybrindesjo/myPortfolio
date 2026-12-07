@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings, accents } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
-import Logo from './Logo.jsx'
 import Choice from './Choice.jsx'
 import { focusComposer, focusHeading } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
@@ -28,7 +27,8 @@ const groupNames = {
 }
 
 // onClose: stäng mobilmenyn (t.ex. när en länk väljs). onDismiss: stäng och lämna fokus på menyknappen.
-export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
+// settings: öppna inställningarna direkt (fliken Inställningar på mobil)
+export default function Sidebar({ open, settings, onClose, onDismiss, onCollapse }) {
   const { t } = useSettings()
   const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
@@ -60,16 +60,6 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
   return (
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
-        <button className="brand" onClick={startNew}>
-          <span className="logo-duo">
-            <Logo />
-            <span>
-              <strong>MY<i>/</i>AI</strong>{' '}
-              <small>My Brindesjö</small>
-            </span>
-          </span>
-          <span className="sr-only"> – {t('ny chatt', 'new chat')}</span>
-        </button>
         <button className="icon-btn desktop-only" onClick={onCollapse} title={t('Dölj sidopanelen', 'Hide sidebar')}>
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
           <Icon name="panel" />
@@ -171,13 +161,13 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
         )}
       </div>
 
-      <ProfileMenu onClose={onClose} />
+      <ProfileMenu onClose={onClose} request={settings} />
     </aside>
   )
 }
 
 // Profil längst ned, med inställningar (tema och språk)
-function ProfileMenu({ onClose }) {
+function ProfileMenu({ onClose, request }) {
   const { t, theme, accent, lang, setTheme, setAccent, setLang, sendKey, setSendKey, setTour } = useSettings()
   const goHome = useGoHome()
   const [open, setOpen] = useState(false)
@@ -192,6 +182,14 @@ function ProfileMenu({ onClose }) {
     setTimeout(() => setTour(true), 50)
   }
   const ref = useRef(null)
+
+  // Öppnad från fliken Inställningar: visa menyn och flytta fokus till första valet
+  const [handled, setHandled] = useState(false)
+  if (request && !handled) { setHandled(true); setOpen(true) }
+  if (!request && handled) setHandled(false)
+  useEffect(() => {
+    if (request) setTimeout(() => ref.current?.querySelector('#settings input:checked')?.focus(), 0)
+  }, [request])
 
   // Stäng vid klick utanför eller Esc. Esc fångas först (capture) så att inte mobilmenyn stängs samtidigt.
   useDismiss(ref, open, (how) => {

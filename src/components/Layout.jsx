@@ -6,6 +6,7 @@ import XRay from './XRay.jsx'
 import CommandPalette from './CommandPalette.jsx'
 import Tour from './Tour.jsx'
 import ProjectPanel from './ProjectPanel.jsx'
+import TabBar from './TabBar.jsx'
 import { useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
@@ -35,6 +36,9 @@ export default function Layout() {
   const { messages } = useChat()
   const [toast, setToast] = useState('')
   const [open, setOpen] = useState(false) // mobilmeny
+  // Fliken Inställningar öppnar menyn med inställningarna framme; fokus går då tillbaka till fliken
+  const [withSettings, setWithSettings] = useState(false)
+  const openMenu = (settings = false) => { setWithSettings(settings); setOpen(true) }
   const narrow = useNarrow()
   // Öppen mobilmeny fungerar som ett modalt fönster: sidan bakom blir inert,
   // så att varken Tabb eller skärmläsare når det som ligger under menyn
@@ -67,15 +71,17 @@ export default function Layout() {
     if (seen.pathname !== pathname || !narrow) setOpen(false)
   }
 
-  // Fokus in i menyn när den öppnas (knappen som öppnade den blir inert)
+  // Fokus in i menyn när den öppnas (knappen som öppnade den blir inert).
+  // Med inställningarna framme flyttar ProfileMenu fokus till första valet i stället.
   useEffect(() => {
-    if (modal) document.querySelector('#sidebar .mobile-only')?.focus()
-  }, [modal])
+    if (modal && !withSettings) document.querySelector('#sidebar .mobile-only')?.focus()
+  }, [modal, withSettings])
 
   // Stäng menyn och lämna fokus på knappen som öppnade den
   const closeMenu = () => {
     setOpen(false)
-    setTimeout(() => document.querySelector('.menu-toggle')?.focus(), 0)
+    const opener = withSettings ? '.tabbar .tab-settings' : '.menu-toggle'
+    setTimeout(() => document.querySelector(opener)?.focus(), 0)
   }
 
   // Stäng mobilmenyn med Esc
@@ -102,12 +108,12 @@ export default function Layout() {
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 
-      <Sidebar open={open} onClose={() => setOpen(false)} onDismiss={closeMenu} onCollapse={collapse} />
+      <Sidebar open={open} settings={open && withSettings} onClose={() => setOpen(false)} onDismiss={closeMenu} onCollapse={collapse} />
       <div className="backdrop" aria-hidden="true" onClick={closeMenu} />
 
       <div className="app-main" inert={modal}>
         <header className="topbar">
-          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => openMenu()}>
             <span className="sr-only">{t('Öppna meny', 'Open menu')}</span>
             <Icon name="panel" />
           </button>
@@ -140,6 +146,7 @@ export default function Layout() {
         <main id="main" tabIndex={-1}>
           <Outlet />
         </main>
+        <TabBar onSettings={() => openMenu(true)} settingsOpen={open && withSettings} />
       </div>
 
       {/* Projektpanelen täcker hela bredden på mobil, även menyknappen, så menyn kan inte ligga över den */}
