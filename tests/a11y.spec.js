@@ -374,6 +374,22 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
   })
 }
 
+test('beta-märkningen syns i toppraden och förklaras i välkomstvyn', async ({ page }) => {
+  const badge = page.locator('.topbar .beta-badge')
+  await expect(badge).toBeVisible()
+  await expect(badge).toHaveText(/Beta/)
+  await expect(page.locator('.beta-note')).toHaveText('Portfolion är i beta – jag bygger fortfarande på den.')
+  // Märkningen ligger kvar när en chatt är igång, och knapparna i toppraden får plats
+  await ask(page, 'Vem är du?')
+  await expect(badge).toBeVisible()
+  await expect(page.locator('.beta-note')).toHaveCount(0)
+  const width = page.viewportSize().width
+  for (const b of await page.locator('.topbar button:visible').all()) {
+    const box = await b.boundingBox()
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+  }
+})
+
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {
   const btn = page.getByRole('button', { name: 'Röntgen' })
   const panel = page.locator('.xray-panel')

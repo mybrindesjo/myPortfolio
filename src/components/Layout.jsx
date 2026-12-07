@@ -12,6 +12,7 @@ import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { copyText, focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
+import { beta } from '../data/site.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -119,6 +120,11 @@ export default function Layout() {
             </button>
           )}
           <p className="chat-title" title={chatTitle}>{chatTitle}</p>
+          {beta && (
+            <span className="beta-badge">
+              Beta<span className="sr-only">{t(' – portfolion byggs fortfarande', ' – this portfolio is still being built')}</span>
+            </span>
+          )}
           <button
             className="icon-btn palette-btn"
             onClick={() => setPalette(true)}
