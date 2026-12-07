@@ -15,7 +15,7 @@ export default function Composer({ inputRef }) {
   const { ask, stop, busy, prefs, agent, setAgent } = useChat()
   const [prefsOpen, setPrefsOpen] = useState(false)
   const prefsRef = useRef(null)
-  const [plusOpen, setPlusOpen] = useState(false) // mobil: bifoga och preferenser under +
+  const [plusOpen, setPlusOpen] = useState(false) // bifoga och preferenser under + (#94)
   const plusRef = useRef(null)
   const activePrefs = preferences.filter((p) => prefs[p.id])
   const [value, setValue] = useState('')
@@ -37,22 +37,18 @@ export default function Composer({ inputRef }) {
 
   useEffect(() => () => recRef.current?.abort(), [])
 
-  // Knappen som syns just nu: Preferenser på desktop, + på mobil (där preferensknappen är dold)
-  const visibleOpener = () => {
-    const prefsBtn = prefsRef.current?.querySelector('.prefs-btn')
-    return prefsBtn?.offsetParent ? prefsBtn : plusRef.current?.querySelector('.plus-btn')
-  }
+  const focusPlus = () => plusRef.current?.querySelector('.plus-btn')?.focus()
 
-  // Stäng preferenspanelen vid klick utanför eller Esc
+  // Stäng preferenspanelen vid klick utanför eller Esc; Esc lämnar fokus på +
   useDismiss(prefsRef, prefsOpen, (how) => {
     setPrefsOpen(false)
-    if (how === 'escape') visibleOpener()?.focus()
+    if (how === 'escape') focusPlus()
   })
 
   // Stäng +-menyn vid klick utanför, Esc eller när fokus lämnar den
   useDismiss(plusRef, plusOpen, (how) => {
     setPlusOpen(false)
-    if (how === 'escape') plusRef.current?.querySelector('.plus-btn')?.focus()
+    if (how === 'escape') focusPlus()
   }, { blur: true })
 
   const plusAttach = () => { setPlusOpen(false); fileRef.current?.click() }
@@ -125,35 +121,6 @@ export default function Composer({ inputRef }) {
             ))}
           </ul>
         )}
-        {/* + står före textfältet i koden så att Tabb följer den visuella ordningen på mobil (dold på desktop) */}
-        <div className="plus" ref={plusRef}>
-          <button
-            type="button"
-            className="icon-action plus-btn"
-            aria-expanded={plusOpen}
-            aria-controls={plusOpen ? 'plus-menu' : undefined}
-            onClick={() => setPlusOpen((v) => !v)}
-            title={t('Bifoga fil och preferenser', 'Attach file and preferences')}
-          >
-            <Icon name="plus" />
-            <span className="sr-only">{t('Bifoga fil och preferenser', 'Attach file and preferences')}</span>
-            {activePrefs.length > 0 && <span className="sr-only">, {activePrefs.length} {t('aktiva', 'active')}</span>}
-            {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
-          </button>
-          {plusOpen && (
-            <div id="plus-menu" className="plus-menu">
-              <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
-                <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
-              </button>
-              <button type="button" className="choice" onClick={plusPrefs}>
-                <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
-                {activePrefs.length > 0 && (
-                  <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
-                )}
-              </button>
-            </div>
-          )}
-        </div>
         <label htmlFor="ask-input" className="sr-only">{t('Fråga mig vad som helst – meddelande till My Brindesjö', 'Ask me anything – message to My Brindesjö')}</label>
         <textarea
           id="ask-input"
@@ -178,32 +145,37 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
-          <button
-            type="button"
-            className="icon-action attach-btn"
-            onClick={() => fileRef.current?.click()}
-            disabled={files.length >= MAX_FILES}
-            title={t('Bifoga fil', 'Attach file')}
-          >
-            <Icon name="clip" />
-            <span className="sr-only">{t('Bifoga fil', 'Attach file')}</span>
-          </button>
-          <div className="prefs" ref={prefsRef}>
+            {/* + först i raden under textfältet: bifoga fil och preferenser (#94) */}
+          <div className="plus" ref={plusRef}>
             <button
               type="button"
-              className="prefs-btn"
-              aria-expanded={prefsOpen}
-              aria-controls="prefs-panel"
-              onClick={() => setPrefsOpen((v) => !v)}
+              className="icon-action plus-btn"
+              aria-expanded={plusOpen}
+              aria-controls={plusOpen ? 'plus-menu' : undefined}
+              onClick={() => setPlusOpen((v) => !v)}
+              title={t('Bifoga fil och preferenser', 'Attach file and preferences')}
             >
-              <Icon name="sliders" size={16} />
-              <span className="prefs-label">{t('Preferenser', 'Preferences')}</span>
-              {activePrefs.length > 0 && (
-                <span className="prefs-count">
-                  {activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span>
-                </span>
-              )}
+              <Icon name="plus" />
+              <span className="sr-only">{t('Bifoga fil och preferenser', 'Attach file and preferences')}</span>
+              {activePrefs.length > 0 && <span className="sr-only">, {activePrefs.length} {t('aktiva', 'active')}</span>}
+              {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
             </button>
+            {plusOpen && (
+              <div id="plus-menu" className="plus-menu">
+                <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
+                  <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
+                </button>
+                <button type="button" className="choice" onClick={plusPrefs}>
+                  <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
+                  {activePrefs.length > 0 && (
+                    <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+          {/* Preferenspanelen öppnas från +-menyn och läggs ovanför skrivfältet */}
+          <div className="prefs" ref={prefsRef}>
             {prefsOpen && <PrefsPanel />}
           </div>
           {agent !== 'general' && (

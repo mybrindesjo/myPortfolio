@@ -401,7 +401,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: linear-gradient(to bottom, transparent, var(--bg) 1rem);
 }
 .composer {
-  display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.6rem 0.6rem 0.9rem;
+  position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.6rem 0.6rem 0.9rem;
   border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -627,12 +627,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .msg-meta::before, .msg-meta::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* Preferenser i skrivfältet */
-.prefs { position: relative; }
-.prefs-btn {
-  display: inline-flex; align-items: center; gap: 0.4rem; height: 32px; padding: 0 0.6rem; border-radius: 999px;
-  font-size: 0.84rem; font-weight: 550; color: var(--muted); transition: background-color 0.15s, color 0.15s;
-}
-.prefs-btn:hover, .prefs-btn[aria-expanded='true'] { background: var(--hover); color: var(--text); }
+.prefs { position: relative; } /* panelen öppnas strax ovanför raden med knappar */
 .prefs-count {
   display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 650;
@@ -865,7 +860,7 @@ a.side-action[aria-current] { background: var(--hover); }
 
 @media (max-width: 600px) {
   .share-btn { width: 36px; padding: 0; justify-content: center; border-color: transparent; }
-  .share-label, .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
   .bubble, .msg-user .file-list { max-width: 90%; }
@@ -1042,28 +1037,29 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer textarea { max-height: 20dvh; }
   .composer-bar .prefs-panel, .plus-menu { max-height: calc(100dvh - var(--topbar) - 7rem); overflow-y: auto; overscroll-behavior: contain; }
 }
-@media (max-width: 600px) and (forced-colors: active), (max-height: 500px) and (forced-colors: active) {
+@media (forced-colors: active) {
   .plus-dot { forced-color-adjust: none; background: CanvasText; }
 }
 
-/* +-menyn i skrivfältet och den korta presentationen finns bara på mobil */
-.plus, .intro-short { display: none; }
+/* +-menyn i skrivfältet: bifoga fil och preferenser, i alla storlekar (#94) */
+.plus { position: relative; }
+.plus-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border: 1.5px solid var(--surface); box-sizing: content-box; border-radius: 50%; background: var(--accent); }
+.plus-menu {
+  position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 40; display: grid; gap: 0.15rem; min-width: 12rem; padding: 0.35rem;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg); animation: rise 0.15s var(--ease) both;
+}
+.plus-menu .choice:disabled { opacity: 0.5; cursor: default; }
+.plus-menu .prefs-count { margin-left: auto; }
+
+/* Den korta presentationen finns bara på mobil */
+.intro-short { display: none; }
 @media (max-width: 600px) {
   .intro-long { display: none; }
   .intro-short { display: inline; }
 }
 @media (max-width: 600px), (max-height: 500px) {
-  .composer-bar .attach-btn, .composer-bar .prefs-btn { display: none; }
-  .plus { display: block; position: relative; order: -1; }
-  .plus-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border: 1.5px solid var(--surface); box-sizing: content-box; border-radius: 50%; background: var(--accent); }
-  .plus-menu {
-    position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 40; display: grid; gap: 0.15rem; min-width: 12rem; padding: 0.35rem;
-    border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg); animation: rise 0.15s var(--ease) both;
-  }
-  .plus-menu .choice:disabled { opacity: 0.5; cursor: default; }
-  .plus-menu .prefs-count { margin-left: auto; }
-  .composer-bar .prefs { order: -1; position: static; }
-  .composer { position: relative; }
+  .composer-bar .plus { order: -1; }
+  .composer-bar .prefs { position: static; } /* panelen över hela skrivfältets bredd */
   .composer-bar .prefs-panel { left: 0; right: 0; width: auto; }
 }
 
