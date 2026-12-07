@@ -1088,3 +1088,20 @@ test('kommandopaletten fungerar på mobil via knappen', async ({ page }) => {
   await expect(page.locator('.chat-title')).toHaveText('Visa dina projekt')
   await audit(page, 'efter kommandopaletten')
 })
+
+test('flikikonen är profilbilden', async ({ page }) => {
+  // Profilbilden som PNG-ikoner i fliken och på hemskärmen (#107)
+  const icons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
+    links.map((l) => ({ href: l.href, sizes: l.getAttribute('sizes') })))
+  expect(icons.map((i) => i.href.split('/').pop())).toEqual(['favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png'])
+  for (const { href } of icons) {
+    const size = await page.evaluate(async (src) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      return [img.naturalWidth, img.naturalHeight]
+    }, href)
+    const n = href.endsWith('apple-touch-icon.png') ? 180 : Number(href.match(/favicon-(\d+)/)[1])
+    expect(size).toEqual([n, n])
+  }
+})
