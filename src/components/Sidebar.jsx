@@ -81,7 +81,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
       </button>
-      <Link to="/agenter" className="side-action" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
+      <Link to="/agenter" className="side-action" data-tour="agents" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}
       </Link>
       <div className="side-search">

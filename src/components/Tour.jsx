@@ -17,11 +17,14 @@ const visible = (el) => {
     && getComputedStyle(el).visibility !== 'hidden'
 }
 
+// Turens mål märks med data-tour="…" i stället för att hittas via CSS-klasser
+const tourTarget = (name) => `[data-tour="${name}"]`
+
 // Var agenterna nås just nu: i sidopanelen, via knappen som visar den eller via menyn
 const agentsTarget = () => {
-  if (isMobile()) return '.menu-toggle'
-  if (document.querySelector('.expand-toggle')) return '.expand-toggle'
-  return '.sidebar a[href$="agenter"]'
+  if (isMobile()) return tourTarget('menu')
+  if (document.querySelector(tourTarget('expand'))) return tourTarget('expand')
+  return tourTarget('agents')
 }
 
 export default function Tour({ collapsed }) {
@@ -38,7 +41,7 @@ export default function Tour({ collapsed }) {
   const where = isMobile() ? 'menu' : collapsed ? 'collapsed' : 'sidebar'
   const steps = [
     {
-      target: () => '.composer',
+      target: () => tourTarget('composer'),
       title: t('Ställ en fråga om My', 'Ask a question about My'),
       body: t(
         'Skriv en fråga om My eller välj ett av förslagen. Du kan också klistra in en jobbannons, så jämförs den med hennes erfarenhet.',
@@ -58,7 +61,7 @@ export default function Tour({ collapsed }) {
       }[where]}`,
     },
     {
-      target: () => '.xray-btn',
+      target: () => tourTarget('xray'),
       title: t('Se hur sidan är byggd', 'See how the page is built'),
       body: t(
         'Röntgenläget visar landmärken, rubriker och tabbordning ovanpå sidan. Där kan du också simulera nedsatt syn, testa med bara tangentbord och höra sidan läsas upp som en skärmläsare gör.',

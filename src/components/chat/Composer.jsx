@@ -84,6 +84,7 @@ export default function Composer({ inputRef }) {
       <form
         aria-label={t('Skriv meddelande', 'Write a message')}
         className={`composer${listening ? ' is-listening' : ''}`}
+        data-tour="composer"
         onSubmit={(e) => { e.preventDefault(); send() }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files) }}

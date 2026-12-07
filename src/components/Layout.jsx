@@ -70,12 +70,12 @@ export default function Layout() {
 
       <div className="app-main">
         <header className="topbar">
-          <button className="icon-btn menu-toggle" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
             <span className="sr-only">{t('Öppna meny', 'Open menu')}</span>
             <Icon name="panel" />
           </button>
           {collapsed && (
-            <button className="icon-btn expand-toggle" onClick={expand} title={t('Visa sidopanelen', 'Show sidebar')}>
+            <button className="icon-btn expand-toggle" data-tour="expand" onClick={expand} title={t('Visa sidopanelen', 'Show sidebar')}>
               <span className="sr-only">{t('Visa sidopanelen', 'Show sidebar')}</span>
               <Icon name="panel" />
             </button>
@@ -90,7 +90,7 @@ export default function Layout() {
             <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
             <Icon name="search" />
           </button>
-          <button className="share-btn xray-btn" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
+          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>
           {messages.length > 0 && (
