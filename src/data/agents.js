@@ -56,7 +56,6 @@ export const agents = [
       who: { sv: 'Designfokus: användarbehov, interaktionsdesign och designsystem – med tillgänglighet som utgångspunkt.', en: 'Design focus: user needs, interaction design and design systems – with accessibility as the starting point.' },
       ragnar: { sv: 'Min process: en expertgranskning mot användbarhetsprinciper, fyra prioriterade förbättringsområden och iterativ design i Figma och kod. Min princip var att visa och vägleda snarare än att dölja.', en: 'My process: an expert review against usability principles, four prioritised areas for improvement and iterative design in Figma and code. My principle was to show and guide rather than hide.' },
       principles: { sv: 'Lärdomen från Ragnar: tillgänglighet måste finnas i komponentstrukturen från början, inte läggas på i efterhand.', en: 'The lesson from Ragnar: accessibility must be part of the component structure from the start, not added afterwards.' },
-      uxai: { sv: 'Exempel från Ragnar: tokenbaren gör kontextfönstret synligt, och namnbytet till ”Inkognito chatt” förklarar varför läget finns.', en: 'Examples from Ragnar: the token bar makes the context window visible, and the new name “Incognito chat” explains why the mode exists.' },
       projects: { sv: 'BuildBoard och Stalltid visar processen från wireframes till prototyp i Figma.', en: 'BuildBoard and Stalltid show the process from wireframes to prototype in Figma.' },
     },
   },
