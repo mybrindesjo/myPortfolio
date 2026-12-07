@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSettings } from '../../settings.jsx'
-import { useChat, preferences } from '../../chat.jsx'
+import { useSettings } from '../../context/settings.jsx'
+import { useChat, preferences } from '../../context/chat.jsx'
 import Icon from '../Icon.jsx'
 import { agentById } from '../../data/agents.js'
 import { fileSize } from '../../lib/format.js'

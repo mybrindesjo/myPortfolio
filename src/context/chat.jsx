@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useSettings } from './settings.jsx'
-import { attachmentTopic, fallback, findTopic, matchTopic } from './data/assistant.js'
-import { analyzeJobAd, isJobAd } from './data/match.js'
-import { langTag } from './lib/dom.js'
+import { attachmentTopic, fallback, findTopic, matchTopic } from '../data/assistant.js'
+import { analyzeJobAd, isJobAd } from '../data/match.js'
+import { langTag } from '../lib/dom.js'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.

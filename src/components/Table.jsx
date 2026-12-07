@@ -1,4 +1,4 @@
-import { useSettings } from '../settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 
 // Tabell över perioder: period, organisation och roll. Rullar i sidled på små skärmar.
 export default function Table({ items, label }) {

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSettings } from '../settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 import Icon from './Icon.jsx'
 import { LANDMARK, linearize } from '../lib/reader.js'
 import { langTag } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
-import { reducedMotion } from '../chat.jsx'
+import { reducedMotion } from '../context/chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
 // landmärken, rubriker, tabbordning och alt-texter, som en skärmläsare uppfattar dem.

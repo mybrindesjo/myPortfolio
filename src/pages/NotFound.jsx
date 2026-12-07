@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useSettings } from '../settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 
 export default function NotFound() {
   const { t } = useSettings()

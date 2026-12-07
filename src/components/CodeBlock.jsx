@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSettings } from '../settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 import { copyText } from '../lib/dom.js'
 import Icon from './Icon.jsx'
 

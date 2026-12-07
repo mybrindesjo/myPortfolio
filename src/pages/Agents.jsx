@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
-import { useSettings } from '../settings.jsx'
-import { useChat } from '../chat.jsx'
+import { useSettings } from '../context/settings.jsx'
+import { useChat } from '../context/chat.jsx'
 import { agents } from '../data/agents.js'
 import Icon from '../components/Icon.jsx'
 import { focusComposer } from '../lib/dom.js'

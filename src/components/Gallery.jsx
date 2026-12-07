@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { img, useSettings } from '../settings.jsx'
+import { img, useSettings } from '../context/settings.jsx'
 
 // Bildgalleri. Klicka på en bild för att se den större (Esc/pilar för att bläddra).
 export default function Gallery({ images, alt }) {

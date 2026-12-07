@@ -1,5 +1,5 @@
-import { useSettings } from '../../settings.jsx'
-import { useChat, preferences } from '../../chat.jsx'
+import { useSettings } from '../../context/settings.jsx'
+import { useChat, preferences } from '../../context/chat.jsx'
 
 // Preferenser direkt i skrivfältet – slå av och på utan att lämna chatten
 export default function PrefsPanel() {

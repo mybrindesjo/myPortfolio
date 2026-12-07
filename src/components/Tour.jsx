@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { useSettings } from '../settings.jsx'
-import { useChat } from '../chat.jsx'
+import { useSettings } from '../context/settings.jsx'
+import { useChat } from '../context/chat.jsx'
 import { focusComposer, focusHeading, isMobile } from '../lib/dom.js'
 
 // Guidad tur i tre steg för nya besökare: skrivfältet, agenterna och röntgenläget.

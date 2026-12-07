@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
-import { useChat } from '../chat.jsx'
+import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { sampleAd } from '../data/match.js'
-import { img, useSettings } from '../settings.jsx'
+import { img, useSettings } from '../context/settings.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
 } from '../data/profile.js'

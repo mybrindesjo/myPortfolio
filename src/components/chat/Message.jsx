@@ -1,5 +1,5 @@
-import { useSettings, img } from '../../settings.jsx'
-import { useChat, answerText, tokens } from '../../chat.jsx'
+import { useSettings, img } from '../../context/settings.jsx'
+import { useChat, answerText, tokens } from '../../context/chat.jsx'
 import View from '../Views.jsx'
 import Icon from '../Icon.jsx'
 import { topicById, fallback } from '../../data/assistant.js'
