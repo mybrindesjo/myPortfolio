@@ -213,6 +213,27 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   }
 })
 
+test('projektens färger visas som text och färgrutor i stället för bilder', async ({ page }) => {
+  await page.goto('/#/projekt/buildboard')
+  await page.reload()
+  const colors = page.locator('.colors')
+  await expect(colors.getByRole('heading', { level: 4, name: 'Varumärkesfärger' })).toBeVisible()
+  await expect(colors).toContainText('Lila')
+  await expect(colors).toContainText('#AD45D3')
+  await expect(colors.locator('.swatch')).toHaveCount(10)
+  await expect(page.locator('img[src*="color.webp"]')).toHaveCount(0)
+  await expect(colors.getByRole('list')).toHaveCount(3)
+  await audit(page, 'palett')
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+  await audit(page, 'palett i mörkt läge')
+
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.goto('/#/projekt/stalltid')
+  await page.reload()
+  await expect(page.locator('.colors')).toContainText('Brand colours')
+  await expect(page.locator('.colors')).toContainText('Beige')
+})
+
 test('agenter', async ({ page }) => {
   await page.goto('/#/agenter')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()
