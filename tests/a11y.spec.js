@@ -313,6 +313,44 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
   }
 })
 
+test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {
+  const btn = page.getByRole('button', { name: 'Röntgen' })
+  const panel = page.locator('.xray-panel')
+  // Fokus på knappen
+  await btn.click()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+  await expect(btn).toHaveAttribute('aria-pressed', 'false')
+  // Fokus inne i panelen, som försvinner: fokus tillbaka till knappen
+  await btn.click()
+  await panel.locator('.reader-play').focus()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+  // Samma sak med stängknappen
+  await btn.click()
+  await panel.getByRole('button', { name: 'Stäng röntgenläget' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+})
+
+test('Esc stänger kommandopaletten före röntgenläget', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'kortkommandot testas på desktop')
+  await page.getByRole('button', { name: 'Röntgen' }).click()
+  await page.locator('#ask-input').focus()
+  await page.keyboard.press('ControlOrMeta+k')
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog).toBeVisible()
+  await page.keyboard.type('röntgen')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.xray-panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.xray-panel')).toHaveCount(0)
+})
+
 test('röntgenpanelen går inte att nå när mobilmenyn är öppen', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobilmenyn finns bara i smala fönster')
   await page.getByRole('button', { name: 'Röntgen' }).click()

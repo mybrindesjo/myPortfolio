@@ -155,7 +155,9 @@ export default function CommandPalette({ open, onClose, sidebar }) {
           type="text"
           role="combobox"
           aria-label={t('Sök efter frågor, projekt, agenter och inställningar', 'Search questions, projects, agents and settings')}
-          aria-expanded={results.length > 0}
+          // Bara expanderad när dialogen är öppen; den stängda dialogen ligger kvar i DOM:en,
+          // och ett kvarglömt aria-expanded="true" fick Esc att aldrig stänga röntgenläget (#88)
+          aria-expanded={open && results.length > 0}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={current ? `${id}-${current.id}` : undefined}
