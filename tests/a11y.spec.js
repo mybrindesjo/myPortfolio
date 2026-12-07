@@ -313,6 +313,45 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
   }
 })
 
+for (const [width, height] of [[740, 360], [900, 400]]) {
+  test(`kompakt skrivfält i lågt fönster ${width}×${height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'fönsterstorleken sätts i testet')
+    await page.setViewportSize({ width, height })
+    await ask(page, 'Vem är du?')
+    // Skrivfältet i en rad tar högst en tredjedel av höjden, och ingen flikrad tar mer plats
+    const wrap = await page.locator('.composer-wrap').boundingBox()
+    expect(wrap.height, `skrivfältet är ${Math.round(wrap.height)} px högt`).toBeLessThanOrEqual(height / 3)
+    await expect(page.locator('.tabbar')).toBeHidden()
+    await expect(page.locator('.tokenbar')).toBeHidden()
+    // Bifoga och preferenser nås via + -menyn
+    const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    await plus.click()
+    await page.getByRole('menuitem', { name: /^Preferenser/ }).or(page.getByRole('button', { name: /^Preferenser/ })).click()
+    await expect(page.locator('.pref').first()).toBeFocused()
+    await expect(page.locator('.prefs-panel')).toBeInViewport({ ratio: 1 })
+    // Panelen hamnar inte under toppraden
+    const top = await page.locator('.topbar').boundingBox()
+    const prefs = await page.locator('.prefs-panel').boundingBox()
+    expect(prefs.y).toBeGreaterThanOrEqual(top.y + top.height)
+    await page.keyboard.press('Escape')
+    await expect(plus).toBeFocused()
+    // Fokus hamnar aldrig dolt bakom skrivfältet
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.locator('.chat-title').focus().catch(() => {})
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press('Tab')
+      const hidden = await page.evaluate(() => {
+        const el = document.activeElement
+        if (!el || el === document.body || el.closest('.composer-wrap, #sidebar, .topbar')) return null
+        const r = el.getBoundingClientRect()
+        const cover = document.querySelector('.composer-wrap').getBoundingClientRect().top
+        return r.top >= cover ? `${el.tagName}.${el.className} (${Math.round(r.top)} ≥ ${Math.round(cover)})` : null
+      })
+      expect(hidden, `Tabb ${i + 1}`).toBeNull()
+    }
+  })
+}
+
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {
   const btn = page.getByRole('button', { name: 'Röntgen' })
   const panel = page.locator('.xray-panel')
