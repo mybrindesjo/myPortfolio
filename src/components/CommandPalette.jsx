@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useSettings } from '../settings.jsx'
 import { useChat, preferences } from '../chat.jsx'
 import { topics } from '../data/assistant.js'
@@ -7,6 +7,7 @@ import { projects } from '../data/projects.js'
 import { agents } from '../data/agents.js'
 import Icon from './Icon.jsx'
 import { focusComposer, focusHeading, isMobile } from '../lib/dom.js'
+import { useGoHome } from '../hooks/useGoHome.js'
 
 // Kommandopalett (⌘K / Ctrl+K): sök bland frågor, projekt, agenter och inställningar.
 // Combobox-mönstret enligt ARIA APG: fokus stannar i sökfältet, pilarna flyttar
@@ -16,7 +17,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
   const { t, theme, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
   const { ask, busy, newChat, agent, setAgent, prefs, togglePref } = useChat()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const goHome = useGoHome()
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const returnTo = useRef(null)
@@ -24,7 +25,6 @@ export default function CommandPalette({ open, onClose, sidebar }) {
   const [active, setActive] = useState(0)
   const id = useId()
 
-  const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
   const onOff = (on) => (on ? t('på', 'on') : t('av', 'off'))
 
   // Alla kommandon. focus: 'input' = skrivfältet efteråt, annars tillbaka dit fokus var

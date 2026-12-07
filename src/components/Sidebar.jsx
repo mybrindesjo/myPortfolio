@@ -8,6 +8,7 @@ import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import { focusComposer } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
+import { useGoHome } from '../hooks/useGoHome.js'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -30,6 +31,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const goHome = useGoHome()
   const [query, setQuery] = useState('')
 
   const q = query.trim().toLowerCase()
@@ -47,8 +49,6 @@ export default function Sidebar({ open, onClose, onCollapse }) {
   const foundProjects = projects.filter((p) => match(p.name))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
 
-  // Chatten visas även när ett projekt är öppet i canvasen
-  const goHome = () => { if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/') }
   const done = () => { onClose(); focusComposer(50) }
 
   const startNew = () => { newChat(); setQuery(''); if (pathname !== '/') navigate('/'); done() }
@@ -176,8 +176,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
 // Profil längst ned, med inställningar (tema och språk)
 function ProfileMenu({ onClose }) {
   const { t, theme, lang, setTheme, setLang, sendKey, setSendKey, setTour } = useSettings()
-  const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const goHome = useGoHome()
   const [open, setOpen] = useState(false)
 
   // Starta den guidade turen igen – på startsidan, där skrivfältet finns
@@ -186,7 +185,7 @@ function ProfileMenu({ onClose }) {
     // Fokus på profilknappen, så att den får tillbaka fokus när turen stängs
     ref.current?.querySelector('.profile-btn')?.focus()
     onClose()
-    if (pathname !== '/' && !pathname.startsWith('/projekt/')) navigate('/')
+    goHome()
     setTimeout(() => setTour(true), 50)
   }
   const ref = useRef(null)
