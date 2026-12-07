@@ -329,6 +329,10 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
     await page.getByRole('menuitem', { name: /^Preferenser/ }).or(page.getByRole('button', { name: /^Preferenser/ })).click()
     await expect(page.locator('.pref').first()).toBeFocused()
     await expect(page.locator('.prefs-panel')).toBeInViewport({ ratio: 1 })
+    // Panelen hamnar inte under toppraden
+    const top = await page.locator('.topbar').boundingBox()
+    const prefs = await page.locator('.prefs-panel').boundingBox()
+    expect(prefs.y).toBeGreaterThanOrEqual(top.y + top.height)
     await page.keyboard.press('Escape')
     await expect(plus).toBeFocused()
     // Fokus hamnar aldrig dolt bakom skrivfältet

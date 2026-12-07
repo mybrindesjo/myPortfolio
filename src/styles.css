@@ -830,7 +830,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .share-label, .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
-  .kbd-hint { display: none; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
 }
@@ -930,7 +929,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .tabbar, .welcome-logo { display: none; }
 @media (max-width: 600px) {
   :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
-  html { scroll-padding-top: 80px; scroll-padding-bottom: calc(var(--tabbar) + 7.5rem); }
+  html { scroll-padding-top: 80px; }
 
   /* Runda, flytande knappar upptill i stället för en list */
   .topbar { height: 68px; padding-inline: 0.9rem; gap: 0.5rem; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
@@ -997,9 +996,11 @@ a.side-action[aria-current] { background: var(--hover); }
   .tokenbar { display: none; }
   .disclaimer { margin-top: 0.35rem; }
 }
-/* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt */
+/* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt,
+   och menyerna ovanför det scrollar i stället för att hamna under toppraden */
 @media (max-height: 500px) {
-  .composer textarea { max-height: 25dvh; }
+  .composer textarea { max-height: 20dvh; }
+  .composer-bar .prefs-panel, .plus-menu { max-height: calc(100dvh - var(--topbar) - 7rem); overflow-y: auto; overscroll-behavior: contain; }
 }
 @media (max-width: 600px) and (forced-colors: active), (max-height: 500px) and (forced-colors: active) {
   .plus-dot { forced-color-adjust: none; background: CanvasText; }
