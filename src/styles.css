@@ -416,7 +416,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose .lessons p { margin: 0 0 0.3rem; }
 .prose .lessons p:last-child { margin: 0; }
 .prose blockquote { margin: 0.25rem 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--accent); }
-.prose blockquote p { margin-bottom: 0.25rem; }
+.prose blockquote p { margin-bottom: 0.25rem; font-style: italic; } /* citattexten kursiv, källraden under i vanlig stil */
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
