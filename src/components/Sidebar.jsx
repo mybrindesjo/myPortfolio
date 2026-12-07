@@ -5,7 +5,7 @@ import { useChat } from '../chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
-import { DuoDialogIcon } from './Logo.jsx'
+import Logo from './Logo.jsx'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -59,7 +59,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
       <div className="sidebar-top">
         <button className="brand" onClick={startNew}>
           <span className="logo-duo">
-            <DuoDialogIcon />
+            <Logo />
             <span>
               <strong>MY<i>/</i>AI</strong>{' '}
               <small>My Brindesjö</small>

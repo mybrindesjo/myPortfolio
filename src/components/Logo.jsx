@@ -1,6 +1,6 @@
 // Logotypen: två pratbubblor i samtal – den fyllda är My, den tomma är AI:n.
 // Dekorativ, namnet står som text bredvid.
-export function DuoDialogIcon({ size = 32 }) {
+export default function Logo({ size = 32 }) {
   return (
     <svg className="duo-icon" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" focusable="false">
       <path className="duo-my" d="M4 3h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9.5L6 18v-3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" />
