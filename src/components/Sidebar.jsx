@@ -167,13 +167,13 @@ export default function Sidebar({ open, onClose, onCollapse }) {
         )}
       </div>
 
-      <Profile onClose={onClose} />
+      <ProfileMenu onClose={onClose} />
     </aside>
   )
 }
 
 // Profil längst ned, med inställningar (tema och språk)
-function Profile({ onClose }) {
+function ProfileMenu({ onClose }) {
   const { t, theme, lang, setTheme, setLang, sendKey, setSendKey, setTour } = useSettings()
   const { pathname } = useLocation()
   const navigate = useNavigate()
