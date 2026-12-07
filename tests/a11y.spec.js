@@ -327,8 +327,12 @@ test('källorna är en enkel textrad med tillräckligt stora klickytor', async (
     const box = await src.boundingBox()
     expect(box.height, 'klickytan är minst 24 px hög (2.5.8)').toBeGreaterThanOrEqual(24)
   }
-  // Skiljetecknet läses inte upp: listans text är bara källorna
-  await expect(list).toHaveAccessibleName('Källor till svaret')
+  // Skiljetecknet läses inte upp, och namnen får inget blanksteg före kommat
+  const first = list.locator('.source').first()
+  await expect(first).toHaveAccessibleName(/^CV, /)
+  await expect(first).not.toHaveAccessibleName(/·/)
+  // Klickbara källor är understrukna även utan hover
+  expect(await first.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('underline')
 })
 
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {

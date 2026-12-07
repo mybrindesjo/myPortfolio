@@ -20,8 +20,9 @@ export default function Sources({ topicId, onAsk }) {
           const content = (
             <>
               <span className="source-num" aria-hidden="true">{i + 1}</span>
-              {t(src.label)}
-              <span className="sr-only">, {t(src.detail)}</span>
+              {/* Hela namnet i en sr-only-text, så att inget extra blanksteg hamnar före kommat */}
+              <span aria-hidden="true">{t(src.label)}</span>
+              <span className="sr-only">{t(src.label)}, {t(src.detail)}</span>
             </>
           )
           const to = src.to ?? {}
