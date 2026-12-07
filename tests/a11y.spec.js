@@ -47,6 +47,53 @@ test('mörkt läge', async ({ page }) => {
   await audit(page, 'mörkt läge med svar')
 })
 
+// Varje accentfärg granskas i båda temana, med ett svar och ett öppet projekt (där accenten syns mest)
+for (const accent of ['moss', 'blue', 'plum', 'terracotta']) {
+  for (const theme of ['light', 'dark']) {
+    test(`accentfärg ${accent} i ${theme === 'dark' ? 'mörkt' : 'ljust'} tema`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'färgerna är desamma på mobil')
+      await page.evaluate(([a, t]) => { localStorage.setItem('accent', a); localStorage.setItem('theme', t) }, [accent, theme])
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('data-accent', accent)
+      await ask(page, 'Var har du jobbat?')
+      await audit(page, `${accent}/${theme} med svar`)
+      await page.goto('/#/projekt/buildboard')
+      await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+      await audit(page, `${accent}/${theme} med projekt`)
+    })
+  }
+}
+
+test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobile }) => {
+  if (isMobile) await page.locator('.menu-toggle').click()
+  await page.locator('.profile-btn').click()
+  const group = page.getByRole('group', { name: 'Accentfärg' })
+  await expect(group.getByRole('radio')).toHaveCount(4)
+  await expect(group.getByRole('radio', { name: 'Mossgrön' })).toBeChecked()
+  // Med tangentbord: piltangenten flyttar valet i radiogruppen
+  await group.getByRole('radio', { name: 'Mossgrön' }).focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(group.getByRole('radio', { name: 'Blå' })).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'blue')
+  await group.getByText('Plommon').click()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'plum')
+  await audit(page, 'inställningar med plommon')
+  // Valet finns kvar efter omladdning, utan att sidan först visar standardfärgen
+  await page.reload()
+  expect(await page.evaluate(() => document.documentElement.dataset.accent)).toBe('plum')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#6c3f68')
+})
+
+test('accentfärgen går att byta från kommandopaletten', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'kortkommandot testas på desktop')
+  await page.locator('#ask-input').focus()
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.keyboard.type('terrakotta')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'terracotta')
+  await expect(page.locator('#ask-input')).toBeFocused()
+})
+
 test('svar med tabeller, listor och kod', async ({ page }) => {
   await ask(page, 'Var har hon jobbat och studerat?')
   await ask(page, 'Vilka tekniker kan hon?')

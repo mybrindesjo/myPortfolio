@@ -52,6 +52,15 @@
   color-scheme: dark;
 }
 
+/* Accentfärger som besökaren kan välja (mossgrön är standard ovan).
+   Alla klarar minst 5,5:1 mot bakgrunderna och mot --accent-soft i båda temana. */
+[data-accent='blue'] { --accent: #2f5a85; --accent-soft: #e8eef5; --focus: #2f5a85; }
+[data-accent='plum'] { --accent: #6c3f68; --accent-soft: #f2eaf1; --focus: #6c3f68; }
+[data-accent='terracotta'] { --accent: #97452a; --accent-soft: #f6ebe6; --focus: #97452a; }
+[data-theme='dark'][data-accent='blue'] { --accent: #a9c4e0; --accent-soft: #212b36; --focus: #a9c4e0; }
+[data-theme='dark'][data-accent='plum'] { --accent: #d4b3cf; --accent-soft: #30252f; --focus: #d4b3cf; }
+[data-theme='dark'][data-accent='terracotta'] { --accent: #e6ad94; --accent-soft: #352621; --focus: #e6ad94; }
+
 /* ---------- Grund ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--topbar) + 12px); -webkit-text-size-adjust: 100%; }
@@ -235,6 +244,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .choice svg:last-child { visibility: hidden; color: var(--accent); }
 .choice:has(input:checked) { font-weight: 550; }
 .choice:has(input:checked) svg:last-child { visibility: visible; }
+.accent-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--muted); forced-color-adjust: none; }
 
 /* ---------- Chatt ---------- */
 .chat {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useSettings } from '../context/settings.jsx'
+import { useSettings, accents } from '../context/settings.jsx'
 import { useChat, preferences } from '../context/chat.jsx'
 import { topics } from '../data/assistant.js'
 import { projects } from '../data/projects.js'
@@ -14,7 +14,7 @@ import { useGoHome } from '../hooks/useGoHome.js'
 // det aktiva alternativet (aria-activedescendant), Enter kör, Esc stänger.
 // <dialog> med showModal() gör resten av sidan inaktiv och fångar fokus.
 export default function CommandPalette({ open, onClose, sidebar }) {
-  const { t, theme, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
+  const { t, theme, accent, setAccent, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
   const { ask, busy, newChat, agent, setAgent, prefs, togglePref } = useChat()
   const navigate = useNavigate()
   const goHome = useGoHome()
@@ -53,6 +53,12 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     { id: 'page-tour', group: 'pages', icon: 'help', label: t('Visa introduktionen', 'Show introduction'), keywords: 'tur guide introduktion intro tour hjälp help', focus: 'none', run: () => { goHome(); setTimeout(() => setTour(true), 60) } },
     { id: 'page-sidebar', group: 'pages', icon: 'panel', label: sidebar.collapsed ? t('Visa sidopanelen', 'Show sidebar') : t('Dölj sidopanelen', 'Hide sidebar'), keywords: 'sidopanel sidebar meny menu', focus: 'none', run: sidebar.toggle, desktopOnly: true },
     { id: 'set-theme', group: 'settings', icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? t('Byt till mörkt tema', 'Switch to dark theme') : t('Byt till ljust tema', 'Switch to light theme'), keywords: 'tema theme mörkt ljust dark light', focus: 'return', run: toggleTheme },
+    ...accents.map((a) => ({
+      id: `accent-${a.id}`, group: 'settings', icon: 'palette',
+      label: `${t('Accentfärg', 'Accent colour')}: ${t(a.name)}`,
+      hint: accent === a.id ? t('Vald', 'Selected') : undefined,
+      keywords: 'accent färg colour color tema theme', focus: 'return', run: () => setAccent(a.id),
+    })),
     { id: 'set-lang', group: 'settings', icon: 'globe', label: lang === 'sv' ? 'Switch to English' : 'Byt till svenska', keywords: 'språk language svenska english', focus: 'return', run: toggleLang },
     { id: 'set-xray', group: 'settings', icon: 'scan', label: `${t('Röntgenläge', 'X-ray mode')}: ${onOff(xray)}`, hint: xray ? t('Stäng av', 'Turn off') : t('Slå på', 'Turn on'), keywords: 'röntgen xray x-ray struktur structure', focus: 'return', run: () => setXray(!xray) },
     { id: 'set-send', group: 'settings', icon: 'send', label: `${t('Skicka meddelande med', 'Send message with')}: ${sendKey === 'enter' ? 'Enter' : 'Ctrl/⌘ + Enter'}`, hint: `${t('Byt till', 'Switch to')} ${sendKey === 'enter' ? 'Ctrl/⌘ + Enter' : 'Enter'}`, keywords: 'skicka send enter kortkommando shortcut', focus: 'return', run: () => setSendKey(sendKey === 'enter' ? 'mod' : 'enter') },
