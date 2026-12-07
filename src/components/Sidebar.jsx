@@ -86,7 +86,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Sök', 'Search')}
+          placeholder={t('Sök i chattar', 'Search')}
           autoComplete="off"
         />
       </div>
