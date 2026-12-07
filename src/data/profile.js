@@ -10,7 +10,7 @@ export const profile = {
   },
   intro: {
     sv: 'Designar och bygger digitala tjänster som alla kan använda. Specialiserad på digital tillgänglighet (WCAG) och UX för AI – från användarbehov och Figma till React och TypeScript.',
-    en: 'Designing and building digital services that everyone can use. Specialised in digital accessibility (WCAG) and UX for AI – from user needs and Figma to React and TypeScript.',
+    en: 'I design and build digital services that everyone can use. Specialised in digital accessibility (WCAG) and UX for AI – from user needs and Figma to React and TypeScript.',
   },
   now: {
     sv: 'Just nu: frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb',
@@ -29,21 +29,21 @@ export const principles = [
     title: { sv: 'Tillgängligt först', en: 'Accessible first' },
     text: {
       sv: 'Tangentbord, fokus, skärmläsare och kontrast är inte extra – det är grunden. Granskar mot WCAG och rättar det jag hittar.',
-      en: 'Keyboard, focus, screen readers and contrast are not extras – they are the foundation. Auditing against WCAG and fixing what I find.',
+      en: 'Keyboard, focus, screen readers and contrast are not extras – they are the foundation. I audit against WCAG and fix what I find.',
     },
   },
   {
     title: { sv: 'Sedan enkelt', en: 'Then simple' },
     text: {
       sv: 'Ett komplext flöde ska kännas självklart. Utgår från användarnas behov och skalar bort allt som inte hjälper dem.',
-      en: 'A complex flow should feel obvious. Starting from user needs and stripping away everything that does not help them.',
+      en: 'A complex flow should feel obvious. I start from user needs and strip away everything that does not help them.',
     },
   },
   {
     title: { sv: 'Sedan effektivt', en: 'Then efficient' },
     text: {
       sv: 'Använder återanvändbara komponenter och AI-verktyg för snabba prototyper – men granskar alltid resultatet kritiskt.',
-      en: 'Using reusable components and AI tools for fast prototypes – but always reviewing the result critically.',
+      en: 'I use reusable components and AI tools for fast prototypes – but always review the result critically.',
     },
   },
 ]
