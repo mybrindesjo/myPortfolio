@@ -302,6 +302,12 @@ test.describe('mobilens startsida (#80)', () => {
     // Samma +-meny på desktop och mobil; ingen separat Preferenser- eller bifoga-knapp (#94)
     await expect(page.locator('.prefs-btn, .attach-btn')).toHaveCount(0)
     const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    // Tabb följer den visuella ordningen: + till vänster om textfältet
+    await plus.focus()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#ask-input')).toBeFocused()
+    const [px, ix] = await Promise.all([plus.boundingBox(), page.locator('#ask-input').boundingBox()])
+    expect(px.x).toBeLessThan(ix.x)
     await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeHidden()
     await plus.click()
     await expect(plus).toHaveAttribute('aria-expanded', 'true')
