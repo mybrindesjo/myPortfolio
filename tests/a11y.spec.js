@@ -282,6 +282,16 @@ test.describe('guidad tur', () => {
     await expect(page.locator('.tour')).toHaveCount(0)
   })
 
+  test('pekar på knappen som visar sidopanelen när den är hopfälld', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Sidopanelen fälls bara ihop på desktop')
+    await page.evaluate(() => { localStorage.setItem('sidebar', 'collapsed'); localStorage.removeItem('tour') })
+    await page.reload()
+    await page.getByRole('dialog', { name: /Steg 1 av 3/ }).getByRole('button', { name: 'Nästa' }).click()
+    const step2 = page.getByRole('dialog', { name: /Steg 2 av 3/ })
+    await expect(step2).toContainText('Visa sidopanelen med den här knappen')
+    await expect(page.locator('[data-tour="expand"]')).toHaveAttribute('data-tour-target', '')
+  })
+
   test('är modal och får plats även vid 400 % zoom', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 256 })
     await firstVisit(page)
