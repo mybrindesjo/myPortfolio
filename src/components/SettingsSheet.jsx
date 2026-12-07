@@ -24,10 +24,15 @@ export default function SettingsSheet({ open, onClose }) {
     }
   }, [open])
 
-  // Stängd på något sätt (Esc, Stäng, klick bredvid): fokus tillbaka till fliken
+  // Stängd på något sätt (Esc, Stäng, klick bredvid): fokus tillbaka till fliken.
+  // Syns inte fliken längre (fönstret har blivit brett) går fokus till profilknappen eller sidan.
   const onDialogClose = () => {
     onClose()
-    setTimeout(() => returnTo.current?.isConnected && returnTo.current.focus(), 0)
+    setTimeout(() => {
+      const back = returnTo.current
+      if (back?.isConnected && back.offsetParent) back.focus()
+      else (document.querySelector('.profile-btn')?.offsetParent ? document.querySelector('.profile-btn') : document.getElementById('main'))?.focus()
+    }, 0)
   }
 
   const startTour = () => {

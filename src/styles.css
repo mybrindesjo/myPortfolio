@@ -1025,6 +1025,6 @@ a.side-action[aria-current] { background: var(--hover); }
 .settings-sheet-body { display: grid; gap: 0.25rem; padding: 0.2rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .settings-sheet[open] { animation: none; } }
-@media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; border-top-width: 3px; } }
 /* Där flikraden finns ligger inställningarna under fliken, inte i menyn */
 @media (max-width: 600px) { .sidebar-bottom { display: none; } }

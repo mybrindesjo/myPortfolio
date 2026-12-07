@@ -262,6 +262,12 @@ test.describe('mobilens startsida (#80)', () => {
     await tab.click()
     await sheet.getByText('Mörkt').click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    // Blir fönstret brett stängs bladet, och fokus hamnar på profilknappen i stället för på den dolda fliken
+    const size = page.viewportSize()
+    await page.setViewportSize({ width: 1200, height: size.height })
+    await expect(sheet).toBeHidden()
+    await expect(page.locator('.profile-btn')).toBeFocused()
+    await page.setViewportSize(size)
   })
 
   test('mobilmenyn har inga inställningar', async ({ page, isMobile }) => {

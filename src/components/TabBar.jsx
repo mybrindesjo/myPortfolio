@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
@@ -12,6 +12,14 @@ export default function TabBar() {
   const { ask } = useChat()
   const navigate = useNavigate()
   const [settings, setSettings] = useState(false)
+
+  // Flikraden finns bara upp till 600 px – blir fönstret bredare stängs bladet
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 600px)')
+    const onChange = () => { if (!mq.matches) setSettings(false) }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   // Projekt har ingen egen sida – fliken ställer frågan "Visa dina projekt" i chatten
   const showProjects = () => {
