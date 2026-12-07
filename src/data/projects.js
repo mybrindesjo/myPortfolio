@@ -24,14 +24,14 @@ export const projects = [
       sv: 'BuildBoard är ett interaktivt och responsivt webbverktyg som är designat för att stärka samarbete och självledarskap inom team. Syftet är att göra teamutveckling mer tillgänglig, engagerande och kontinuerlig – både digitalt och fysiskt.',
       en: 'BuildBoard is an interactive and responsive web tool designed to strengthen collaboration and self-leadership within teams. The purpose is to make team development more accessible, engaging and continuous – both digitally and physically.',
     },
-    tools: ['Figma', 'Wireframing', 'Prototyping', { sv: 'Användartester', en: 'Usability testing' }, { sv: 'Visuell design', en: 'Visual design' }],
+    tools: ['Figma', 'Wireframing', { sv: 'Prototyper', en: 'Prototyping' }, { sv: 'Användartester', en: 'Usability testing' }, { sv: 'Visuell design', en: 'Visual design' }],
     sections: [
       {
         title: { sv: 'Skiss och planering', en: 'Sketch and planning' },
         text: [
           {
-            sv: 'Arbetet inleddes med användartester och low-fidelity-skisser för att utforska idéer och förstå användarnas behov. Därefter togs mid-fidelity-skisser fram, som testades och itererades baserat på feedback. Processen avslutades med en hi-fi-prototyp i Figma.',
-            en: 'The work began with user tests and low-fidelity sketches to explore ideas and understand user needs. Mid-fidelity sketches were then developed, tested and iterated based on feedback. The process concluded with a hi-fi prototype in Figma.',
+            sv: 'Jag började med användartester och lo-fi-skisser för att utforska idéer och förstå användarnas behov. Sedan tog jag fram mid-fi-skisser som jag testade och förbättrade utifrån feedback. Till sist gjorde jag en hi-fi-prototyp i Figma.',
+            en: 'I started with user tests and lo-fi sketches to explore ideas and understand user needs. I then made mid-fi sketches, which I tested and improved based on feedback. Finally, I built a hi-fi prototype in Figma.',
           },
         ],
         images: ['BuildBoard/sketch.webp'],
@@ -40,8 +40,8 @@ export const projects = [
         title: { sv: 'Design', en: 'Design' },
         text: [
           {
-            sv: 'Ett färg- och typografi-moodboard för att hitta rätt känsla. Mjuka, stilrena färger och lättlästa typsnitt skapar en inbjudande och harmonisk känsla.',
-            en: 'A colour and typography mood board to find the right feel. Soft, clean colours and readable fonts create an inviting and harmonious feel.',
+            sv: 'Jag gjorde en moodboard för färg och typografi för att hitta rätt stämning. Mjuka, stilrena färger och lättlästa typsnitt ger ett inbjudande och harmoniskt intryck.',
+            en: 'I made a colour and typography mood board to find the right mood. Soft, clean colours and readable fonts give an inviting, harmonious impression.',
           },
         ],
         images: ['BuildBoard/color.webp'],
@@ -82,8 +82,8 @@ export const projects = [
         title: { sv: 'Skiss och planering', en: 'Sketch and planning' },
         text: [
           {
-            sv: 'Planeringen började med skisser i Figma för att få en överblick över hur appen skulle se ut. Därefter skapades wireframes för att planera layout och funktionalitet, med en enkel och tydlig navigering.',
-            en: 'Planning started with sketches in Figma to get an overview of how the app would look. Wireframes were then created to plan layout and functionality, with simple and clear navigation.',
+            sv: 'Vi började med skisser i Figma för att få en överblick över hur appen skulle se ut. Sedan gjorde vi wireframes för att planera layout och funktioner, med en enkel och tydlig navigering.',
+            en: 'We started with sketches in Figma to get an overview of how the app would look. We then made wireframes to plan layout and features, with simple, clear navigation.',
           },
         ],
         images: ['Stalltid/sketchmobile.webp', 'Stalltid/sketchdesktop.webp'],
@@ -92,8 +92,8 @@ export const projects = [
         title: { sv: 'Färg och typografi', en: 'Colour and typography' },
         text: [
           {
-            sv: 'Ett moodboard för att hitta rätt känsla. Mjuka, naturnära färger och lättlästa typsnitt skapar en inbjudande och harmonisk känsla.',
-            en: 'A mood board to find the right feel. Soft, nature-inspired colours and legible fonts create an inviting and harmonious feel.',
+            sv: 'Vi gjorde en moodboard för att hitta rätt stämning. Mjuka, naturnära färger och lättlästa typsnitt ger ett inbjudande och harmoniskt intryck.',
+            en: 'We made a mood board to find the right mood. Soft, nature-inspired colours and legible fonts give an inviting, harmonious impression.',
           },
         ],
         images: ['Stalltid/color.webp', 'Stalltid/typescript.webp'],
@@ -154,8 +154,8 @@ export const projects = [
       en: 'A sleek todo app built in React with a dark theme and responsive design.',
     },
     intro: {
-      sv: 'En stilren och användarvänlig todo-app i React, med fokus på enkelhet och en engagerande upplevelse. Appen har ett mörkt tema med blå, gröna och röda accentfärger.',
-      en: 'A sleek and user-friendly todo app built with React, focusing on simplicity and an engaging experience. The app has a dark theme with blue, green and red accent colours.',
+      sv: 'En stilren och användarvänlig todo-app som jag byggde i React, med fokus på enkelhet och en engagerande upplevelse. Appen har ett mörkt tema med blå, gröna och röda accentfärger.',
+      en: 'A sleek, user-friendly todo app I built with React, focusing on simplicity and an engaging experience. The app has a dark theme with blue, green and red accent colours.',
     },
     tools: ['React', 'JavaScript', 'HTML & CSS', 'WCAG', 'Netlify'],
     sections: [

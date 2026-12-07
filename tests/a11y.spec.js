@@ -68,8 +68,8 @@ test('berättelsen från stallet nås från presentationen', async ({ page }) =>
 
 test('stämningsbilder visas under svaren som dekorativa och märkta som AI', async ({ page }) => {
   for (const [question, count] of [
-    ['Vad har hästar med UX att göra?', 1], ['Hur arbetar hon med tillgänglighet?', 2], ['Vad är UX för AI?', 2],
-    ['Vad har hon gjort på Jordbruksverket?', 1], ['Vilka tekniker kan hon?', 2], ['Var har hon jobbat och studerat?', 1],
+    ['Vad har hästar med UX att göra?', 1], ['Hur arbetar du med tillgänglighet?', 2], ['Vad är UX för AI?', 2],
+    ['Vad har du gjort på Jordbruksverket?', 1], ['Vilka tekniker kan du?', 2], ['Var har du jobbat och studerat?', 1],
     ['Matcha mot en jobbannons', 1], ['Hur är sidan byggd?', 1],
   ]) {
     await ask(page, question)
@@ -175,7 +175,7 @@ test('preferenser', async ({ page }) => {
 })
 
 test('projekt i canvas', async ({ page }) => {
-  await ask(page, 'Visa hennes projekt')
+  await ask(page, 'Visa dina projekt')
   await page.locator('.attachment').first().click()
   await expect(page.locator('#canvas-title')).toBeFocused()
   await audit(page, 'canvas')
@@ -184,7 +184,7 @@ test('projekt i canvas', async ({ page }) => {
 })
 
 test('skolprojekten är märkta på korten och i projektet, på båda språken', async ({ page }) => {
-  await ask(page, 'Visa hennes projekt')
+  await ask(page, 'Visa dina projekt')
   const cards = page.locator('.attachment')
   await expect(cards).toHaveCount(4)
   for (const card of await cards.all()) {
@@ -204,7 +204,7 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   await page.setViewportSize({ width: 320, height: 640 })
   await page.evaluate(() => localStorage.setItem('language', 'en'))
   await page.reload()
-  await ask(page, 'Show her projects')
+  await ask(page, 'Show your projects')
   const labels = page.locator('.attachment-context')
   await expect(labels).toHaveCount(4)
   for (const label of await labels.all()) {
@@ -435,7 +435,7 @@ test.describe('tangentbord', () => {
     await expect(palette.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(palette).toBeHidden()
-    await expect(page.locator('.chat-title')).toHaveText('Vem är My?')
+    await expect(page.locator('.chat-title')).toHaveText('Vem är du?')
     await expect(input).toBeFocused()
   })
 
@@ -475,8 +475,8 @@ test('kommandopaletten fungerar på mobil via knappen', async ({ page }) => {
   await palette.getByRole('button', { name: 'Stäng' }).click()
   await expect(palette).toBeHidden()
   await page.getByRole('button', { name: 'Sök och kommandon' }).click()
-  await palette.getByRole('option', { name: 'Visa hennes projekt' }).click()
+  await palette.getByRole('option', { name: 'Visa dina projekt' }).click()
   await expect(palette).toBeHidden()
-  await expect(page.locator('.chat-title')).toHaveText('Visa hennes projekt')
+  await expect(page.locator('.chat-title')).toHaveText('Visa dina projekt')
   await audit(page, 'efter kommandopaletten')
 })

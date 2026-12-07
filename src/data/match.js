@@ -21,14 +21,14 @@ const competences = [
     id: 'figma',
     label: { sv: 'Figma', en: 'Figma' },
     keywords: ['figma'],
-    evidence: { sv: 'Figma i alla designprojekt, även Figma Make. Ragnars nya gränssnitt designades i Figma.', en: 'Figma in every design project, including Figma Make. Ragnar’s new interface was designed in Figma.' },
+    evidence: { sv: 'Figma i alla designprojekt, även Figma Make. Jag designade Ragnars nya gränssnitt i Figma.', en: 'Figma in every design project, including Figma Make. I designed Ragnar’s new interface in Figma.' },
     link: { project: 'stalltid' },
   },
   {
     id: 'designsystem',
     label: { sv: 'Designsystem', en: 'Design systems' },
     keywords: ['designsystem', 'design system', 'komponentbibliotek', 'component librar'],
-    evidence: { sv: 'Designsystem finns bland hennes kompetenser. Ragnar fick en enhetlig komponentstruktur.', en: 'Design systems are among her skills. Ragnar got a consistent component structure.' },
+    evidence: { sv: 'Designsystem finns bland mina kompetenser. Jag gav Ragnar en enhetlig komponentstruktur.', en: 'Design systems are among my skills. I gave Ragnar a consistent component structure.' },
     link: { topic: 'skills' },
   },
   {
@@ -63,7 +63,7 @@ const competences = [
     id: 'web',
     label: { sv: 'HTML, CSS och JavaScript', en: 'HTML, CSS and JavaScript' },
     keywords: ['html', 'css', 'javascript', 'js', 'frontend', 'front-end', 'webbutveckl', 'web develop'],
-    evidence: { sv: 'Grunden i alla hennes utvecklingsprojekt, från första portfolion till Ragnar.', en: 'The foundation of all her development projects, from her first portfolio to Ragnar.' },
+    evidence: { sv: 'Grunden i alla mina utvecklingsprojekt, från min första portfolio till Ragnar.', en: 'The foundation of all my development projects, from my first portfolio to Ragnar.' },
     link: { project: 'first-portfolio' },
   },
   {
@@ -77,28 +77,28 @@ const competences = [
     id: 'tailwind',
     label: { sv: 'Tailwind', en: 'Tailwind' },
     keywords: ['tailwind'],
-    evidence: { sv: 'Tailwind finns bland hennes frontendkompetenser.', en: 'Tailwind is among her frontend skills.' },
+    evidence: { sv: 'Tailwind finns bland mina frontendkompetenser.', en: 'Tailwind is among my frontend skills.' },
     link: { topic: 'skills' },
   },
   {
     id: 'reactnative',
     label: { sv: 'React Native', en: 'React Native' },
     keywords: ['react native'],
-    evidence: { sv: 'React Native finns bland hennes frontendkompetenser.', en: 'React Native is among her frontend skills.' },
+    evidence: { sv: 'React Native finns bland mina frontendkompetenser.', en: 'React Native is among my frontend skills.' },
     link: { topic: 'skills' },
   },
   {
     id: 'node',
     label: { sv: 'Node.js', en: 'Node.js' },
     keywords: ['node.js', 'nodejs', 'node'],
-    evidence: { sv: 'Node.js finns bland hennes kompetenser.', en: 'Node.js is among her skills.' },
+    evidence: { sv: 'Node.js finns bland mina kompetenser.', en: 'Node.js is among my skills.' },
     link: { topic: 'skills' },
   },
   {
     id: 'api',
     label: { sv: 'API-integration', en: 'API integration' },
     keywords: ['api', 'rest-api', 'rest api', 'restful', 'graphql'],
-    evidence: { sv: 'API-integration finns bland hennes kompetenser och i Ragnar-caset.', en: 'API integration is among her skills and part of the Ragnar case.' },
+    evidence: { sv: 'API-integration finns bland mina kompetenser och i Ragnar-caset.', en: 'API integration is among my skills and part of the Ragnar case.' },
     link: { topic: 'ragnar' },
   },
   {
@@ -126,7 +126,7 @@ const competences = [
     id: 'public',
     label: { sv: 'Offentlig sektor', en: 'Public sector' },
     keywords: ['offentlig', 'myndighet', 'public sector', 'government', 'kommunal', 'kommunen', 'kommuner', 'regionen', 'region '],
-    evidence: { sv: 'Arbetar på en statlig myndighet, Jordbruksverket.', en: 'Works at a government agency, the Swedish Board of Agriculture.' },
+    evidence: { sv: 'Jag arbetar på en statlig myndighet, Jordbruksverket.', en: 'I work at a government agency, the Swedish Board of Agriculture.' },
     link: { topic: 'experience' },
   },
   {
@@ -141,7 +141,7 @@ const competences = [
     partial: true,
     label: { sv: 'DevOps och säkerhet', en: 'DevOps and security' },
     keywords: ['devsecops', 'devops', 'ci/cd', 'säkerhet', 'security'],
-    evidence: { sv: 'Läser DevSecOps med säkerhetsinriktning på halvfart.', en: 'Studying DevSecOps with a security focus part-time.' },
+    evidence: { sv: 'Jag läser DevSecOps med säkerhetsinriktning på halvfart.', en: 'I’m studying DevSecOps with a security focus part-time.' },
     link: { topic: 'experience' },
   },
   {
@@ -179,13 +179,14 @@ export function analyzeJobAd(text) {
   const senior = /senior|\b([3-9]|1\d)\+?\s*(års|år |years)/i.test(text)
   const full = found.filter((c) => !c.partial).length
   const partial = found.filter((c) => c.partial).length
+  const total = found.length + missing.length
 
   const answer = {
     sv: found.length
-      ? `Jag hittade ${found.length + missing.length} kompetenser i annonsen. My har erfarenhet av ${full}${partial ? `, delvis av ${partial}` : ''}${missing.length ? ` och ${missing.length} nämns inte i hennes CV` : ''}. Här är genomgången – jämförelsen görs i din webbläsare och inget skickas eller sparas.`
+      ? `Jag hittade ${total} ${total === 1 ? 'kompetens' : 'kompetenser'} i annonsen. Jag har erfarenhet av ${full} av dem${partial ? ` och delvis av ${partial}` : ''}.${missing.length ? ` ${missing.length} av dem nämns inte i mitt CV.` : ''} Här är genomgången – jämförelsen görs i din webbläsare och inget skickas eller sparas.`
       : 'Jag hittade inga tydliga kompetenskrav i texten. Prova att klistra in hela annonsen, gärna med avsnitten om krav och meriter.',
     en: found.length
-      ? `I found ${found.length + missing.length} skills in the job ad. My has experience of ${full}${partial ? `, partly of ${partial}` : ''}${missing.length ? ` and ${missing.length} are not mentioned in her CV` : ''}. Here is the breakdown – the comparison runs in your browser and nothing is sent or stored.`
+      ? `I found ${total} ${total === 1 ? 'skill' : 'skills'} in the job ad. I have experience of ${full} of them${partial ? ` and partial experience of ${partial}` : ''}.${missing.length ? ` My CV doesn’t mention ${missing.length} of them.` : ''} Here is the breakdown – the comparison runs in your browser and nothing is sent or stored.`
       : 'I couldn’t find any clear skill requirements in the text. Try pasting the whole job ad, including the requirements section.',
   }
 

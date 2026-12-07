@@ -104,7 +104,7 @@ export default function Composer({ inputRef }) {
             ))}
           </ul>
         )}
-        <label htmlFor="ask-input" className="sr-only">{t('Skriv ett meddelande till My-assistenten', 'Write a message to the My assistant')}</label>
+        <label htmlFor="ask-input" className="sr-only">{t('Fråga mig vad som helst – meddelande till My Brindesjö', 'Ask me anything – message to My Brindesjö')}</label>
         <textarea
           id="ask-input"
           ref={inputRef}
@@ -116,7 +116,7 @@ export default function Composer({ inputRef }) {
             const mod = e.ctrlKey || e.metaKey
             if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
-          placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga vad som helst om My', 'Ask anything about My')}
+          placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
           aria-describedby="composer-hint"
           maxLength={8000}
         />

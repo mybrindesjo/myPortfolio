@@ -33,7 +33,7 @@ export default function Conversation({ onAsk }) {
 
   return (
     <div className="conversation">
-      <h1 className="sr-only">{t('Samtal med My-assistenten', 'Conversation with the My assistant')}</h1>
+      <h1 className="sr-only">{t('Samtal med My Brindesjö', 'Conversation with My Brindesjö')}</h1>
       <div className="sr-only" aria-live="polite">{announce}</div>
       {messages.map((m) => (
         <Message key={m.id} m={m} isLast={m === last} ref={m === last ? lastRef : null} onAsk={onAsk} />

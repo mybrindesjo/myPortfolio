@@ -46,7 +46,7 @@ function Case() {
       <ol>
         {featured.steps.map((s, i) => <li key={i}>{t(s)}</li>)}
       </ol>
-      <p><strong>{t('Det här gjorde hon:', 'What she did:')}</strong></p>
+      <p><strong>{t('Det här gjorde jag:', 'What I did:')}</strong></p>
       <ul>
         {featured.points.map((p, i) => <li key={i}>{t(p)}</li>)}
       </ul>
@@ -240,7 +240,7 @@ function Match({ data }) {
               <tr key={g}>
                 <th scope="row">{g}</th>
                 <td className="nowrap"><span className="badge is-gap"><Icon name="close" size={14} />{t('Saknas', 'Missing')}</span></td>
-                <td className="muted">{t('Nämns inte i Mys CV.', 'Not mentioned in My’s CV.')}</td>
+                <td className="muted">{t('Nämns inte i mitt CV.', 'Not mentioned in my CV.')}</td>
               </tr>
             ))}
           </tbody>
@@ -249,13 +249,13 @@ function Match({ data }) {
       {data.senior && (
         <p className="tip">
           <Icon name="info" size={16} />
-          <span>{t('Annonsen verkar efterfråga flera års erfarenhet. My tog examen 2026 och har arbetat som UX/UI-designer och frontendutvecklare sedan november 2025.', 'The ad seems to ask for several years of experience. My graduated in 2026 and has worked as a UX/UI designer and frontend developer since November 2025.')}</span>
+          <span>{t('Annonsen verkar efterfråga flera års erfarenhet. Jag tog examen 2026 och har arbetat som UX/UI-designer och frontendutvecklare sedan november 2025.', 'The ad seems to ask for several years of experience. I graduated in 2026 and have worked as a UX/UI designer and frontend developer since November 2025.')}</span>
         </p>
       )}
       <p>
         {t('Låter det intressant?', 'Sounds interesting?')}{' '}
-        <a href="mailto:my.brindesjo@gmail.com">{t('Mejla My', 'Email My')}</a>
-        {t(' – hon berättar gärna mer.', ' – she’s happy to tell you more.')}
+        <a href="mailto:my.brindesjo@gmail.com">{t('Mejla mig', 'Email me')}</a>
+        {t(' – jag berättar gärna mer.', ' – I’m happy to tell you more.')}
       </p>
     </>
   )

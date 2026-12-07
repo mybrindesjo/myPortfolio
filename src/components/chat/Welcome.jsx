@@ -12,7 +12,7 @@ export default function Welcome({ onAsk }) {
     <div className="welcome">
       <span className="welcome-mark" aria-hidden="true"><Icon name="star" size={22} /></span>
       {agent !== 'general' && <p className="welcome-agent">{t('Agent:', 'Agent:')} {t(a.name)}</p>}
-      <h1>{t('Vad vill du veta om My?', 'What would you like to know about My?')}</h1>
+      <h1>{t('Vad vill du veta om mig?', 'What would you like to know about me?')}</h1>
       <p className="welcome-intro">{t(a.intro)}</p>
       <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
       <ul className="prompt-grid">
