@@ -5,6 +5,15 @@ const stalltidFigma = 'https://www.figma.com/proto/1mlhuHdmKI0ZTOGpLe5vM3/Stallt
 const stalltidFinal = 'https://www.figma.com/proto/8mIqncMmlUloP5YrlgQa56/Projekt%3A-Stalltid'
 // Märkning för projekten som gjordes under utbildningen
 const school = { sv: 'Skolprojekt · Chas Academy', en: 'School project · Chas Academy' }
+// Färggrupper som återkommer i flera projekt
+const c = (hex, sv, en) => ({ hex, name: { sv, en } })
+const brand = { sv: 'Varumärkesfärger', en: 'Brand colours' }
+const info = { sv: 'Informationsfärger', en: 'Information colours' }
+const neutral = (dark) => ({
+  name: { sv: 'Neutrala färger', en: 'Neutral colours' },
+  colors: [c(dark, 'Svart', 'Black'), c('#969696', 'Grå', 'Grey'), c('#FFFFFF', 'Vit', 'White')],
+})
+
 const range = (folder, from, to, ext = 'webp') =>
   Array.from({ length: to - from + 1 }, (_, i) => `${folder}/photo${from + i}.${ext}`)
 
@@ -44,7 +53,11 @@ export const projects = [
             en: 'I made a colour and typography mood board to find the right mood. Soft, clean colours and readable fonts give an inviting, harmonious impression.',
           },
         ],
-        images: ['BuildBoard/color.webp'],
+        palette: [
+          { name: brand, colors: [c('#AD45D3', 'Lila', 'Purple'), c('#B3B9CC', 'Blågrå', 'Blue-grey'), c('#2D2F3D', 'Mörkblå', 'Dark blue')] },
+          neutral('#1C1C1E'),
+          { name: info, colors: [c('#D1424E', 'Röd', 'Red'), c('#E3C542', 'Gul', 'Yellow'), c('#58C045', 'Grön', 'Green'), c('#396AF6', 'Blå', 'Blue')] },
+        ],
       },
       {
         title: { sv: 'Prototyp', en: 'Prototype' },
@@ -96,7 +109,12 @@ export const projects = [
             en: 'We made a mood board to find the right mood. Soft, nature-inspired colours and legible fonts give an inviting, harmonious impression.',
           },
         ],
-        images: ['Stalltid/color.webp', 'Stalltid/typescript.webp'],
+        palette: [
+          { name: brand, colors: [c('#527C57', 'Mossgrön', 'Moss green'), c('#E5C344', 'Gul', 'Yellow'), c('#B58760', 'Brun', 'Brown'), c('#B7A98D', 'Beige', 'Beige')] },
+          neutral('#1B1A1D'),
+          { name: info, colors: [c('#D1434C', 'Röd', 'Red'), c('#EE883F', 'Orange', 'Orange'), c('#59C145', 'Grön', 'Green'), c('#3868F7', 'Blå', 'Blue')] },
+        ],
+        images: ['Stalltid/typescript.webp'],
       },
       {
         title: { sv: 'Tema: vit och blå', en: 'Theme: white and blue' },
@@ -167,7 +185,10 @@ export const projects = [
             en: 'Blue represents focus and reliability, green signals confirmation, while red clearly marks actions such as deleting tasks. Thanks to the responsive design, the app works just as well on mobile as on desktop.',
           },
         ],
-        images: ['TodoApp/color.webp'],
+        palette: [
+          neutral('#1B1A1D'),
+          { name: info, colors: [c('#D34150', 'Röd', 'Red'), c('#59C243', 'Grön', 'Green'), c('#386AF7', 'Blå', 'Blue')] },
+        ],
       },
       {
         title: { sv: 'Resultat', en: 'Result' },
@@ -202,7 +223,11 @@ export const projects = [
             en: 'Green symbolises nature and balance, white stands for simplicity and clarity, and orange adds energy and warmth. The images reflect my bubbly personality and passion for horses.',
           },
         ],
-        images: ['FirstPortfolio/color.webp'],
+        palette: [
+          { name: brand, colors: [c('#173B0B', 'Mörkgrön', 'Dark green'), c('#E16734', 'Orange', 'Orange')] },
+          neutral('#1B1A1D'),
+          { name: info, colors: [c('#366AF5', 'Blå', 'Blue')] },
+        ],
       },
       {
         title: { sv: 'Resultat', en: 'Result' },

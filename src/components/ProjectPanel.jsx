@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { img, useSettings } from '../context/settings.jsx'
 import { projects } from '../data/projects.js'
 import Gallery from './Gallery.jsx'
+import Palette from './Palette.jsx'
 import Icon from './Icon.jsx'
 import { focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
@@ -76,7 +77,8 @@ export default function ProjectPanel({ slug }) {
                     ))}
                   </div>
                 )}
-                <Gallery images={s.images} alt={`${project.name}: ${t(s.title)}`} />
+                <Palette groups={s.palette} />
+                {s.images?.length > 0 && <Gallery images={s.images} alt={`${project.name}: ${t(s.title)}`} />}
               </section>
             ))}
 
