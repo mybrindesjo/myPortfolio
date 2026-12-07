@@ -12,7 +12,7 @@ export default function Welcome({ onAsk }) {
   const a = agentById[agent]
   return (
     <div className="welcome">
-      <span className="welcome-mark" aria-hidden="true"><Icon name="star" size={22} /></span>
+      {/* Samma logga på desktop och mobil (#99) */}
       <span className="welcome-logo" aria-hidden="true"><Logo size={44} /></span>
       {agent !== 'general' && <p className="welcome-agent">{t('Agent:', 'Agent:')} {t(a.name)}</p>}
       <h1>{t('Vad vill du veta om mig?', 'What would you like to know about me?')}</h1>
