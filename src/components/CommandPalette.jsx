@@ -56,7 +56,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     ...accents.map((a) => ({
       id: `accent-${a.id}`, group: 'settings', icon: 'palette',
       label: `${t('Accentfärg', 'Accent colour')}: ${t(a.name)}`,
-      hint: accent === a.id ? t('Vald', 'Selected') : undefined,
+      hint: accent === a.id ? t('Används nu', 'In use') : undefined,
       keywords: 'accent färg colour color tema theme', focus: 'return', run: () => setAccent(a.id),
     })),
     { id: 'set-lang', group: 'settings', icon: 'globe', label: lang === 'sv' ? 'Switch to English' : 'Byt till svenska', keywords: 'språk language svenska english', focus: 'return', run: toggleLang },

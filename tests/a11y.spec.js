@@ -84,6 +84,17 @@ test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobi
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#6c3f68')
 })
 
+test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mobilmenyn testas för sig')
+  await page.setViewportSize({ width: 1024, height: 500 })
+  await page.locator('.profile-btn').click()
+  const first = page.getByRole('radio', { name: 'Ljust' })
+  await first.focus()
+  const box = await page.locator('label', { has: first }).boundingBox()
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  await expect(page.locator('#settings')).toBeInViewport()
+})
+
 test('accentfärgen går att byta från kommandopaletten', async ({ page, isMobile }) => {
   test.skip(isMobile, 'kortkommandot testas på desktop')
   await page.locator('#ask-input').focus()
