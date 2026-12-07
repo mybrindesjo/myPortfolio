@@ -199,6 +199,16 @@ function ProfileMenu({ onClose }) {
 
   return (
     <div className="sidebar-bottom" ref={ref}>
+      <button className="profile-btn" aria-expanded={open} aria-controls="settings" onClick={() => setOpen((v) => !v)}>
+        <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
+        <span className="profile-text">
+          <span className="profile-name">My Brindesjö</span>
+          <span className="profile-role">UX/UI · Frontend · WCAG</span>
+        </span>
+        <Icon name="settings" size={17} />
+        <span className="sr-only">– {t('inställningar', 'settings')}</span>
+      </button>
+      {/* Menyn står efter knappen i koden, så att Tabb från knappen leder in i den. Den visas ändå ovanför (position: absolute). */}
       {open && (
         <div id="settings" className="settings-pop">
           <fieldset>
@@ -235,15 +245,6 @@ function ProfileMenu({ onClose }) {
           </button>
         </div>
       )}
-      <button className="profile-btn" aria-expanded={open} aria-controls="settings" onClick={() => setOpen((v) => !v)}>
-        <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
-        <span className="profile-text">
-          <span className="profile-name">My Brindesjö</span>
-          <span className="profile-role">UX/UI · Frontend · WCAG</span>
-        </span>
-        <Icon name="settings" size={17} />
-        <span className="sr-only">– {t('inställningar', 'settings')}</span>
-      </button>
     </div>
   )
 }
