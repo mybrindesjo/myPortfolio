@@ -416,7 +416,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose .lessons p { margin: 0 0 0.3rem; }
 .prose .lessons p:last-child { margin: 0; }
 .prose blockquote { margin: 0.25rem 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--accent); }
-.prose blockquote p { margin-bottom: 0.25rem; }
+.prose blockquote p { margin-bottom: 0.25rem; font-style: italic; } /* citattexten kursiv, källraden under i vanlig stil */
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
@@ -750,22 +750,26 @@ main { flex: 1; display: flex; flex-direction: column; }
 [data-keyboard-only] .xray-panel { cursor: auto; }
 
 /* ---------- Källor ---------- */
-.sources { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; margin: 0.25rem 0 0.6rem; }
-.sources-title { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-.sources ol { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+/* Minimalistiskt (#92): en rad dämpad text, inga ramar eller brickor – svaret ska läsas först */
+.sources { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.6rem; margin: 0.25rem 0 0.6rem; font-size: 0.8rem; }
+.sources-title { font-weight: 600; color: var(--muted); }
+.sources ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+.sources li { display: inline-flex; align-items: center; }
+.sources li:not(:last-child)::after { content: '·'; content: '·' / ''; padding-inline: 0.45rem; color: var(--muted); }
 .source {
-  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 28px; padding: 0 0.6rem 0 0.3rem;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
-  color: var(--text); font-size: 0.8rem; text-decoration: none; transition: border-color 0.15s, background 0.15s;
+  display: inline-flex; align-items: center; gap: 0.3rem; min-height: 24px; padding: 0; border-radius: 4px;
+  background: none; color: var(--muted); font: inherit; text-decoration: none; text-underline-offset: 3px;
 }
-.source svg { color: var(--muted); }
-a.source:hover, button.source:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.source.is-static { color: var(--muted); }
-.source-num {
-  display: grid; place-items: center; min-width: 19px; height: 19px; border-radius: 999px;
-  background: var(--soft); color: var(--muted); font-size: 0.72rem; font-weight: 650; font-variant-numeric: tabular-nums;
+.source svg { flex: none; }
+/* Klickbara källor har en diskret understrykning hela tiden (syns även utan hover, t.ex. på pekskärm) */
+a.source, button.source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a.source:hover, button.source:hover:not(:disabled), .source:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+button.source:disabled { text-decoration: none; }
+button.source:disabled { opacity: 0.6; cursor: default; }
+@media (forced-colors: active) {
+  a.source, button.source { text-decoration-color: currentColor; }
+  button.source:disabled { color: GrayText; }
 }
-button.source:disabled { opacity: 0.6; }
 
 /* ---------- Agenter ---------- */
 .page { width: min(100% - 2rem, var(--thread)); margin-inline: auto; padding: 2rem 0 4rem; }

@@ -313,6 +313,28 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
   }
 })
 
+test('källorna är en enkel textrad med tillräckligt stora klickytor', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const list = page.getByRole('list', { name: 'Källor till svaret' }).first()
+  await expect(list.getByRole('listitem')).not.toHaveCount(0)
+  for (const src of await list.locator('.source').all()) {
+    const style = await src.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { border: cs.borderTopWidth, bg: cs.backgroundColor }
+    })
+    expect(style.border).toBe('0px')
+    expect(style.bg).toBe('rgba(0, 0, 0, 0)')
+    const box = await src.boundingBox()
+    expect(box.height, 'klickytan är minst 24 px hög (2.5.8)').toBeGreaterThanOrEqual(24)
+  }
+  // Skiljetecknet läses inte upp, och namnen får inget blanksteg före kommat
+  const first = list.locator('.source').first()
+  await expect(first).toHaveAccessibleName(/^CV, /)
+  await expect(first).not.toHaveAccessibleName(/·/)
+  // Klickbara källor är understrukna även utan hover
+  expect(await first.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('underline')
+})
+
 for (const [width, height] of [[740, 360], [900, 400]]) {
   test(`kompakt skrivfält i lågt fönster ${width}×${height}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'fönsterstorleken sätts i testet')
