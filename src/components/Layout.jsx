@@ -146,7 +146,7 @@ export default function Layout() {
 
       {/* Projektpanelen täcker hela bredden på mobil, även menyknappen, så menyn kan inte ligga över den */}
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
-      {xray && <XRay />}
+      {xray && <XRay inert={modal} />}
       <Tour collapsed={collapsed} />
       <CommandPalette
         open={palette}

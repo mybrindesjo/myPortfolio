@@ -87,7 +87,8 @@ const SIMS = [
   { id: 'contrast', label: { sv: 'Låg kontrast (t.ex. starr eller solljus)', en: 'Low contrast (e.g. cataracts or sunlight)' } },
 ]
 
-export default function XRay() {
+// inert: när mobilmenyn är öppen ligger panelen bakom menyn och ska inte gå att nå
+export default function XRay({ inert }) {
   const { t, lang, setXray } = useSettings()
   const [layers, setLayers] = useState({ landmark: true, heading: true, focus: true, image: false })
   const [sim, setSim] = useState('none')
@@ -139,7 +140,7 @@ export default function XRay() {
     return () => { delete root.dataset.keyboardOnly }
   }, [keyboardOnly])
 
-  const reader = useReader({ lang, exclude: [layerRef, panelRef] })
+  const reader = useReader({ lang, exclude: [layerRef, panelRef], paused: inert })
 
   // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
   useEscape(() => setXray(false), true, { ignore: 'dialog[open], [aria-expanded="true"]:not(.xray-min)' })
@@ -178,7 +179,7 @@ export default function XRay() {
         ))}
       </svg>
 
-      <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title">
+      <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title" inert={inert}>
         <div className="xray-head">
           <h2 id="xray-title"><Icon name="scan" size={17} /> {t('Röntgenläge', 'X-ray mode')}</h2>
           <button className="icon-btn xray-min" onClick={() => setMinimized((v) => !v)} aria-expanded={!minimized} aria-controls="xray-body" title={minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}>
@@ -250,7 +251,7 @@ export default function XRay() {
 }
 
 // Läser upp sidan del för del, med markering av det som läses
-function useReader({ lang, exclude }) {
+function useReader({ lang, exclude, paused }) {
   const [items, setItems] = useState([])
   const [index, setIndex] = useState(-1)
   const [playing, setPlaying] = useState(false)
@@ -305,6 +306,12 @@ function useReader({ lang, exclude }) {
     const i = Math.max(0, Math.min(list.length - 1, index + d))
     go(i, list, playRef.current)
   }
+
+  // Pausa när panelen blir inert (mobilmenyn öppnas): rösten ska inte läsa sidan bakom menyn.
+  // Platsen sparas, så Fortsätt går vidare därifrån när menyn har stängts.
+  useEffect(() => {
+    if (paused && playRef.current) { playRef.current = false; setPlaying(false); stopSpeech() }
+  }, [paused]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Stoppa uppläsningen när röntgenläget stängs; rita om markeringen vid scroll
   useEffect(() => {
