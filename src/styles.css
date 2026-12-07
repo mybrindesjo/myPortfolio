@@ -834,7 +834,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .share-label, .prefs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
-  .kbd-hint { display: none; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
 }
@@ -934,7 +933,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .tabbar, .welcome-logo { display: none; }
 @media (max-width: 600px) {
   :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
-  html { scroll-padding-top: 80px; scroll-padding-bottom: calc(var(--tabbar) + 7.5rem); }
+  html { scroll-padding-top: 80px; }
 
   /* Runda, flytande knappar upptill i stället för en list */
   .topbar { height: 68px; padding-inline: 0.9rem; gap: 0.5rem; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
@@ -967,19 +966,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .prompt-title { font-size: 0.88rem; }
   .prompt-blurb { display: none; }
 
-  /* Skrivfältet i en rad: bifoga och preferenser till vänster, mikrofon och skicka till höger */
-  .composer-wrap { bottom: var(--tabbar); padding-bottom: 0.4rem; }
-  .composer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.1rem; padding: 0.3rem; border-radius: 999px; }
-  .composer:has(.file-list) { border-radius: var(--r-lg); }
-  .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
-  .composer-bar { display: contents; }
-  .composer-bar .prefs { order: -1; }
-  .composer textarea { flex: 1; width: auto; min-width: 0; padding: 0.45rem 0.35rem; }
-  .composer-bar .spacer { display: none; }
-  .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
-  .tokenbar { display: none; }
-  .disclaimer { margin-top: 0.35rem; }
-
   /* Flikrad längst ner */
   main { padding-bottom: var(--tabbar); }
   .tabbar {
@@ -996,7 +982,31 @@ a.side-action[aria-current] { background: var(--hover); }
   .tab[aria-current='page'] { color: var(--accent); font-weight: 650; }
   .tab[aria-current='page'] span { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
-@media (max-width: 600px) and (forced-colors: active) {
+/* Kompakt skrivfält i en rad: på mobil och i låga fönster, t.ex. mobilen på tvären (#82).
+   Flikraden finns bara på smal mobil; i låga fönster skulle den ta för mycket av höjden. */
+@media (max-width: 600px), (max-height: 500px) {
+  html { scroll-padding-bottom: calc(var(--tabbar, 0px) + 7.5rem); }
+  .kbd-hint { display: none; }
+  /* Skrivfältet i en rad: bifoga och preferenser till vänster, mikrofon och skicka till höger */
+  .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
+  .composer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.1rem; padding: 0.3rem; border-radius: 999px; }
+  .composer:has(.file-list) { border-radius: var(--r-lg); }
+  .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
+  .composer-bar { display: contents; }
+  .composer-bar .prefs { order: -1; }
+  .composer textarea { flex: 1; width: auto; min-width: 0; padding: 0.45rem 0.35rem; }
+  .composer-bar .spacer { display: none; }
+  .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
+  .tokenbar { display: none; }
+  .disclaimer { margin-top: 0.35rem; }
+}
+/* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt,
+   och menyerna ovanför det scrollar i stället för att hamna under toppraden */
+@media (max-height: 500px) {
+  .composer textarea { max-height: 20dvh; }
+  .composer-bar .prefs-panel, .plus-menu { max-height: calc(100dvh - var(--topbar) - 7rem); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 600px) and (forced-colors: active), (max-height: 500px) and (forced-colors: active) {
   .plus-dot { forced-color-adjust: none; background: CanvasText; }
 }
 
@@ -1005,6 +1015,8 @@ a.side-action[aria-current] { background: var(--hover); }
 @media (max-width: 600px) {
   .intro-long { display: none; }
   .intro-short { display: inline; }
+}
+@media (max-width: 600px), (max-height: 500px) {
   .composer-bar .attach-btn, .composer-bar .prefs-btn { display: none; }
   .plus { display: block; position: relative; order: -1; }
   .plus-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border: 1.5px solid var(--surface); box-sizing: content-box; border-radius: 50%; background: var(--accent); }
