@@ -27,7 +27,8 @@ const groupNames = {
   older: { sv: 'Äldre', en: 'Older' },
 }
 
-export default function Sidebar({ open, onClose, onCollapse }) {
+// onClose: stäng mobilmenyn (t.ex. när en länk väljs). onDismiss: stäng och lämna fokus på menyknappen.
+export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
   const { t } = useSettings()
   const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
@@ -73,7 +74,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
           <Icon name="panel" />
         </button>
-        <button className="icon-btn mobile-only" onClick={onClose}>
+        <button className="icon-btn mobile-only" onClick={onDismiss}>
           <span className="sr-only">{t('Stäng meny', 'Close menu')}</span>
           <Icon name="close" />
         </button>
