@@ -1021,6 +1021,8 @@ a.side-action[aria-current] { background: var(--hover); }
   .app.bars-hidden .topbar:not(:focus-within) { transform: translateY(-100%); }
   .app.bars-hidden .tabbar:not(:focus-within) { transform: translateY(100%); }
   .app.bars-hidden:not(:has(.tabbar:focus-within)) .composer-wrap { bottom: env(safe-area-inset-bottom); }
+  /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
+     vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
   .app-main::before {
     content: ''; position: fixed; inset: 0 0 auto; z-index: 31; height: env(safe-area-inset-top);
     background: var(--bg); pointer-events: none;
@@ -1045,7 +1047,8 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer:has(.file-list) { border-radius: var(--r-lg); }
   .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
   .composer-bar { display: contents; }
-  .composer textarea { flex: 1; width: auto; min-width: 0; padding: 0.45rem 0.35rem; }
+  /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
+  .composer textarea { flex: 1; width: auto; min-width: 0; max-height: 25dvh; padding: 0.45rem 0.35rem; }
   .composer-bar .spacer { display: none; }
   .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
   .tokenbar { display: none; }

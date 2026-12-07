@@ -46,7 +46,8 @@ export default function Composer({ inputRef }) {
     const root = document.documentElement
     const ro = new ResizeObserver(() => root.style.setProperty('--composer-h', `${Math.ceil(el.offsetHeight)}px`))
     ro.observe(el)
-    return () => { ro.disconnect(); root.style.removeProperty('--composer-h') }
+    // Utan skrivfält (t.ex. Agenter) behövs ingen plats för det
+    return () => { ro.disconnect(); root.style.setProperty('--composer-h', '0px') }
   }, [])
 
   const focusPlus = () => plusRef.current?.querySelector('.plus-btn')?.focus()

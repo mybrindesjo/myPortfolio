@@ -344,7 +344,7 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
 
 test('fokus hamnar inte bakom ett skrivfält som har vuxit', async ({ page, isMobile }) => {
   // Lång text och två bifogade filer gör skrivfältet högre; scroll-padding följer med (#95)
-  const sizes = isMobile ? [null] : [null, { width: 740, height: 360 }]
+  const sizes = isMobile ? [null, { width: 320, height: 568 }] : [null, { width: 740, height: 360 }]
   for (const size of sizes) {
     if (size) await page.setViewportSize(size)
     await page.goto('./')
@@ -367,6 +367,14 @@ test('fokus hamnar inte bakom ett skrivfält som har vuxit', async ({ page, isMo
         return r.bottom > cover ? `${el.tagName}.${el.className} (${Math.round(r.bottom)} > ${Math.round(cover)})` : null
       })
       expect(hidden, `${size ? `${size.width}×${size.height}` : 'standard'}, Tabb ${i + 1}`).toBeNull()
+    }
+    // Knappen till senaste svaret ligger ovanför skrivfältet och nedanför toppraden
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const toBottom = page.locator('.to-bottom')
+    if (await toBottom.isVisible()) {
+      const [b, c, top] = await Promise.all([toBottom.boundingBox(), page.locator('.composer').boundingBox(), page.locator('.topbar').boundingBox()])
+      expect(b.y + b.height).toBeLessThanOrEqual(c.y)
+      expect(b.y).toBeGreaterThanOrEqual(top.y + top.height)
     }
   }
 })
