@@ -675,6 +675,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .palette-btn + .xray-btn { margin-left: 0.25rem; }
 .xray-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .xray { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+/* Öppen mobilmeny: panelen göms så att den inte täcker menyn (den är dessutom inert) */
+@media (max-width: 900px) { .app.menu-open .xray-panel { visibility: hidden; } }
 .xr { position: fixed; }
 .xr span {
   position: absolute; top: 0; left: 0; max-width: 260px; padding: 0.05rem 0.35rem; border-radius: 4px;

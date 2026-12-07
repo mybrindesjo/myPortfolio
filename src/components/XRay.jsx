@@ -87,7 +87,8 @@ const SIMS = [
   { id: 'contrast', label: { sv: 'Låg kontrast (t.ex. starr eller solljus)', en: 'Low contrast (e.g. cataracts or sunlight)' } },
 ]
 
-export default function XRay() {
+// inert: när mobilmenyn är öppen ligger panelen bakom menyn och ska inte gå att nå
+export default function XRay({ inert }) {
   const { t, lang, setXray } = useSettings()
   const [layers, setLayers] = useState({ landmark: true, heading: true, focus: true, image: false })
   const [sim, setSim] = useState('none')
@@ -178,7 +179,7 @@ export default function XRay() {
         ))}
       </svg>
 
-      <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title">
+      <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title" inert={inert}>
         <div className="xray-head">
           <h2 id="xray-title"><Icon name="scan" size={17} /> {t('Röntgenläge', 'X-ray mode')}</h2>
           <button className="icon-btn xray-min" onClick={() => setMinimized((v) => !v)} aria-expanded={!minimized} aria-controls="xray-body" title={minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}>
