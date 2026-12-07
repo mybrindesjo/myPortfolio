@@ -14,7 +14,7 @@ export const sources = {
     to: { topic: 'ragnar' },
   },
   story: {
-    label: { sv: 'Mys berättelse', en: 'My’s story' },
+    label: { sv: 'Min berättelse', en: 'My story' },
     detail: { sv: 'Från hästskötare till UX', en: 'From groom to UX' },
     to: { topic: 'background' },
   },

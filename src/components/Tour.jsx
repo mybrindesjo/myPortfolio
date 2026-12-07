@@ -42,10 +42,10 @@ export default function Tour({ collapsed }) {
   const steps = [
     {
       target: () => tourTarget('composer'),
-      title: t('Ställ en fråga om My', 'Ask a question about My'),
+      title: t('Ställ en fråga till mig', 'Ask me a question'),
       body: t(
-        'Skriv en fråga om My eller välj ett av förslagen. Du kan också klistra in en jobbannons, så jämförs den med hennes erfarenhet.',
-        'Type a question about My or pick one of the suggestions. You can also paste a job ad to compare it with her experience.',
+        'Jag heter My Brindesjö. Skriv din fråga eller välj ett av förslagen. Du kan också klistra in en jobbannons, så jämför jag den med min erfarenhet.',
+        'I’m My Brindesjö. Type your question or pick one of the suggestions. You can also paste a job ad and I’ll compare it with my experience.',
       ),
     },
     {

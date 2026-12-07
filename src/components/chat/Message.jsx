@@ -45,11 +45,11 @@ export default function Message({ m, isLast, ref, onAsk }) {
       </div>
       <div className="msg-bot">
         <div className="bot-body">
-          <h2 className="sr-only">{t('Assistenten svarade', 'The assistant replied')}</h2>
+          <h2 className="sr-only">{t('My svarade', 'My Brindesjö replied')}</h2>
           {m.status === 'thinking' ? (
             <p className="typing">
               <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-              <span className="sr-only">{t('Assistenten skriver…', 'The assistant is typing…')}</span>
+              <span className="sr-only">{t('My skriver…', 'My Brindesjö is typing…')}</span>
             </p>
           ) : (
             <>

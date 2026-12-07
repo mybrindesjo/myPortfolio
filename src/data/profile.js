@@ -9,8 +9,8 @@ export const profile = {
     en: 'I like it when things get simple – for everyone.',
   },
   intro: {
-    sv: 'Jag designar och bygger digitala tjänster som alla kan använda. Specialiserad på digital tillgänglighet (WCAG) och UX för AI – från användarbehov och Figma till React och TypeScript.',
-    en: 'I design and build digital services that everyone can use. Specialised in digital accessibility (WCAG) and UX for AI – from user needs and Figma to React and TypeScript.',
+    sv: 'Jag designar och bygger digitala tjänster som alla kan använda. Jag är specialiserad på digital tillgänglighet (WCAG) och UX för AI och arbetar hela vägen från användarbehov och Figma till React och TypeScript.',
+    en: 'I design and build digital services that everyone can use. I specialise in digital accessibility (WCAG) and UX for AI, and work all the way from user needs and Figma to React and TypeScript.',
   },
   now: {
     sv: 'Just nu: frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb',
@@ -20,7 +20,7 @@ export const profile = {
 
 export const stats = [
   { value: '1 800', label: { sv: 'medarbetare har tillgång till Ragnar', en: 'employees have access to Ragnar' } },
-  { value: 'WCAG', label: { sv: 'granskat, åtgärdsplan och rättat själv', en: 'audited, planned and fixed myself' } },
+  { value: 'WCAG', label: { sv: 'granskade, planerade och rättade jag själv', en: 'audited, planned and fixed by me' } },
   { value: 'VM 2023', label: { sv: 'med svenska sportkörningslandslaget', en: 'with the Swedish carriage driving team' } },
 ]
 
@@ -42,8 +42,8 @@ export const principles = [
   {
     title: { sv: 'Sedan effektivt', en: 'Then efficient' },
     text: {
-      sv: 'Återanvändbara komponenter och AI-verktyg för snabba prototyper – men jag granskar alltid resultatet kritiskt.',
-      en: 'Reusable components and AI tools for fast prototypes – but I always review the result critically.',
+      sv: 'Jag använder återanvändbara komponenter och AI-verktyg för snabba prototyper – men granskar alltid resultatet kritiskt.',
+      en: 'I use reusable components and AI tools for fast prototypes – but always review the result critically.',
     },
   },
 ]
@@ -96,7 +96,7 @@ export const featured = {
   insights: [
     {
       title: { sv: 'Visa och vägled – dölj inte', en: 'Show and guide – don’t hide' },
-      text: { sv: 'Inga funktioner togs bort. I stället gjordes det synligt vad assistenten gör, kan och inte kan.', en: 'No features were removed. Instead it became visible what the assistant does, can and cannot do.' },
+      text: { sv: 'Jag tog inte bort några funktioner. I stället gjorde jag det synligt vad assistenten gör, kan och inte kan.', en: 'I didn’t remove any features. Instead I made it visible what the assistant does, can and cannot do.' },
     },
     {
       title: { sv: 'Ord formar trygghet', en: 'Words shape trust' },
@@ -108,7 +108,7 @@ export const featured = {
     },
     {
       title: { sv: 'Tillgänglighet från början', en: 'Accessibility from the start' },
-      text: { sv: 'Tangentbordsnavigering, fokushantering och skärmläsarstöd byggdes som en egen återanvändbar modul.', en: 'Keyboard navigation, focus management and screen reader support were built as a reusable module of their own.' },
+      text: { sv: 'Jag byggde tangentbordsnavigering, fokushantering och skärmläsarstöd som en egen återanvändbar modul.', en: 'I built keyboard navigation, focus management and screen reader support as a reusable module of its own.' },
     },
   ],
   quote: {
@@ -131,8 +131,8 @@ export const work = [
     role: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
     date: { sv: 'nov 2025 – nu', en: 'Nov 2025 – present' },
     details: {
-      sv: 'LIA och examensarbete, därefter vikariat. Jönköping (hybrid). Handledde praktikanter och bidrog till en öppen källkodsversion av AI-assistenten.',
-      en: 'Internship and degree project, then a fixed-term position. Jönköping (hybrid). Supervised interns and contributed to an open-source version of the AI assistant.',
+      sv: 'LIA och examensarbete, därefter vikariat. Jönköping (hybrid). Jag handledde praktikanter och bidrog till en öppen källkodsversion av AI-assistenten.',
+      en: 'Internship and degree project, then a fixed-term position. Jönköping (hybrid). I supervised interns and contributed to an open-source version of the AI assistant.',
     },
   },
   {
@@ -208,8 +208,8 @@ export const story = {
         en: 'Before every competition, horses, equipment and carriages had to be ready for transport. Whatever is left behind is hard to sort out on site.',
       },
       ux: {
-        sv: 'Hon delar upp arbetet i tydliga steg och checklistor, till exempel en åtgärdsplan efter en tillgänglighetsgranskning, så att inget missas före lansering.',
-        en: 'She breaks the work into clear steps and checklists, such as an action plan after an accessibility audit, so that nothing is missed before launch.',
+        sv: 'Jag delar upp arbetet i tydliga steg och checklistor, till exempel en åtgärdsplan efter en tillgänglighetsgranskning, så att inget missas före lansering.',
+        en: 'I break the work into clear steps and checklists, such as an action plan after an accessibility audit, so that nothing is missed before launch.',
       },
     },
     {
@@ -219,8 +219,8 @@ export const story = {
         en: 'A horse does not tell you what is wrong. You see it in how it moves, eats and behaves – and the vet inspection at a competition means you have to notice in time.',
       },
       ux: {
-        sv: 'Hon tittar på hur människor faktiskt använder ett gränssnitt, inte bara på vad de säger. Och hon testar själv med skärmläsare och bara tangentbord, så att ingen faller bort.',
-        en: 'She looks at how people actually use an interface, not just what they say. And she tests with a screen reader and keyboard only herself, so that no one is left out.',
+        sv: 'Jag tittar på hur människor faktiskt använder ett gränssnitt, inte bara på vad de säger. Och jag testar själv med skärmläsare och bara tangentbord, så att ingen faller bort.',
+        en: 'I look at how people actually use an interface, not just what they say. And I do my own testing with a screen reader and keyboard only, so that no one is left out.',
       },
     },
     {
@@ -230,19 +230,19 @@ export const story = {
         en: 'At international competitions in Europe and the 2023 World Championships there were no second chances. The schedule had to hold and the horse had to feel safe, however hectic things got around it.',
       },
       ux: {
-        sv: 'När en deadline närmar sig prioriterar hon det viktigaste och håller huvudet kallt – tillgängligt först, sedan enkelt, sedan effektivt.',
-        en: 'When a deadline approaches she prioritises what matters most and keeps a cool head – accessible first, then simple, then efficient.',
+        sv: 'När en deadline närmar sig prioriterar jag det viktigaste och håller huvudet kallt – tillgängligt först, sedan enkelt, sedan effektivt.',
+        en: 'When a deadline approaches, I prioritise what matters most and keep a cool head – accessible first, then simple, then efficient.',
       },
     },
     {
       title: { sv: 'Ett litet steg i taget', en: 'One small step at a time' },
       stable: {
-        sv: 'Hon omskolar en av sina egna hästar från travet till ridning och körning. Det går inte att skynda på – man testar, ser hur hästen svarar och justerar.',
-        en: 'She is retraining one of her own horses from harness racing to riding and driving. It cannot be rushed – you try something, see how the horse responds and adjust.',
+        sv: 'Jag omskolar en av mina egna hästar från travet till ridning och körning. Det går inte att skynda på – man testar, ser hur hästen svarar och justerar.',
+        en: 'I am retraining one of my own horses from harness racing to riding and driving. It cannot be rushed – you try something, see how the horse responds and adjust.',
       },
       ux: {
-        sv: 'På samma sätt itererar hon en design: skissa, testa, lyssna och förbättra, i stället för att försöka få allt rätt på en gång.',
-        en: 'It is the same way she iterates on a design: sketch, test, listen and improve, instead of trying to get everything right at once.',
+        sv: 'På samma sätt itererar jag en design: skissa, testa, lyssna och förbättra, i stället för att försöka få allt rätt på en gång.',
+        en: 'In the same way, I iterate on a design: sketch, test, listen and improve, instead of trying to get everything right at once.',
       },
     },
   ],
@@ -250,22 +250,22 @@ export const story = {
     {
       title: { sv: 'Ledare', en: 'Leader' },
       text: {
-        sv: 'Ledare i Scouterna och i Mariefreds Ridklubbs ungdomssektion.',
-        en: 'Leader in the Scouts and in Mariefred Riding Club’s youth section.',
+        sv: 'Jag är ledare i Scouterna och i Mariefreds Ridklubbs ungdomssektion.',
+        en: 'I’m a leader in the Scouts and in Mariefred Riding Club’s youth section.',
       },
     },
     {
       title: { sv: 'Styrelseledamot', en: 'Board member' },
       text: {
-        sv: 'Ansvarar för webbplatsen i en sommarstugeförening.',
-        en: 'In charge of the website for a summer cottage association.',
+        sv: 'Jag ansvarar för webbplatsen i en sommarstugeförening.',
+        en: 'I’m in charge of the website for a summer cottage association.',
       },
     },
     {
       title: { sv: 'Tävlingsinriktad', en: 'Competitive' },
       text: {
-        sv: 'Tävlar inom hästsport. Har också förarbevis för traktor och terränghjuling.',
-        en: 'Competes in equestrian sports. Also licensed for tractor and ATV.',
+        sv: 'Jag tävlar inom hästsport och har också förarbevis för traktor och terränghjuling.',
+        en: 'I compete in equestrian sports and also hold licences for tractor and ATV.',
       },
     },
   ],

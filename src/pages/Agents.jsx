@@ -24,8 +24,8 @@ export default function Agents() {
       <h1>{t('Agenter', 'Agents')}</h1>
       <p className="page-intro">
         {t(
-          'Samma kunskap om My, olika perspektiv. Välj en agent för att starta ett nytt samtal – varje agent lyfter fram det som är mest relevant för dig.',
-          'The same knowledge about My, different perspectives. Choose an agent to start a new conversation – each one highlights what matters most to you.'
+          'Samma kunskap om mig, olika perspektiv. Välj en agent för att starta ett nytt samtal – varje agent lyfter fram det som är mest relevant för dig.',
+          'The same knowledge about me, different perspectives. Choose an agent to start a new conversation – each one highlights what matters most to you.'
         )}
       </p>
       <ul className="agent-list">
