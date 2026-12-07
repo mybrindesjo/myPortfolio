@@ -1116,3 +1116,59 @@ test('flikikonen är profilbilden', async ({ page }) => {
     expect(size).toEqual([n, n])
   }
 })
+
+test('toppraden och flikraden döljs vid scroll nedåt på mobil', async ({ page, isMobile }) => {
+  // Glider undan vid scroll nedåt, kommer tillbaka uppåt och när fokus hamnar i dem (#115)
+  test.skip(!isMobile, 'Bara på mobil')
+  await page.locator('#ask-input').fill('Vilka projekt har du gjort?')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.app')).toHaveClass(/has-messages/)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(120)
+  const moved = (sel) => page.locator(sel).evaluate((el) => getComputedStyle(el).transform !== 'none')
+  const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+  // Scrolla och vänta in scrollhändelsen, så att två scrollningar inte slås ihop till en
+  const scroll = (y) => page.evaluate((y) => new Promise((done) => {
+    if (scrollY === y) return done()
+    addEventListener('scroll', () => requestAnimationFrame(() => done()), { once: true })
+    scrollTo(0, y)
+  }), y)
+
+  await scroll(0)
+  await scroll(max)
+  await expect(page.locator('.app')).toHaveClass(/bars-hidden/)
+  await expect.poll(() => moved('.topbar')).toBe(true)
+  await expect.poll(() => moved('.tabbar')).toBe(true)
+  // Skrivfältet ligger kvar och går att nå
+  await expect(page.locator('#ask-input')).toBeInViewport()
+
+  // Fokus i flikraden visar den igen
+  await page.locator('.tabbar a').first().focus()
+  await expect.poll(() => moved('.tabbar')).toBe(false)
+
+  // Scroll uppåt visar raderna
+  await scroll(max - 40)
+  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await expect.poll(() => moved('.topbar')).toBe(false)
+
+  // Fokus in i den dolda toppraden visar den utan att sidan hoppar
+  await scroll(max)
+  await expect(page.locator('.app')).toHaveClass(/bars-hidden/)
+  const before = await page.evaluate(() => scrollY)
+  await page.locator('.topbar .palette-btn').focus()
+  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+})
+
+test('raderna ligger kvar under den guidade turen', async ({ page, isMobile }) => {
+  // Turen pekar på flikraden och toppraden, så de får inte glida undan bakom den (#115)
+  test.skip(!isMobile, 'Bara på mobil')
+  await page.locator('#ask-input').fill('Vilka projekt har du gjort?')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.app')).toHaveClass(/has-messages/)
+  await page.locator('.tabbar').getByText('Inställningar').click()
+  await page.getByRole('button', { name: 'Visa introduktionen' }).click()
+  await expect(page.locator('dialog.tour')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.waitForTimeout(300)
+  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+})
