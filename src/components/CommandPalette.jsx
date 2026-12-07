@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSettings, accents } from '../context/settings.jsx'
-import { useChat, preferences } from '../context/chat.jsx'
+import { useChat } from '../context/chat.jsx'
 import { topics } from '../data/assistant.js'
 import { projects } from '../data/projects.js'
 import { agents } from '../data/agents.js'
@@ -15,7 +15,7 @@ import { useGoHome } from '../hooks/useGoHome.js'
 // <dialog> med showModal() gör resten av sidan inaktiv och fångar fokus.
 export default function CommandPalette({ open, onClose, sidebar }) {
   const { t, theme, accent, setAccent, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
-  const { ask, busy, newChat, agent, setAgent, prefs, togglePref } = useChat()
+  const { ask, busy, newChat, agent, setAgent } = useChat()
   const navigate = useNavigate()
   const goHome = useGoHome()
   const dialogRef = useRef(null)
@@ -62,11 +62,6 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     { id: 'set-lang', group: 'settings', icon: 'globe', label: lang === 'sv' ? 'Switch to English' : 'Byt till svenska', keywords: 'språk language svenska english', focus: 'return', run: toggleLang },
     { id: 'set-xray', group: 'settings', icon: 'scan', label: `${t('Röntgenläge', 'X-ray mode')}: ${onOff(xray)}`, hint: xray ? t('Stäng av', 'Turn off') : t('Slå på', 'Turn on'), keywords: 'röntgen xray x-ray struktur structure', focus: 'return', run: () => setXray(!xray) },
     { id: 'set-send', group: 'settings', icon: 'send', label: `${t('Skicka meddelande med', 'Send message with')}: ${sendKey === 'enter' ? 'Enter' : 'Ctrl/⌘ + Enter'}`, hint: `${t('Byt till', 'Switch to')} ${sendKey === 'enter' ? 'Ctrl/⌘ + Enter' : 'Enter'}`, keywords: 'skicka send enter kortkommando shortcut', focus: 'return', run: () => setSendKey(sendKey === 'enter' ? 'mod' : 'enter') },
-    ...preferences.map((p) => ({
-      id: `pref-${p.id}`, group: 'settings', icon: 'sliders',
-      label: `${t(p.name)}: ${onOff(prefs[p.id])}`, hint: prefs[p.id] ? t('Stäng av', 'Turn off') : t('Slå på', 'Turn on'),
-      keywords: `${t('preferenser', 'preferences')} ${t(p.desc)}`, focus: 'return', run: () => togglePref(p.id),
-    })),
   ]
 
   const groupNames = {

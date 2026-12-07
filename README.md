@@ -53,7 +53,7 @@ src/
     chat/                  delarna i chatten: Composer, Message, Actions, Sources,
                            Welcome, Conversation, PrefsPanel, TokenBar, Bubble
   context/
-    chat.jsx               samtalet: frågor, svar, historik, agent och preferenser
+    chat.jsx               samtalet: frågor, svar, historik och agent
     settings.jsx           tema, språk, röntgenläge, tur – och t() för översättning
   data/
     assistant.js           frågorna (topics), nyckelord och svar
