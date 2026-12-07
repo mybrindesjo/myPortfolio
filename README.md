@@ -2,7 +2,7 @@
 
 Min portfolio som ett chattgränssnitt: besökaren ställer frågor om mig och får svar, projekt och erfarenheter i en samtalsvy.
 
-**Sidan:** https://mybrindesjo.github.io/myPortfolio/
+**Sidan:** https://mybrindesjo.se (gamla adressen https://mybrindesjo.github.io/myPortfolio/ leder dit)
 
 Assistenten är ingen riktig AI. Frågan matchas mot nyckelord och ett förskrivet svar visas, ofta följt av en vy med till exempel projekt, tidslinje eller kompetenser. Sidan säger det öppet. Inget som skrivs eller bifogas sparas eller skickas – samtalen finns bara i minnet och försvinner när fliken stängs. Bara inställningar som tema och språk sparas i webbläsaren.
 
