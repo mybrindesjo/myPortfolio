@@ -312,10 +312,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* Startvy */
 .welcome { margin-block: auto; padding: 2rem 0 1.5rem; animation: rise 0.4s var(--ease) both; }
-.welcome-mark {
-  display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 1.25rem;
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm);
-}
+.welcome-logo { display: block; margin-bottom: 1.25rem; }
+.welcome-logo .duo-my-dots { fill: var(--bg); } /* prickarna i sidans bakgrundsfärg */
 .welcome h1 { margin-bottom: 0.4rem; letter-spacing: -0.025em; }
 .welcome-intro { max-width: 54ch; margin-bottom: 1.75rem; color: var(--muted); }
 .welcome-intro:has(+ .beta-note) { margin-bottom: 0.5rem; }
@@ -965,7 +963,7 @@ a.side-action[aria-current] { background: var(--hover); }
 }
 
 /* ---------- Mobil: luftigare appkänsla (#80) ---------- */
-.tabbar, .welcome-logo { display: none; }
+.tabbar { display: none; }
 @media (max-width: 600px) {
   :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
   html { scroll-padding-top: 80px; }
@@ -984,7 +982,6 @@ a.side-action[aria-current] { background: var(--hover); }
 
   /* Centrerad välkomst med loggan, frågorna som chips ovanför skrivfältet */
   .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0 0.75rem; text-align: center; }
-  .welcome-mark { display: none; }
   .welcome-logo { display: block; margin: auto 0 1rem; }
   .welcome h1 { font-size: 1.55rem; }
   .welcome-intro { max-width: 34ch; margin: 0 0 auto; font-size: 0.95rem; }

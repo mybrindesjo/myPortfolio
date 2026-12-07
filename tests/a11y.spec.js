@@ -34,6 +34,9 @@ test.beforeEach(async ({ page }) => {
 
 test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
+  // Samma logga i välkomstvyn på desktop och mobil (#99)
+  await expect(page.locator('.welcome-logo .duo-icon')).toBeVisible()
+  await expect(page.locator('.welcome-mark')).toHaveCount(0)
   await expect(page.locator('.chat-title')).toBeVisible()
   // Assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
   if (!isMobile) {
