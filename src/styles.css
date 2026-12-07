@@ -816,7 +816,8 @@ a.side-action[aria-current] { background: var(--hover); }
     transform: translateX(-100%); visibility: hidden; opacity: 1;
     transition: transform 0.25s var(--ease), visibility 0.25s;
   }
-  .sidebar.is-open, .app.is-collapsed .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-lg); }
+  /* Synlig direkt när menyn öppnas (så att fokus kan flyttas in), dold först när den har glidit ut */
+  .sidebar.is-open, .app.is-collapsed .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-lg); transition: transform 0.25s var(--ease), visibility 0s; }
   .backdrop {
     display: block; position: fixed; inset: 0; z-index: 55; background: rgb(0 0 0 / 0.35);
     opacity: 0; pointer-events: none; transition: opacity 0.25s;

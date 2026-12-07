@@ -179,6 +179,33 @@ test('den öppna mobilmenyn håller kvar fokus och stänger tillbaka till menykn
   await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
 })
 
+test.describe('mobilmenyn med animationer på', () => {
+  // Resten av testerna kör med reducerad rörelse; här syns om övergången stoppar fokusflytten
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('fokus flyttas in i menyn och menyn stängs vid sidbyte och bred skärm', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobilmenyn finns bara i smala fönster')
+    const toggle = page.getByRole('button', { name: 'Öppna meny' })
+    await toggle.click()
+    await expect(page.getByRole('button', { name: 'Stäng meny' })).toBeFocused()
+
+    // Agenter: menyn stängs och fokus går till sidans rubrik
+    await page.locator('.side-action', { hasText: 'Agenter' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeFocused()
+    await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+
+    // Bredare fönster stänger menyn, så att den inte öppnas igen när fönstret blir smalt
+    await toggle.click()
+    await expect(page.locator('#sidebar')).toHaveClass(/is-open/)
+    const size = page.viewportSize()
+    await page.setViewportSize({ width: 1200, height: size.height })
+    await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
+    await page.setViewportSize(size)
+    await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mobilmenyn testas för sig')
   await page.setViewportSize({ width: 1024, height: 500 })

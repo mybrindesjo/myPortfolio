@@ -7,7 +7,7 @@ import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import Choice from './Choice.jsx'
-import { focusComposer } from '../lib/dom.js'
+import { focusComposer, focusHeading } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { useGoHome } from '../hooks/useGoHome.js'
 
@@ -83,7 +83,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
       </button>
-      <Link to="/agenter" className="side-action" data-tour="agents" onClick={onClose} draggable={false} aria-current={pathname === '/agenter' ? 'page' : undefined}>
+      {/* Ny sida: fokus till rubriken, så att skärmläsaren hör var man hamnat (som i kommandopaletten) */}
+      <Link to="/agenter" className="side-action" data-tour="agents" onClick={() => { onClose(); focusHeading(50) }} draggable={false} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}
       </Link>
       <div className="side-search">

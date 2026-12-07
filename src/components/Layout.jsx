@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useMatch } from 'react-router'
+import { Outlet, useLocation, useMatch } from 'react-router'
 import Sidebar from './Sidebar.jsx'
 import Icon from './Icon.jsx'
 import XRay from './XRay.jsx'
@@ -57,6 +57,15 @@ export default function Layout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Mobilmenyn stängs när sidan byts (t.ex. från kommandopaletten) och när fönstret blir brett,
+  // så att den inte ligger kvar öppen och tar fokus nästa gång fönstret blir smalt
+  const { pathname } = useLocation()
+  const [seen, setSeen] = useState({ pathname, narrow })
+  if (seen.pathname !== pathname || seen.narrow !== narrow) {
+    setSeen({ pathname, narrow })
+    if (seen.pathname !== pathname || !narrow) setOpen(false)
+  }
 
   // Fokus in i menyn när den öppnas (knappen som öppnade den blir inert)
   useEffect(() => {
