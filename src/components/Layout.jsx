@@ -122,7 +122,7 @@ export default function Layout() {
           <p className="chat-title" title={chatTitle}>{chatTitle}</p>
           {beta && (
             <span className="beta-badge">
-              Beta<span className="sr-only">{t(' – portfolion byggs fortfarande', ' – this portfolio is still being built')}</span>
+              Beta<span className="sr-only">{t(' – jag arbetar fortfarande på portfolion', ' – I’m still working on this portfolio')}</span>
             </span>
           )}
           <button
