@@ -34,10 +34,14 @@ test.beforeEach(async ({ page }) => {
 
 test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
-  // Loggan och assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
+  await expect(page.locator('.chat-title')).toBeVisible()
+  // Assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
   if (!isMobile) {
-    await expect(page.locator('#sidebar .sidebar-brand')).toHaveText('My AI-assistent')
-    await expect(page.locator('#sidebar .sidebar-brand .duo-icon')).toBeVisible()
+    const brand = page.locator('#sidebar').getByRole('link', { name: 'My AI-assistent' })
+    await expect(brand).toBeVisible()
+    await page.goto('./#/agenter')
+    await brand.click()
+    await expect(page).toHaveURL(/#\/$/)
   }
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
   // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
@@ -396,6 +400,24 @@ test('beta-märkningen syns i toppraden och förklaras i välkomstvyn', async ({
     const box = await b.boundingBox()
     expect(box.x + box.width).toBeLessThanOrEqual(width)
   }
+})
+
+test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const title = page.locator('.chat-title')
+  await expect(title).toHaveText('Vem är du?')
+  await page.goto('./#/agenter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()
+  await expect(title).toHaveText('Agenter')
+  await expect(page).toHaveTitle('Agenter – My Brindesjö')
+  // Dela delar en chatt och visas bara där chatten syns
+  await expect(page.getByRole('button', { name: 'Dela' })).toHaveCount(0)
+  await page.goto('./#/')
+  await expect(title).toHaveText('Vem är du?')
+  await expect(page).toHaveTitle('Vem är du? – My Brindesjö')
+  // Titeln är vänsterställd, och bakgrunden bakom toppraden blurras (även efter byggsteget)
+  expect(await title.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/left|start/)
+  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('blur(10px)')
 })
 
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {

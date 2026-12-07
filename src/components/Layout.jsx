@@ -91,15 +91,26 @@ export default function Layout() {
     setTimeout(() => setToast(''), 2500)
   }
 
-  // Chattens namn – samma som i sidopanelens lista
-  const chatTitle = messages[0]?.question || messages[0]?.files?.[0]?.name
-    || t('Ny chatt', 'New chat')
+  // Toppradens titel följer sidan (#109): "Agenter" på sidan Agenter, annars chattens namn
+  // (samma som i sidopanelens lista). Dela och klassen has-messages gäller bara där chatten visas.
+  const agentsPage = pathname === '/agenter'
+  const chatShown = messages.length > 0 && !agentsPage
+  const question = messages[0]?.question || messages[0]?.files?.[0]?.name
+  const chatTitle = agentsPage ? t('Agenter', 'Agents') : question || t('Ny chatt', 'New chat')
+
+  // Fliktiteln följer också sidan och samtalet
+  useEffect(() => {
+    const short = (s) => (s.length > 50 ? `${s.slice(0, 50)}…` : s)
+    document.title = agentsPage ? `${t('Agenter', 'Agents')} – My Brindesjö`
+      : question ? `${short(question)} – My Brindesjö`
+        : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
+  }, [agentsPage, question, t])
 
   const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${messages.length > 0 ? ' has-messages' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}`}>
       <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
@@ -137,7 +148,7 @@ export default function Layout() {
           <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>
-          {messages.length > 0 && (
+          {chatShown && (
             <button className="share-btn" onClick={share}>
               <Icon name="share" size={16} /> <span className="share-label">{t('Dela', 'Share')}</span>
             </button>

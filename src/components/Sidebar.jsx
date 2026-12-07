@@ -5,7 +5,6 @@ import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
-import Logo from './Logo.jsx'
 import SettingsFields from './SettingsFields.jsx'
 import { focusComposer, focusHeading } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
@@ -60,7 +59,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
   return (
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
-        <p className="sidebar-brand"><Logo size={24} /><span>{t('My AI-assistent', 'My’s AI assistant')}</span></p>
+        {/* Namnet leder till startsidan (länk, eftersom det är navigering) */}
+        <Link to="/" className="sidebar-brand uppercase" onClick={onClose} draggable={false} aria-current={pathname === '/' ? 'page' : undefined}>
+          <span>{t('My AI-assistent', 'My’s AI assistant')}</span>
+        </Link>
         <button className="icon-btn desktop-only" onClick={onCollapse} title={t('Dölj sidopanelen', 'Hide sidebar')}>
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
           <Icon name="panel" />
@@ -86,7 +88,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Sök', 'Search')}
+          placeholder={t('Sök i chattar', 'Search chats')}
           autoComplete="off"
         />
       </div>
