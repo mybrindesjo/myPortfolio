@@ -313,6 +313,73 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
   }
 })
 
+test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {
+  const btn = page.getByRole('button', { name: 'Röntgen' })
+  const panel = page.locator('.xray-panel')
+  // Fokus på knappen
+  await btn.click()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+  await expect(btn).toHaveAttribute('aria-pressed', 'false')
+  // Fokus inne i panelen, som försvinner: fokus tillbaka till knappen
+  await btn.click()
+  await panel.locator('.reader-play').focus()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+  // Samma sak med stängknappen
+  await btn.click()
+  await panel.getByRole('button', { name: 'Stäng röntgenläget' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(btn).toBeFocused()
+})
+
+test('Esc stänger ett lager i taget: först menyn eller projektet, sedan röntgenläget', async ({ page, isMobile }) => {
+  const panel = page.locator('.xray-panel')
+  await page.getByRole('button', { name: 'Röntgen' }).click()
+  // Preferenser (desktop) eller + -menyn (mobil)
+  const opener = isMobile
+    ? page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    : page.getByRole('button', { name: /^Preferenser/ })
+  await opener.click()
+  await expect(opener).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(opener).toHaveAttribute('aria-expanded', 'false')
+  await expect(panel).toBeVisible()
+  // Projektpanelen
+  await page.goto('./#/projekt/stalltid')
+  await expect(page.locator('.canvas')).toBeVisible()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.canvas')).toHaveCount(0)
+  await expect(panel).toBeVisible()
+  // En utfälld bubbla är inget lager: Esc stänger fortfarande röntgenläget
+  await page.locator('#ask-input').fill('Lång annons. '.repeat(40))
+  await page.keyboard.press('Enter')
+  const more = page.getByRole('button', { name: 'Visa hela' })
+  await more.click()
+  await expect(page.getByRole('button', { name: 'Visa mindre' })).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+})
+
+test('Esc stänger kommandopaletten före röntgenläget', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'kortkommandot testas på desktop')
+  await page.getByRole('button', { name: 'Röntgen' }).click()
+  await page.locator('#ask-input').focus()
+  await page.keyboard.press('ControlOrMeta+k')
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog).toBeVisible()
+  await page.keyboard.type('röntgen')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.xray-panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.xray-panel')).toHaveCount(0)
+})
+
 test('röntgenpanelen går inte att nå när mobilmenyn är öppen', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobilmenyn finns bara i smala fönster')
   await page.getByRole('button', { name: 'Röntgen' }).click()

@@ -142,8 +142,15 @@ export default function XRay({ inert }) {
 
   const reader = useReader({ lang, exclude: [layerRef, panelRef], paused: inert })
 
-  // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
-  useEscape(() => setXray(false), true, { ignore: 'dialog[open], [aria-expanded="true"]:not(.xray-min)' })
+  // Stäng; låg fokus i panelen (som försvinner) eller ingenstans, går det till Röntgen-knappen
+  const close = () => {
+    const a = document.activeElement
+    const lost = !a || a === document.body || panelRef.current?.contains(a)
+    setXray(false)
+    if (lost) setTimeout(() => document.querySelector('.xray-btn')?.focus(), 0)
+  }
+  // Esc stänger röntgenläget sist: först stängs öppna menyer, dialoger och projektpanelen, ett lager per tryck
+  useEscape(close, true, { last: true })
 
   const legend = [
     { id: 'landmark', label: t('Landmärken', 'Landmarks'), count: state.counts?.landmarks },
@@ -186,7 +193,7 @@ export default function XRay({ inert }) {
             <span className="sr-only">{t('Visa inställningar', 'Show settings')}</span>
             <Icon name="chevron" size={16} />
           </button>
-          <button className="icon-btn" onClick={() => setXray(false)} title={t('Stäng', 'Close')}>
+          <button className="icon-btn" onClick={close} title={t('Stäng', 'Close')}>
             <span className="sr-only">{t('Stäng röntgenläget', 'Close X-ray mode')}</span>
             <Icon name="close" size={16} />
           </button>
