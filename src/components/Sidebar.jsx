@@ -82,7 +82,7 @@ export default function Sidebar({ open, onClose, onCollapse }) {
       <button className="side-action" onClick={startNew}>
         <Icon name="edit" /> {t('Ny chatt', 'New chat')}
       </button>
-      <Link to="/agenter" className="side-action" data-tour="agents" onClick={onClose} aria-current={pathname === '/agenter' ? 'page' : undefined}>
+      <Link to="/agenter" className="side-action" data-tour="agents" onClick={onClose} draggable={false} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}
       </Link>
       <div className="side-search">
@@ -156,9 +156,9 @@ export default function Sidebar({ open, onClose, onCollapse }) {
             <ul className="side-list">
               {foundProjects.map((p) => (
                 <li key={p.slug}>
-                  <Link to={`/projekt/${p.slug}`} onClick={onClose} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
+                  <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
                     <span className="side-thumb" style={{ background: p.color }} aria-hidden="true">
-                      <img src={img(p.logo)} alt="" />
+                      <img src={img(p.logo)} alt="" draggable={false} />
                     </span>
                     <span className="label">{p.name}</span>
                   </Link>

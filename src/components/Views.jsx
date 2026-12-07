@@ -90,9 +90,9 @@ function Projects() {
     <ul className="attachments">
       {projects.map((p) => (
         <li key={p.slug}>
-          <Link to={`/projekt/${p.slug}`} className="attachment">
+          <Link to={`/projekt/${p.slug}`} className="attachment" draggable={false}>
             <span className="attachment-thumb" style={{ background: p.color }} aria-hidden="true">
-              <img src={img(p.logo)} alt="" loading="lazy" />
+              <img src={img(p.logo)} alt="" loading="lazy" draggable={false} />
             </span>
             <span className="attachment-info">
               <span className="attachment-name">{p.name}</span>
