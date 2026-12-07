@@ -195,11 +195,11 @@ function ProfileMenu({ onClose }) {
   useDismiss(ref, open, (how) => {
     setOpen(false)
     if (how === 'escape') ref.current?.querySelector('.profile-btn')?.focus()
-  }, { capture: true })
+  }, { capture: true, blur: true })
 
   return (
     <div className="sidebar-bottom" ref={ref}>
-      <button className="profile-btn" aria-expanded={open} aria-controls="settings" onClick={() => setOpen((v) => !v)}>
+      <button className="profile-btn" aria-expanded={open} aria-controls={open ? 'settings' : undefined} onClick={() => setOpen((v) => !v)}>
         <img src={img('Me/profilePicture.webp')} alt="" width="32" height="32" />
         <span className="profile-text">
           <span className="profile-name">My Brindesjö</span>

@@ -113,6 +113,23 @@ test('Tabb från profilknappen leder in i inställningsmenyn i visuell ordning',
   await page.keyboard.press('Escape')
   await expect(page.locator('#settings')).toHaveCount(0)
   await expect(profile).toBeFocused()
+
+  // Fokus som lämnar menyn åt något håll stänger den, så att den inte döljer det som får fokus
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#settings')).toBeVisible()
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('#settings')).toHaveCount(0)
+  await expect(profile).toHaveAttribute('aria-expanded', 'false')
+  await profile.focus()
+  await page.keyboard.press('Enter')
+  for (let i = 0; i <= order.length; i++) await page.keyboard.press('Tab')
+  await expect(page.locator('#settings')).toHaveCount(0)
+  // Ett klick inne i menyn (på en färgprick) stänger den inte
+  await profile.click()
+  await page.locator('.accent-opt', { has: page.getByRole('radio', { name: 'Blå' }) }).click()
+  await expect(page.locator('#settings')).toBeVisible()
+  await page.locator('.settings-pop legend').first().click()
+  await expect(page.locator('#settings')).toBeVisible()
 })
 
 test('inställningarna får plats i ett lågt fönster', async ({ page, isMobile }) => {
