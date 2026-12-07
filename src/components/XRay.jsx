@@ -3,6 +3,7 @@ import { useSettings } from '../settings.jsx'
 import Icon from './Icon.jsx'
 import { LANDMARK, linearize } from '../lib/reader.js'
 import { langTag } from '../lib/dom.js'
+import { useEscape } from '../hooks/useEscape.js'
 import { reducedMotion } from '../chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
@@ -141,14 +142,7 @@ export default function XRay() {
   const reader = useReader({ lang, exclude: [layerRef, panelRef] })
 
   // Esc stänger röntgenläget (om ingen meny eller dialog är öppen)
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open], [aria-expanded="true"]:not(.xray-min)')) return
-      setXray(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [setXray])
+  useEscape(() => setXray(false), true, { ignore: 'dialog[open], [aria-expanded="true"]:not(.xray-min)' })
 
   const legend = [
     { id: 'landmark', label: t('Landmärken', 'Landmarks'), count: state.counts?.landmarks },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
@@ -7,6 +7,7 @@ import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import { focusComposer } from '../lib/dom.js'
+import { useDismiss } from '../hooks/useDismiss.js'
 
 // Grupp för ett datum: Idag, Igår, Senaste 7 dagarna, Äldre
 const DAY = 86400000
@@ -190,16 +191,11 @@ function ProfileMenu({ onClose }) {
   }
   const ref = useRef(null)
 
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.stopPropagation(); setOpen(false); ref.current?.querySelector('.profile-btn')?.focus() }
-    }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey, true)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey, true) }
-  }, [open])
+  // Stäng vid klick utanför eller Esc. Esc fångas först (capture) så att inte mobilmenyn stängs samtidigt.
+  useDismiss(ref, open, (how) => {
+    setOpen(false)
+    if (how === 'escape') ref.current?.querySelector('.profile-btn')?.focus()
+  }, { capture: true })
 
   return (
     <div className="sidebar-bottom" ref={ref}>

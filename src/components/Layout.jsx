@@ -10,6 +10,7 @@ import { useSettings } from '../settings.jsx'
 import { useChat } from '../chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { copyText, focusComposer } from '../lib/dom.js'
+import { useEscape } from '../hooks/useEscape.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -41,12 +42,7 @@ export default function Layout() {
   }, [])
 
   // Stäng mobilmenyn med Esc
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && !document.querySelector('dialog[open]') && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  useEscape(() => setOpen(false), open)
 
   // Dela: kopiera en länk som startar samma fråga (#/?q=ämne)
   const share = async () => {

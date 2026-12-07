@@ -6,6 +6,7 @@ import { agentById } from '../../data/agents.js'
 import { fileSize } from '../../lib/format.js'
 import PrefsPanel from './PrefsPanel.jsx'
 import TokenBar from './TokenBar.jsx'
+import { useDismiss } from '../../hooks/useDismiss.js'
 
 const MAX_FILES = 5
 
@@ -35,16 +36,10 @@ export default function Composer({ inputRef }) {
   useEffect(() => () => recRef.current?.abort(), [])
 
   // Stäng preferenspanelen vid klick utanför eller Esc
-  useEffect(() => {
-    if (!prefsOpen) return
-    const onDown = (e) => { if (!prefsRef.current?.contains(e.target)) setPrefsOpen(false) }
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { setPrefsOpen(false); prefsRef.current?.querySelector('.prefs-btn')?.focus() }
-    }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [prefsOpen])
+  useDismiss(prefsRef, prefsOpen, (how) => {
+    setPrefsOpen(false)
+    if (how === 'escape') prefsRef.current?.querySelector('.prefs-btn')?.focus()
+  })
 
   const send = () => {
     if (!canSend) return

@@ -5,6 +5,7 @@ import { projects } from '../data/projects.js'
 import Gallery from './Gallery.jsx'
 import Icon from './Icon.jsx'
 import { focusComposer } from '../lib/dom.js'
+import { useEscape } from '../hooks/useEscape.js'
 
 // Projektet öppnas i en "canvas" bredvid chatten, som i många AI-verktyg
 export default function ProjectPanel({ slug }) {
@@ -27,13 +28,7 @@ export default function ProjectPanel({ slug }) {
   }, [slug])
 
   // Esc stänger panelen (om ingen bild är förstorad)
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+  useEscape(close)
 
   return (
     <aside className="canvas" aria-labelledby="canvas-title">
