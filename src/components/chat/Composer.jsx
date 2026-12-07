@@ -44,13 +44,14 @@ export default function Composer({ inputRef }) {
     const next = [...files, ...Array.from(list)].slice(0, MAX_FILES)
     setFiles(next)
     setNote(next.length === MAX_FILES
-      ? t(`Max ${MAX_FILES} filer`, `Max ${MAX_FILES} files`)
+      ? t(`Max ${MAX_FILES} filer – ta bort en fil för att bifoga en annan`, `Max ${MAX_FILES} files – remove one to attach another`)
       : t(`${next.length} fil(er) bifogade`, `${next.length} file(s) attached`))
     inputRef.current?.focus()
   }
   const removeFile = (i) => {
+    const name = files[i]?.name
     setFiles((f) => f.filter((_, j) => j !== i))
-    setNote(t('Filen är borttagen', 'File removed'))
+    setNote(t(`${name} är borttagen`, `${name} removed`))
     inputRef.current?.focus()
   }
 
@@ -128,7 +129,7 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
-            {agent !== 'general' && (
+          {agent !== 'general' && (
             <span className="agent-chip">
               <Icon name={agentById[agent].icon} size={14} />
               {t(agentById[agent].name)}
