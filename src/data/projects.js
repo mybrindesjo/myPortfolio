@@ -3,6 +3,10 @@
 
 const stalltidFigma = 'https://www.figma.com/proto/1mlhuHdmKI0ZTOGpLe5vM3/Stalltid-app-v.1.1-(Copy)'
 const stalltidFinal = 'https://www.figma.com/proto/8mIqncMmlUloP5YrlgQa56/Projekt%3A-Stalltid'
+const buildboardFigma = 'https://www.figma.com/proto/cFL0eoW7QybS4o2u7VCdPo/My-Brindesj%C3%B6---VG-uppgift--Copy-?node-id=28-11209&t=s0hpPlc9p4N1rRH8-1'
+// Rubriker för förhandsvisningarna (src/components/Preview.jsx)
+const tryPrototype = { sv: 'Prova prototypen', en: 'Try the prototype' }
+const trySite = { sv: 'Prova sidan', en: 'Try the site' }
 // Märkning för projekten som gjordes under utbildningen
 const school = { sv: 'Skolprojekt · Chas Academy', en: 'School project · Chas Academy' }
 // Färggrupper som återkommer i flera projekt
@@ -68,8 +72,9 @@ export const projects = [
           },
         ],
         links: [
-          { label: { sv: 'Se prototypen i Figma', en: 'View the prototype in Figma' }, href: 'https://www.figma.com/proto/cFL0eoW7QybS4o2u7VCdPo/My-Brindesj%C3%B6---VG-uppgift--Copy-?node-id=28-11209&t=s0hpPlc9p4N1rRH8-1' },
+          { label: { sv: 'Se prototypen i Figma', en: 'View the prototype in Figma' }, href: buildboardFigma },
         ],
+        preview: { type: 'figma', url: buildboardFigma, label: tryPrototype },
         images: range('BuildBoard', 1, 3),
       },
     ],
@@ -156,6 +161,12 @@ export const projects = [
           { label: { sv: 'Prototyp desktop', en: 'Desktop prototype' }, href: `${stalltidFinal}?page-id=0%3A1&node-id=1-664&p=f&scaling=scale-down&content-scaling=fixed` },
           { label: { sv: 'Prototyp mobil', en: 'Mobile prototype' }, href: `${stalltidFinal}?page-id=1%3A1285&node-id=1-1877&p=f&scaling=scale-down&content-scaling=fixed` },
         ],
+        preview: {
+          type: 'figma',
+          url: `${stalltidFinal}?page-id=0%3A1&node-id=1-664&p=f&scaling=scale-down&content-scaling=fixed`,
+          mobileUrl: `${stalltidFinal}?page-id=1%3A1285&node-id=1-1877&p=f&scaling=scale-down&content-scaling=fixed`,
+          label: tryPrototype,
+        },
         images: range('Stalltid', 13, 18),
       },
     ],
@@ -194,6 +205,7 @@ export const projects = [
         title: { sv: 'Resultat', en: 'Result' },
         text: [],
         links: [{ label: { sv: 'Öppna appen', en: 'Open the app' }, href: 'https://mytodapp.netlify.app' }],
+        preview: { type: 'site', url: 'https://mytodapp.netlify.app', label: { sv: 'Prova appen', en: 'Try the app' } },
         images: range('TodoApp', 1, 4),
       },
     ],
@@ -233,6 +245,7 @@ export const projects = [
         title: { sv: 'Resultat', en: 'Result' },
         text: [],
         links: [{ label: { sv: 'Öppna sidan', en: 'Open the site' }, href: 'https://mybrindesjo.github.io/myFirstPortfolio/' }],
+        preview: { type: 'site', url: 'https://mybrindesjo.github.io/myFirstPortfolio/', label: trySite },
         images: range('FirstPortfolio', 1, 4),
       },
     ],

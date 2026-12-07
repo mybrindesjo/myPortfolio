@@ -1,8 +1,8 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
   CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, Mic,
-  Minus, Moon, PanelLeft, Paperclip, Pause, PenLine, Play, RotateCw, ScanLine, Search, Send, Settings,
-  Share, SkipBack, SkipForward, SlidersHorizontal, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
+  Minus, Monitor, Moon, PanelLeft, Paperclip, Pause, PenLine, Play, RotateCw, ScanLine, Search, Send, Settings,
+  Share, SkipBack, Smartphone, SkipForward, SlidersHorizontal, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
   Volume2, X,
 } from 'lucide-react'
 
@@ -57,6 +57,8 @@ const icons = {
   minus: Minus,
   users: Users,
   external: ExternalLink,
+  monitor: Monitor,
+  phone: Smartphone,
 }
 
 export default function Icon({ name, size = 18, style }) {
