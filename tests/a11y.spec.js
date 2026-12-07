@@ -67,9 +67,13 @@ for (const accent of ['moss', 'blue', 'purple', 'pink', 'red', 'orange', 'yellow
   }
 }
 
+// Inställningarna öppnas från profilknappen på desktop och från fliken Inställningar på mobil (#85)
+const openSettings = (page, isMobile) => isMobile
+  ? page.getByRole('button', { name: 'Inställningar', exact: true }).click()
+  : page.locator('.profile-btn').click()
+
 test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobile }) => {
-  if (isMobile) await page.locator('.menu-toggle').click()
-  await page.locator('.profile-btn').click()
+  await openSettings(page, isMobile)
   const group = page.getByRole('group', { name: 'Accentfärg' })
   await expect(group.getByRole('radio')).toHaveCount(9)
   await expect(group.getByRole('radio', { name: 'Mossgrön' })).toBeChecked()
@@ -90,7 +94,7 @@ test('accentfärgen väljs i inställningarna och sparas', async ({ page, isMobi
 })
 
 test('Tabb från profilknappen leder in i inställningsmenyn i visuell ordning', async ({ page, isMobile }) => {
-  if (isMobile) await page.locator('.menu-toggle').click()
+  test.skip(isMobile, 'på mobil finns inställningarna under fliken, inte i menyn (#85)')
   const profile = page.locator('.profile-btn')
   await profile.focus()
   await page.keyboard.press('Enter')
@@ -235,16 +239,41 @@ test.describe('mobilens startsida (#80)', () => {
   test('fliken Inställningar öppnar inställningarna och lämnar tillbaka fokus', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'gäller bara mobil')
     const tab = page.getByRole('button', { name: 'Inställningar', exact: true })
+    // Inställningarna är ett eget blad (dialog), inte en del av menyn (#85)
     await tab.click()
-    await expect(page.locator('#settings')).toBeVisible()
-    await expect(page.getByRole('radio', { name: 'Ljust' })).toBeFocused()
-    await expect(tab).toHaveAttribute('aria-expanded', 'true')
-    // Första Esc stänger inställningarna, andra stänger menyn och lämnar fokus på fliken
-    await page.keyboard.press('Escape')
-    await expect(page.locator('#settings')).toHaveCount(0)
-    await page.keyboard.press('Escape')
+    const sheet = page.getByRole('dialog', { name: 'Inställningar' })
+    await expect(sheet).toBeVisible()
+    await expect(sheet.getByRole('radio', { name: 'Ljust' })).toBeFocused()
     await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
+    await audit(page, 'inställningsbladet')
+    // Ett Esc stänger och lämnar fokus på fliken (#83)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
     await expect(tab).toBeFocused()
+    // Stäng-knappen och klick bredvid bladet gör samma sak
+    await tab.click()
+    await sheet.getByRole('button', { name: 'Stäng inställningarna' }).click()
+    await expect(tab).toBeFocused()
+    await tab.click()
+    await page.mouse.click(200, 40)
+    await expect(sheet).toBeHidden()
+    await expect(tab).toBeFocused()
+    // Valen fungerar i bladet
+    await tab.click()
+    await sheet.getByText('Mörkt').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    // Blir fönstret brett stängs bladet, och fokus hamnar på profilknappen i stället för på den dolda fliken
+    const size = page.viewportSize()
+    await page.setViewportSize({ width: 1200, height: size.height })
+    await expect(sheet).toBeHidden()
+    await expect(page.locator('.profile-btn')).toBeFocused()
+    await page.setViewportSize(size)
+  })
+
+  test('mobilmenyn har inga inställningar', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'gäller bara mobil')
+    await page.getByRole('button', { name: 'Öppna meny' }).click()
+    await expect(page.locator('.profile-btn')).toBeHidden()
   })
 
   test('+-knappen samlar bifoga och preferenser', async ({ page, isMobile }) => {
@@ -721,8 +750,7 @@ test.describe('guidad tur', () => {
   })
 
   test('kan startas igen från inställningarna', async ({ page, isMobile }) => {
-    if (isMobile) await page.locator('.menu-toggle').click()
-    await page.locator('.profile-btn').click()
+    await openSettings(page, isMobile)
     await page.getByRole('button', { name: 'Visa introduktionen' }).click()
     const step1 = page.getByRole('dialog', { name: /Steg 1 av 3/ })
     await expect(step1).toBeFocused()

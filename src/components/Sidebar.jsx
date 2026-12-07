@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { img, useSettings, accents } from '../context/settings.jsx'
+import { img, useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
-import Choice from './Choice.jsx'
+import SettingsFields from './SettingsFields.jsx'
 import { focusComposer, focusHeading } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { useGoHome } from '../hooks/useGoHome.js'
@@ -27,8 +27,7 @@ const groupNames = {
 }
 
 // onClose: stäng mobilmenyn (t.ex. när en länk väljs). onDismiss: stäng och lämna fokus på menyknappen.
-// settings: öppna inställningarna direkt (fliken Inställningar på mobil)
-export default function Sidebar({ open, settings, onClose, onDismiss, onCollapse }) {
+export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
   const { t } = useSettings()
   const { messages, archive, ask, newChat, openChat, deleteChat, busy } = useChat()
   const { pathname } = useLocation()
@@ -161,14 +160,14 @@ export default function Sidebar({ open, settings, onClose, onDismiss, onCollapse
         )}
       </div>
 
-      <ProfileMenu onClose={onClose} request={settings} />
+      <ProfileMenu onClose={onClose} />
     </aside>
   )
 }
 
 // Profil längst ned, med inställningar (tema och språk)
-function ProfileMenu({ onClose, request }) {
-  const { t, theme, accent, lang, setTheme, setAccent, setLang, sendKey, setSendKey, setTour } = useSettings()
+function ProfileMenu({ onClose }) {
+  const { t, setTour } = useSettings()
   const goHome = useGoHome()
   const [open, setOpen] = useState(false)
 
@@ -182,14 +181,6 @@ function ProfileMenu({ onClose, request }) {
     setTimeout(() => setTour(true), 50)
   }
   const ref = useRef(null)
-
-  // Öppnad från fliken Inställningar: visa menyn och flytta fokus till första valet
-  const [handled, setHandled] = useState(false)
-  if (request && !handled) { setHandled(true); setOpen(true) }
-  if (!request && handled) setHandled(false)
-  useEffect(() => {
-    if (request) setTimeout(() => ref.current?.querySelector('#settings input:checked')?.focus(), 0)
-  }, [request])
 
   // Stäng vid klick utanför eller Esc. Esc fångas först (capture) så att inte mobilmenyn stängs samtidigt.
   useDismiss(ref, open, (how) => {
@@ -211,38 +202,7 @@ function ProfileMenu({ onClose, request }) {
       {/* Menyn står efter knappen i koden, så att Tabb från knappen leder in i den. Den visas ändå ovanför (position: absolute). */}
       {open && (
         <div id="settings" className="settings-pop">
-          <fieldset>
-            <legend>{t('Tema', 'Theme')}</legend>
-            <Choice name="theme" value="light" current={theme} onChange={setTheme} icon="sun" label={t('Ljust', 'Light')} />
-            <Choice name="theme" value="dark" current={theme} onChange={setTheme} icon="moon" label={t('Mörkt', 'Dark')} />
-          </fieldset>
-          <fieldset>
-            <legend>{t('Accentfärg', 'Accent colour')}</legend>
-            {/* Färgprickar som i macOS. Namnet läses upp för varje knapp, och den valda färgens namn syns under pricken. */}
-            <div className="accent-row">
-              {accents.map((a) => (
-                <label key={a.id} className="accent-opt" title={t(a.name)}>
-                  <input type="radio" name="accent" value={a.id} checked={accent === a.id} onChange={() => setAccent(a.id)} aria-label={t(a.name)} />
-                  <span className="accent-dot" style={{ background: a[theme], '--dot': a[theme] }} aria-hidden="true" />
-                  {accent === a.id && <span className="accent-name" aria-hidden="true">{t(a.name)}</span>}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>{t('Språk', 'Language')}</legend>
-            <Choice name="lang" value="sv" current={lang} onChange={setLang} icon="globe" label="Svenska" />
-            <Choice name="lang" value="en" current={lang} onChange={setLang} icon="globe" label="English" />
-          </fieldset>
-          <fieldset>
-            <legend>{t('Skicka meddelande med', 'Send message with')}</legend>
-            <Choice name="send" value="enter" current={sendKey} onChange={setSendKey} icon="send" label="Enter" />
-            <Choice name="send" value="mod" current={sendKey} onChange={setSendKey} icon="send" label={t('Ctrl/⌘ + Enter', 'Ctrl/⌘ + Enter')} />
-          </fieldset>
-          <button type="button" className="choice settings-tour" onClick={startTour}>
-            <Icon name="help" size={16} />
-            <span>{t('Visa introduktionen', 'Show introduction')}</span>
-          </button>
+          <SettingsFields onTour={startTour} />
         </div>
       )}
     </div>
