@@ -336,6 +336,35 @@ test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async
   await expect(btn).toBeFocused()
 })
 
+test('Esc stänger ett lager i taget: först menyn eller projektet, sedan röntgenläget', async ({ page, isMobile }) => {
+  const panel = page.locator('.xray-panel')
+  await page.getByRole('button', { name: 'Röntgen' }).click()
+  // Preferenser (desktop) eller + -menyn (mobil)
+  const opener = isMobile
+    ? page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+    : page.getByRole('button', { name: /^Preferenser/ })
+  await opener.click()
+  await expect(opener).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(opener).toHaveAttribute('aria-expanded', 'false')
+  await expect(panel).toBeVisible()
+  // Projektpanelen
+  await page.goto('./#/projekt/stalltid')
+  await expect(page.locator('.canvas')).toBeVisible()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.canvas')).toHaveCount(0)
+  await expect(panel).toBeVisible()
+  // En utfälld bubbla är inget lager: Esc stänger fortfarande röntgenläget
+  await page.locator('#ask-input').fill('Lång annons. '.repeat(40))
+  await page.keyboard.press('Enter')
+  const more = page.getByRole('button', { name: 'Visa hela' })
+  await more.click()
+  await expect(page.getByRole('button', { name: 'Visa mindre' })).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+})
+
 test('Esc stänger kommandopaletten före röntgenläget', async ({ page, isMobile }) => {
   test.skip(isMobile, 'kortkommandot testas på desktop')
   await page.getByRole('button', { name: 'Röntgen' }).click()
