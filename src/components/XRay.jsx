@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../settings.jsx'
 import Icon from './Icon.jsx'
-import { LANDMARK, linearize } from './reader.js'
+import { LANDMARK, linearize } from '../lib/reader.js'
 import { reducedMotion } from '../chat.jsx'
 
 // Röntgenläge: visar sidans tillgänglighetsstruktur ovanpå gränssnittet –
