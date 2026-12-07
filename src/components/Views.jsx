@@ -97,6 +97,7 @@ function Projects() {
             <span className="attachment-info">
               <span className="attachment-name">{p.name}</span>
               <span className="attachment-meta">{t(p.type)}</span>
+              {p.context && <span className="attachment-meta attachment-context">{t(p.context)}</span>}
             </span>
             <span className="attachment-open" aria-hidden="true"><Icon name="arrowRight" size={16} /></span>
           </Link>

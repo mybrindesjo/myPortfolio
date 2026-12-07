@@ -50,8 +50,8 @@ export const topics = [
     question: { sv: 'Visa hennes projekt', en: 'Show her projects' },
     keywords: ['projekt', 'project', 'portfolio', 'buildboard', 'stalltid', 'todo', 'exempel', 'example', 'visa', 'show', 'arbeten', 'work samples'],
     answer: {
-      sv: 'Här är fler arbeten – från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
-      en: 'Here is more work – from sketch and mood board to prototype and code. Open a project to read the full case.',
+      sv: 'Här är fler arbeten – skolprojekt från Chas Academy. De visar vägen från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
+      en: 'Here is more of her work – school projects from Chas Academy. They show the path from sketch and mood board to prototype and code. Open a project to read the full case.',
     },
     view: 'projects',
     followUps: ['skills', 'ragnar'],
