@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react'
+import { useSettings } from '../../settings.jsx'
+import { useChat } from '../../chat.jsx'
+import Icon from '../Icon.jsx'
+
+// Kopiera, läs upp, tumme upp/ner och generera om
+export default function Actions({ text, isLast }) {
+  const { t, lang } = useSettings()
+  const { regenerate } = useChat()
+  const [copied, setCopied] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const [rating, setRating] = useState(null)
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel() }, [canSpeak])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch { /* urklipp ej tillgängligt */ }
+  }
+
+  const speak = () => {
+    const synth = window.speechSynthesis
+    if (speaking) { synth.cancel(); setSpeaking(false); return }
+    synth.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = lang === 'sv' ? 'sv-SE' : 'en-GB'
+    u.onend = u.onerror = () => setSpeaking(false)
+    synth.speak(u)
+    setSpeaking(true)
+  }
+
+  const status = copied ? t('Svaret är kopierat', 'Answer copied')
+    : rating ? t('Tack för feedbacken!', 'Thanks for the feedback!')
+    : ''
+
+  return (
+    <div className="actions-row">
+      <ActionButton label={copied ? t('Kopierat', 'Copied') : t('Kopiera', 'Copy')} onClick={copy} icon={copied ? 'check' : 'copy'} />
+      {canSpeak && (
+        <ActionButton label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
+      )}
+      <ActionButton label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
+      <ActionButton label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumbDown" />
+      {isLast && <ActionButton label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
+      <span className="action-status" role="status">{status}</span>
+    </div>
+  )
+}
+
+function ActionButton({ label, onClick, pressed, icon }) {
+  return (
+    <button className="icon-action" onClick={onClick} aria-pressed={pressed} title={label}>
+      <Icon name={icon} size={16} />
+      <span className="sr-only">{label}</span>
+    </button>
+  )
+}
