@@ -4,6 +4,7 @@ import Icon from '../Icon.jsx'
 import Logo from '../Logo.jsx'
 import { topicById, blurbs } from '../../data/assistant.js'
 import { agentById } from '../../data/agents.js'
+import { beta } from '../../data/site.js'
 
 export default function Welcome({ onAsk }) {
   const { t } = useSettings()
@@ -20,6 +21,7 @@ export default function Welcome({ onAsk }) {
         <span className={a.short ? 'intro-long' : undefined}>{t(a.intro)}</span>
         {a.short && <span className="intro-short">{t(a.short)}</span>}
       </p>
+      {beta && <p className="beta-note">{t('Portfolion är i beta – jag bygger fortfarande på den.', 'This portfolio is in beta – I’m still working on it.')}</p>}
       <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
       <ul className="prompt-grid">
         {a.starters.map((id) => (

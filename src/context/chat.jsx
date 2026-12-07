@@ -116,11 +116,7 @@ export function ChatProvider({ children }) {
     window.speechSynthesis.speak(u)
   }, [current, prefs.speak, t, lang])
 
-  // Fliktiteln följer samtalet
-  useEffect(() => {
-    const q = messages[0]?.question
-    document.title = q ? `${q.length > 50 ? `${q.slice(0, 50)}…` : q} – My Brindesjö` : 'My Brindesjö – UX/UI-designer & frontendutvecklare'
-  }, [messages])
+  // Fliktiteln sätts i Layout, där sidan är känd (#109)
 
   const stop = () => {
     clearTimeout(timer.current)

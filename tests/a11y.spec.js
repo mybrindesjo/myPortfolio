@@ -34,6 +34,17 @@ test.beforeEach(async ({ page }) => {
 
 test('startsidan', async ({ page, isMobile }) => {
   await expect(page.locator('.chat-title')).toHaveText('Ny chatt')
+  await expect(page.locator('.chat-title')).toBeVisible()
+  // Assistentens namn högst upp i sidopanelen (#90); på mobil ligger sidopanelen i menyn
+  if (!isMobile) {
+    const brand = page.locator('#sidebar').getByRole('link', { name: 'My AI-assistent' })
+    await expect(brand).toBeVisible()
+    await page.goto('./#/agenter')
+    await brand.click()
+    await expect(page).toHaveURL(/#\/$/)
+    // Fokus hamnar i skrivfältet, som efter Ny chatt
+    await expect(page.locator('#ask-input')).toBeFocused()
+  }
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
   // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
   await expect(page.locator('.brand')).toHaveCount(0)
@@ -373,6 +384,45 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
     }
   })
 }
+
+test('beta-märkningen syns i toppraden och förklaras i välkomstvyn', async ({ page, isMobile }) => {
+  const badge = page.locator('.topbar .beta-badge')
+  await expect(badge).toBeVisible()
+  await expect(badge).toHaveText(/Beta/)
+  await expect(page.locator('.beta-note')).toHaveText('Portfolion är i beta – jag bygger fortfarande på den.')
+  // Märkningen ligger kvar när en chatt är igång, och knapparna i toppraden får plats
+  await ask(page, 'Vem är du?')
+  await expect(page.locator('.beta-note')).toHaveCount(0)
+  // På smal mobil göms märkningen visuellt i en chatt (titeln behöver platsen), men finns kvar för skärmläsare
+  await expect(badge).toHaveCount(1)
+  if (!isMobile) await expect(badge).toBeVisible()
+  else expect((await badge.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
+  const width = page.viewportSize().width
+  for (const b of await page.locator('.topbar button:visible').all()) {
+    const box = await b.boundingBox()
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+  }
+})
+
+test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const title = page.locator('.chat-title')
+  await expect(title).toHaveText('Vem är du?')
+  await page.goto('./#/agenter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()
+  await expect(title).toHaveText('Agenter')
+  await expect(page).toHaveTitle('Agenter – My Brindesjö')
+  // Dela delar en chatt och visas bara där chatten syns
+  await expect(page.getByRole('button', { name: 'Dela' })).toHaveCount(0)
+  await page.goto('./#/')
+  await expect(title).toHaveText('Vem är du?')
+  await expect(page).toHaveTitle('Vem är du? – My Brindesjö')
+  // Titeln är vänsterställd, och bakgrunden bakom toppraden blurras (även efter byggsteget)
+  expect(await title.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/left|start/)
+  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('blur(10px)')  // En sida som inte finns får en egen titel
+  await page.goto('./#/finns-inte')
+  await expect(page).toHaveTitle('Sidan finns inte – My Brindesjö')
+})
 
 test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async ({ page }) => {
   const btn = page.getByRole('button', { name: 'Röntgen' })

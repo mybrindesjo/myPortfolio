@@ -12,6 +12,7 @@ import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { copyText, focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
+import { beta } from '../data/site.js'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -90,15 +91,28 @@ export default function Layout() {
     setTimeout(() => setToast(''), 2500)
   }
 
-  // Chattens namn – samma som i sidopanelens lista
-  const chatTitle = messages[0]?.question || messages[0]?.files?.[0]?.name
-    || t('Ny chatt', 'New chat')
+  // Toppradens titel följer sidan (#109): "Agenter" på sidan Agenter, annars chattens namn
+  // (samma som i sidopanelens lista). Dela och klassen has-messages gäller bara där chatten visas.
+  const agentsPage = pathname === '/agenter'
+  const notFound = !agentsPage && pathname !== '/' && !projectMatch
+  const pageTitle = agentsPage ? t('Agenter', 'Agents') : notFound ? t('Sidan finns inte', 'Page not found') : null
+  const chatShown = messages.length > 0 && !pageTitle
+  const question = messages[0]?.question || messages[0]?.files?.[0]?.name
+  const chatTitle = pageTitle || question || t('Ny chatt', 'New chat')
+
+  // Fliktiteln följer också sidan och samtalet
+  useEffect(() => {
+    const short = (s) => (s.length > 50 ? `${s.slice(0, 50)}…` : s)
+    document.title = pageTitle ? `${pageTitle} – My Brindesjö`
+      : question ? `${short(question)} – My Brindesjö`
+        : t('My Brindesjö – UX/UI-designer & frontendutvecklare', 'My Brindesjö – UX/UI designer & frontend developer')
+  }, [pageTitle, question, t])
 
   const collapse = () => { setCollapsed(true); setTimeout(() => document.querySelector('.expand-toggle')?.focus(), 0) }
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}`}>
       <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
@@ -119,6 +133,11 @@ export default function Layout() {
             </button>
           )}
           <p className="chat-title" title={chatTitle}>{chatTitle}</p>
+          {beta && (
+            <span className="beta-badge">
+              Beta<span className="sr-only">{t(' – jag arbetar fortfarande på portfolion', ' – I’m still working on this portfolio')}</span>
+            </span>
+          )}
           <button
             className="icon-btn palette-btn"
             onClick={() => setPalette(true)}
@@ -131,7 +150,7 @@ export default function Layout() {
           <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
           </button>
-          {messages.length > 0 && (
+          {chatShown && (
             <button className="share-btn" onClick={share}>
               <Icon name="share" size={16} /> <span className="share-label">{t('Dela', 'Share')}</span>
             </button>
