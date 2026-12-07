@@ -99,10 +99,6 @@ export const featured = {
       text: { sv: 'Jag tog inte bort några funktioner. I stället gjorde jag det synligt vad assistenten gör, kan och inte kan.', en: 'I didn’t remove any features. Instead I made it visible what the assistant does, can and cannot do.' },
     },
     {
-      title: { sv: 'Ord formar trygghet', en: 'Words shape trust' },
-      text: { sv: '”Temporär chatt” blev ”Inkognito chatt”. Ett ordbyte som säger varför läget finns, inte bara hur det fungerar.', en: '“Temporary chat” became “Incognito chat”. One word that says why the mode exists, not just how it works.' },
-    },
-    {
       title: { sv: 'Gör det osynliga synligt', en: 'Make the invisible visible' },
       text: { sv: 'Tokenbaren visar hur mycket av kontextfönstret samtalet använder – så att AI:n inte blir en svart låda.', en: 'The token bar shows how much of the context window a conversation uses – so the AI is not a black box.' },
     },
