@@ -9,6 +9,9 @@ assignees: mybrindesjo-agent
 ### Beskrivning
 En kort sammanfattning av vad som är fel.
 
+### Varför
+Varför det här görs: vilket problem det löser, för vem, och vad som blir bättre.
+
 ### Steg för att återskapa
 1. Gå till '...'
 2. Klicka på '...'
