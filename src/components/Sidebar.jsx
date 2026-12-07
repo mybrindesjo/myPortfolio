@@ -6,6 +6,7 @@ import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import Choice from './Choice.jsx'
 import { focusComposer } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { useGoHome } from '../hooks/useGoHome.js'
@@ -231,16 +232,5 @@ function ProfileMenu({ onClose }) {
         <span className="sr-only">– {t('inställningar', 'settings')}</span>
       </button>
     </div>
-  )
-}
-
-function Choice({ name, value, current, onChange, icon, label }) {
-  return (
-    <label className="choice">
-      <input type="radio" name={name} value={value} checked={current === value} onChange={() => onChange(value)} />
-      <Icon name={icon} size={16} />
-      <span>{label}</span>
-      <Icon name="check" size={16} style={{ marginLeft: 'auto' }} />
-    </label>
   )
 }
