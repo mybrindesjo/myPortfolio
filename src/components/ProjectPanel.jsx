@@ -4,6 +4,7 @@ import { img, useSettings } from '../context/settings.jsx'
 import { projects } from '../data/projects.js'
 import Gallery from './Gallery.jsx'
 import Palette from './Palette.jsx'
+import Preview from './Preview.jsx'
 import Icon from './Icon.jsx'
 import { focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
@@ -65,19 +66,17 @@ export default function ProjectPanel({ slug }) {
             </ul>
 
             {project.sections.map((s, i) => (
-              <section key={i} className="case-section">
-                <h3><span className="case-step" aria-hidden="true">{i + 1}</span>{t(s.title)}</h3>
+              <section key={i} className={s.preview ? `case-section has-preview is-${s.preview.type}` : 'case-section'}>
+                {/* Har avsnittet en förhandsvisning blir dess rubrik rubriken, och länkarna hamnar bredvid den */}
+                <h3><span className="case-step" aria-hidden="true">{i + 1}</span>{t(s.preview?.label ?? s.title)}</h3>
                 {s.text.map((p, j) => <p key={j}>{t(p)}</p>)}
-                {s.links && (
-                  <div className="link-row">
-                    {s.links.map((l) => (
-                      <a key={l.href} className="pill-link" href={l.href} target="_blank" rel="noreferrer">
-                        {t(l.label)} <Icon name="external" size={14} />
-                      </a>
-                    ))}
-                  </div>
-                )}
+                {s.links && !s.preview && <LinkRow links={s.links} />}
                 <Palette groups={s.palette} />
+                {s.preview && (
+                  <Preview preview={s.preview} name={project.name} poster={s.images?.[0]}>
+                    {s.links && <LinkRow links={s.links} />}
+                  </Preview>
+                )}
                 {s.images?.length > 0 && <Gallery images={s.images} alt={`${project.name}: ${t(s.title)}`} />}
               </section>
             ))}
@@ -87,6 +86,19 @@ export default function ProjectPanel({ slug }) {
         )}
       </div>
     </aside>
+  )
+}
+
+function LinkRow({ links }) {
+  const { t } = useSettings()
+  return (
+    <div className="link-row">
+      {links.map((l) => (
+        <a key={l.href} className="pill-link" href={l.href} target="_blank" rel="noreferrer">
+          {t(l.label)} <Icon name="external" size={14} />
+        </a>
+      ))}
+    </div>
   )
 }
 

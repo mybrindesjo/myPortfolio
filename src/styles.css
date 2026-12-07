@@ -472,6 +472,33 @@ main { flex: 1; display: flex; flex-direction: column; }
 .project-item:hover .go { transform: translateX(2px); color: var(--text); }
 
 /* Galleri + lightbox */
+.preview { margin: 0.75rem 0; }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.preview-bar .link-row { margin: 0; }
+.preview-modes { display: flex; gap: 0.25rem; }
+.preview-close, .preview-modes button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; padding: 0.25rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.preview-modes button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.preview-start { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); cursor: pointer; }
+.preview-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.preview-cta { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 600; box-shadow: var(--shadow); }
+.preview-start:hover .preview-cta { transform: translateY(-1px); }
+.preview-frame { border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; background: var(--soft); }
+/* Ramen klipper iframens egen fokusmarkering – visa den på ramen i stället */
+.preview-frame:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.preview-frame iframe:focus-visible { outline: none; }
+.preview-frame iframe { display: block; width: 100%; height: 34rem; max-height: 75vh; border: 0; background: var(--soft); }
+.preview-frame.is-mobile { width: min(390px, 100%); margin-inline: auto; }
+.preview-frame.is-mobile iframe { height: 44rem; }
+.preview-note { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); }
+/* En publicerad sida ersätter resultatbilderna – utom på smala skärmar, där skärmdumparna visas.
+   Figma-prototyper är en canvas som skärmläsare inte kan läsa, så där ligger bilderna kvar. */
+.has-preview.is-site .gallery { display: none; }
+@media (max-width: 480px) {
+  .preview-stage, .preview-modes { display: none; }
+  .has-preview.is-site .gallery { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) { .preview-start:hover .preview-cta { transform: none; } }
+@media (forced-colors: active) { .preview-cta { border: 1px solid ButtonText; } .preview-modes button[aria-pressed='true'] { border: 3px solid Highlight; } }
 .colors { display: grid; gap: 0.75rem; margin: 0.75rem 0; }
 .colors h4 { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; }
 .colors ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.4rem; }

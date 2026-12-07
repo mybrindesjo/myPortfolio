@@ -234,6 +234,53 @@ test('projektens färger visas som text och färgrutor i stället för bilder', 
   await expect(page.locator('.colors')).toContainText('Beige')
 })
 
+test('projekten går att prova i en förhandsvisning som laddas vid klick', async ({ page, isMobile }) => {
+  await page.goto('/#/projekt/todoapp')
+  await page.reload()
+  const section = page.locator('.has-preview')
+  if (isMobile) {
+    // På smal skärm visas skärmdumparna i stället för förhandsvisningen
+    await expect(section.locator('.preview-stage')).toBeHidden()
+    await expect(section.getByRole('link', { name: 'Öppna appen' })).toBeVisible()
+    await expect(section.locator('.gallery-item')).toHaveCount(4)
+    return
+  }
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(section.locator('.gallery')).toBeHidden()
+  await audit(page, 'förhandsvisning före klick')
+  await expect(page.getByRole('button', { name: 'Starta förhandsvisningen' })).toHaveAccessibleDescription(/hämtas från mytodapp\.netlify\.app/)
+
+  await expect(section.getByRole('heading', { level: 3, name: 'Prova appen' })).toBeVisible()
+  await expect(section.locator('.preview-bar').getByRole('link', { name: 'Öppna appen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Starta förhandsvisningen' }).click()
+  const frame = page.locator('iframe[title="Förhandsvisning av Todo App"]')
+  await expect(frame).toHaveAttribute('src', 'https://mytodapp.netlify.app')
+  await expect(frame).toBeFocused()
+  await expect(page.locator('.preview-frame')).toHaveCSS('outline-style', 'solid')
+
+  await page.getByRole('button', { name: 'Mobil' }).click()
+  await expect(page.getByRole('button', { name: 'Mobil' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.preview-frame')).toHaveClass(/is-mobile/)
+  await expect(page.locator('iframe')).toHaveAttribute('title', 'Förhandsvisning av Todo App (mobil)')
+  // Den externa sidan granskas inte här – bara ramen runt den
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .exclude('.preview-frame')
+    .analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+
+  // Stäng laddar ur förhandsvisningen och ger fokus tillbaka till startknappen
+  await page.getByRole('button', { name: 'Stäng förhandsvisningen' }).click()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Starta förhandsvisningen' })).toBeFocused()
+
+  // Figma-prototyper bäddas in via Figmas inbäddning, och skärmdumparna ligger kvar
+  await page.goto('/#/projekt/stalltid')
+  await page.getByRole('button', { name: 'Starta förhandsvisningen' }).click()
+  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.figma\.com\/embed\?embed_host=share&url=/)
+  await expect(page.locator('.has-preview .gallery')).toBeVisible()
+})
+
 test('agenter', async ({ page }) => {
   await page.goto('/#/agenter')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenter' })).toBeVisible()
