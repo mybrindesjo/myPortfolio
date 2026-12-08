@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react'
 import { useSettings, img } from '../../context/settings.jsx'
 import { answerText, tokens, useChat } from '../../context/chat.jsx'
+import Lightbox from '../Lightbox.jsx'
 import View from '../Views.jsx'
 import Icon from '../Icon.jsx'
 import { topicById, fallback } from '../../data/assistant.js'
@@ -55,6 +56,7 @@ function Message({ m, isLast, ref, onAsk }) {
   const images = (m.topic?.images ?? []).map((x) => (typeof x === 'string' ? { src: x } : x))
   const photos = images.filter((x) => x.alt).length
   const row = images.length > 1
+  const [zoom, setZoom] = useState(null) // förstorad bild (#144)
   const done = m.status === 'done'
 
   return (
@@ -105,26 +107,36 @@ function Message({ m, isLast, ref, onAsk }) {
                   {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="".
                       Äkta foton har alt-text (#146). Flera bilder ligger på en rad i samma storlek och går
                       att scrolla i sidled (#136); raden kan fokuseras så att den också går att scrolla med
-                      tangentbordet */}
+                      piltangenterna. Varje bild är en knapp som förstorar den (#144) */}
                   <div
                     className={`mood-images${row ? ' is-row' : ''}`}
                     {...(row && { role: 'group', tabIndex: 0, 'aria-label': t(photos ? 'Bilder' : 'Illustrationer', photos ? 'Images' : 'Illustrations') })}
                   >
-                    {images.map(({ src, alt }) => (
-                      <img
+                    {images.map(({ src, alt }, i) => (
+                      <button
                         key={src}
-                        src={img(src)}
-                        {...(!alt && {
-                          srcSet: `${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`,
-                          /* 600 px-versionen räcker även för skärmar med hög upplösning; ett högre värde skulle få
-                             3x-skärmar att alltid hämta 1200 px. Smala skärmar med en ensam bild får full bredd */
-                          sizes: row ? '200px' : '(max-width: 321px) calc(100vw - 2rem), 185px',
-                        })}
-                        alt={alt ? t(alt) : ''} width="1200" height="800" loading="lazy"
-                      />
+                        type="button"
+                        className="mood-open"
+                        onClick={() => setZoom(i)}
+                        aria-label={alt
+                          ? t(`Förstora bild: ${t(alt)}`, `Enlarge image: ${t(alt)}`)
+                          : t(row ? `Förstora bild ${i + 1} av ${images.length}` : 'Förstora bild', row ? `Enlarge image ${i + 1} of ${images.length}` : 'Enlarge image')}
+                      >
+                        <img
+                          src={img(src)}
+                          {...(!alt && {
+                            srcSet: `${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`,
+                            /* 600 px-versionen räcker även för skärmar med hög upplösning; ett högre värde skulle få
+                               3x-skärmar att alltid hämta 1200 px. Smala skärmar med en ensam bild får full bredd */
+                            sizes: row ? '200px' : '(max-width: 321px) calc(100vw - 2rem), 185px',
+                          })}
+                          alt="" width="1200" height="800" loading="lazy"
+                        />
+                      </button>
                     ))}
                   </div>
                   <p className="mood-note">{moodNote(t, images.length - photos, photos)}</p>
+                  <Lightbox images={images.map(({ src, alt }) => ({ src, alt: alt && t(alt) }))} index={zoom} onIndex={setZoom} />
                 </div>
               )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}

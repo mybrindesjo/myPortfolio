@@ -469,11 +469,15 @@ main { flex: 1; display: flex; flex-direction: column; }
    och går att scrolla i sidled när de inte får plats (#136) */
 .mood { margin: 0 0 1rem; }
 .mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--r); background: var(--hover); }
+/* Varje bild är en knapp som förstorar den (#144) */
+.mood-open { display: block; width: 100%; padding: 0; border-radius: var(--r); cursor: zoom-in; transition: opacity 0.15s; }
+.mood-open:hover { opacity: 0.9; }
 .mood-images.is-row {
   display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
   padding-bottom: 0.35rem; scrollbar-width: thin; border-radius: var(--r);
 }
-.mood-images.is-row img { flex: none; width: min(240px, 70%); aspect-ratio: 3 / 2; scroll-snap-align: start; }
+.mood-images.is-row .mood-open { flex: none; width: min(240px, 70%); scroll-snap-align: start; }
+.mood-images.is-row img { aspect-ratio: 3 / 2; }
 .mood-note { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--muted); }
 [data-theme='dark'] .mood-images img { filter: brightness(0.85); }
 
