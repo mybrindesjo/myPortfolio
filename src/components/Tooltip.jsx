@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom'
 // En gemensam tooltip för ikonknappar (#93). Knappen får data-tip="…" med samma text som
 // sitt tillgängliga namn. Tooltipen visas vid hover med mus och vid tangentbordsfokus,
 // döljs med Esc, går att hovra över (WCAG 1.4.13) och är dold för skärmläsare – namnet
-// finns redan i knappen. En knapp vars synliga text (.tip-label) syns får ingen tooltip.
+// finns redan i knappen. En knapp vars synliga text (.tip-label) syns visar bara sin
+// kompletterande förklaring (data-tip-extra), eller ingen tooltip alls.
 const GAP = 6
 const MARGIN = 8
 const HOVER_DELAY = 350
@@ -12,7 +13,8 @@ const LEAVE_DELAY = 120
 
 const tipTarget = (node) => node?.closest?.('[data-tip]')
 const hasVisibleLabel = (el) => [...el.querySelectorAll('.tip-label')].some((l) => l.offsetWidth > 1)
-const usable = (el) => el?.isConnected && !el.disabled && el.dataset.tip && !hasVisibleLabel(el)
+const tipText = (el) => (hasVisibleLabel(el) ? el.dataset.tipExtra : el.dataset.tip)
+const usable = (el) => el?.isConnected && !el.disabled && !!tipText(el)
 
 export default function Tooltip() {
   // { el, via: 'hover' | 'focus', host }. Texten läses från knappen vid varje rendering,
@@ -102,7 +104,7 @@ export default function Tooltip() {
     if (!tip) return
     const check = () => (usable(tip.el) ? rerender((n) => n + 1) : setTip(null))
     const observer = new MutationObserver(check)
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tip', 'disabled'] })
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tip', 'data-tip-extra', 'disabled'] })
     return () => observer.disconnect()
   }, [tip])
 
@@ -128,7 +130,7 @@ export default function Tooltip() {
   if (!tip || !tip.el.isConnected) return null
   return createPortal(
     <div ref={ref} className={`tooltip is-${tip.via}`} popover="manual" aria-hidden="true" style={{ visibility: 'hidden' }}>
-      {tip.el.dataset.tip}
+      {tipText(tip.el)}
     </div>,
     tip.host,
   )

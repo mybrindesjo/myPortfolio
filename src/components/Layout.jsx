@@ -151,8 +151,9 @@ export default function Layout() {
             <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
             <Icon name="search" />
           </button>
-          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} data-tip={t('Röntgen – visa hur sidan är byggd', 'X-ray – show how the page is built')}>
+          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} aria-describedby="xray-desc" data-tip={t('Röntgen – visa hur sidan är byggd', 'X-ray – show how the page is built')} data-tip-extra={t('Visa hur sidan är byggd', 'Show how the page is built')}>
             <Icon name="scan" size={16} /> <span className="share-label tip-label">{t('Röntgen', 'X-ray')}</span>
+            <span id="xray-desc" hidden>{t('Visa hur sidan är byggd', 'Show how the page is built')}</span>
           </button>
           {chatShown && (
             <button className="share-btn" onClick={share} data-tip={t('Dela', 'Share')}>

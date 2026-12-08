@@ -1308,9 +1308,12 @@ test('ikonknapparna visar en tooltip vid fokus och hover, som döljs med Esc', a
   await expect(tip).toBeVisible()
   await page.mouse.move(5, 300)
   await expect(tip).toHaveCount(0)
-  // Knappar med synlig text får ingen tooltip
-  await page.getByRole('button', { name: /Röntgen/ }).hover()
-  await page.waitForTimeout(600)
+  // Knappar med synlig text visar bara sin kompletterande förklaring
+  const xray = page.getByRole('button', { name: /Röntgen/ })
+  await xray.hover()
+  await expect(tip).toHaveText('Visa hur sidan är byggd')
+  await expect(xray).toHaveAccessibleDescription('Visa hur sidan är byggd')
+  await page.mouse.move(5, 300)
   await expect(tip).toHaveCount(0)
   // I en dialog: tooltipen ligger i dialogen, och första Esc stänger bara tooltipen
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K')
