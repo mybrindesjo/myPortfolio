@@ -189,11 +189,11 @@ export default function XRay({ inert }) {
       <section className="xray-panel" ref={panelRef} aria-labelledby="xray-title" inert={inert}>
         <div className="xray-head">
           <h2 id="xray-title"><Icon name="scan" size={17} /> {t('Röntgenläge', 'X-ray mode')}</h2>
-          <button className="icon-btn xray-min" onClick={() => setMinimized((v) => !v)} aria-expanded={!minimized} aria-controls="xray-body" title={minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}>
-            <span className="sr-only">{t('Visa inställningar', 'Show settings')}</span>
+          <button className="icon-btn xray-min" onClick={() => setMinimized((v) => !v)} aria-expanded={!minimized} aria-controls="xray-body" data-tip={minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}>
+            <span className="sr-only">{minimized ? t('Visa panelen', 'Show panel') : t('Fäll ihop panelen', 'Collapse panel')}</span>
             <Icon name="chevron" size={16} />
           </button>
-          <button className="icon-btn" onClick={close} title={t('Stäng', 'Close')}>
+          <button className="icon-btn" onClick={close} data-tip={t('Stäng röntgenläget', 'Close X-ray mode')}>
             <span className="sr-only">{t('Stäng röntgenläget', 'Close X-ray mode')}</span>
             <Icon name="close" size={16} />
           </button>
@@ -232,7 +232,7 @@ export default function XRay({ inert }) {
         <fieldset>
           <legend className="xray-legend">{t('Skärmläsare', 'Screen reader')}</legend>
           <div className="reader-controls">
-            <button className="icon-btn" onClick={reader.prev} disabled={reader.index <= 0} title={t('Föregående', 'Previous')}>
+            <button className="icon-btn" onClick={reader.prev} disabled={reader.index <= 0} data-tip={t('Föregående', 'Previous')}>
               <span className="sr-only">{t('Föregående', 'Previous')}</span>
               <Icon name="skipBack" size={15} />
             </button>
@@ -240,7 +240,7 @@ export default function XRay({ inert }) {
               <Icon name={reader.playing ? 'pause' : 'play'} size={15} />
               {reader.playing ? t('Pausa', 'Pause') : reader.index >= 0 ? t('Fortsätt', 'Resume') : t('Läs upp sidan', 'Read the page')}
             </button>
-            <button className="icon-btn" onClick={reader.next} disabled={reader.index >= reader.total - 1 && reader.total > 0} title={t('Nästa', 'Next')}>
+            <button className="icon-btn" onClick={reader.next} disabled={reader.index >= reader.total - 1 && reader.total > 0} data-tip={t('Nästa', 'Next')}>
               <span className="sr-only">{t('Nästa', 'Next')}</span>
               <Icon name="skipForward" size={15} />
             </button>

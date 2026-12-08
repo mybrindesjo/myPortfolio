@@ -53,7 +53,7 @@ export default function SettingsSheet({ open, onClose }) {
     >
       <div className="settings-sheet-head">
         <h2 id="settings-sheet-title">{t('Inställningar', 'Settings')}</h2>
-        <button type="button" className="icon-btn" onClick={() => ref.current?.close()}>
+        <button type="button" className="icon-btn" onClick={() => ref.current?.close()} data-tip={t('Stäng inställningarna', 'Close settings')}>
           <span className="sr-only">{t('Stäng inställningarna', 'Close settings')}</span>
           <Icon name="close" />
         </button>

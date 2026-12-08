@@ -41,7 +41,7 @@ export default function Conversation({ onAsk }) {
       {!atBottom && (
         <button
           className="to-bottom"
-          title={t('Till senaste meddelandet', 'Jump to latest message')}
+          data-tip={t('Till senaste meddelandet', 'Jump to latest message')}
           onClick={() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })}
         >
           <span className="sr-only">{t('Till senaste meddelandet', 'Jump to latest message')}</span>

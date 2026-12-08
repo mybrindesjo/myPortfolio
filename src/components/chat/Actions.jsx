@@ -52,7 +52,7 @@ export default function Actions({ text, isLast }) {
 
 function ActionButton({ label, onClick, pressed, icon }) {
   return (
-    <button className="icon-action" onClick={onClick} aria-pressed={pressed} title={label}>
+    <button className="icon-action" onClick={onClick} aria-pressed={pressed} data-tip={label}>
       <Icon name={icon} size={16} />
       <span className="sr-only">{label}</span>
     </button>

@@ -7,6 +7,7 @@ import CommandPalette from './CommandPalette.jsx'
 import Tour from './Tour.jsx'
 import ProjectPanel from './ProjectPanel.jsx'
 import TabBar from './TabBar.jsx'
+import Tooltip from './Tooltip.jsx'
 import { useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
@@ -128,12 +129,12 @@ export default function Layout() {
 
       <div className="app-main" inert={modal}>
         <header className="topbar">
-          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+          <button className="icon-btn menu-toggle" data-tour="menu" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)} data-tip={t('Öppna meny', 'Open menu')}>
             <span className="sr-only">{t('Öppna meny', 'Open menu')}</span>
             <Icon name="panel" />
           </button>
           {collapsed && (
-            <button className="icon-btn expand-toggle" data-tour="expand" onClick={expand} title={t('Visa sidopanelen', 'Show sidebar')}>
+            <button className="icon-btn expand-toggle" data-tour="expand" onClick={expand} data-tip={t('Visa sidopanelen', 'Show sidebar')}>
               <span className="sr-only">{t('Visa sidopanelen', 'Show sidebar')}</span>
               <Icon name="panel" />
             </button>
@@ -148,17 +149,18 @@ export default function Layout() {
             className="icon-btn palette-btn"
             onClick={() => setPalette(true)}
             aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-            title={`${t('Sök och kommandon', 'Search and commands')} (${isMac ? '⌘ + K' : 'Ctrl + K'})`}
+            data-tip={`${t('Sök och kommandon', 'Search and commands')} (${isMac ? '⌘ + K' : 'Ctrl + K'})`}
           >
             <span className="sr-only">{t('Sök och kommandon', 'Search and commands')}</span>
             <Icon name="search" />
           </button>
-          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} title={t('Visa hur sidan är byggd', 'Show how the page is built')}>
-            <Icon name="scan" size={16} /> <span className="share-label">{t('Röntgen', 'X-ray')}</span>
+          <button className="share-btn xray-btn" data-tour="xray" aria-pressed={xray} onClick={() => setXray(!xray)} aria-describedby="xray-desc" data-tip={t('Röntgen – visa hur sidan är byggd', 'X-ray – show how the page is built')} data-tip-extra={t('Visa hur sidan är byggd', 'Show how the page is built')}>
+            <Icon name="scan" size={16} /> <span className="share-label tip-label">{t('Röntgen', 'X-ray')}</span>
+            <span id="xray-desc" hidden>{t('Visa hur sidan är byggd', 'Show how the page is built')}</span>
           </button>
           {chatShown && (
-            <button className="share-btn" onClick={share}>
-              <Icon name="share" size={16} /> <span className="share-label">{t('Dela', 'Share')}</span>
+            <button className="share-btn" onClick={share} data-tip={t('Dela', 'Share')}>
+              <Icon name="share" size={16} /> <span className="share-label tip-label">{t('Dela', 'Share')}</span>
             </button>
           )}
         </header>
@@ -173,6 +175,7 @@ export default function Layout() {
       {projectMatch && <ProjectPanel slug={projectMatch.params.slug} />}
       {xray && <XRay inert={modal} />}
       <Tour collapsed={collapsed} />
+      <Tooltip />
       <CommandPalette
         open={palette}
         onClose={() => setPalette(false)}

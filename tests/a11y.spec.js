@@ -1293,6 +1293,71 @@ test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', a
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY')
 })
 
+test('ikonknapparna visar en tooltip vid fokus och hover, som döljs med Esc', async ({ page, isMobile }) => {
+  // En enhetlig tooltip i stället för webbläsarens title (#93)
+  await expect(page.locator('button[title], label[title]')).toHaveCount(0)
+  const tip = page.locator('.tooltip')
+  const search = page.getByRole('button', { name: 'Sök och kommandon' })
+  await search.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(search).toBeFocused()
+  await expect(tip).toHaveText(/^Sök och kommandon/)
+  await expect(tip).toHaveAttribute('aria-hidden', 'true')
+  // Inom fönstret och med läsbar storlek
+  const box = await tip.boundingBox()
+  const width = page.viewportSize().width
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(width)
+  expect(parseFloat(await tip.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12)
+  await audit(page, 'tooltip vid fokus')
+  await page.keyboard.press('Escape')
+  await expect(tip).toHaveCount(0)
+  await expect(search).toBeFocused()
+  if (isMobile) {
+    // Pekskärm: ett tryck ger ingen tooltip som fastnar
+    await page.getByRole('button', { name: 'Sök och kommandon' }).tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.waitForTimeout(500)
+    await expect(tip).toHaveCount(0)
+    return
+  }
+  // Hover med mus: syns efter en kort stund, går att hovra över och försvinner när pekaren lämnar
+  await page.getByRole('button', { name: 'Bifoga fil', exact: true }).hover()
+  await expect(tip).toHaveText('Bifoga fil')
+  await tip.hover()
+  await expect(tip).toBeVisible()
+  await page.mouse.move(5, 300)
+  await expect(tip).toHaveCount(0)
+  // Knappar med synlig text visar bara sin kompletterande förklaring
+  const xray = page.getByRole('button', { name: /Röntgen/ })
+  await xray.hover()
+  await expect(tip).toHaveText('Visa hur sidan är byggd')
+  await expect(xray).toHaveAccessibleDescription('Visa hur sidan är byggd')
+  await page.mouse.move(5, 300)
+  await expect(tip).toHaveCount(0)
+  // I en dialog: tooltipen ligger i dialogen, och första Esc stänger bara tooltipen
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K')
+  const dialog = page.getByRole('dialog')
+  await page.keyboard.press('Tab')
+  await expect(dialog.locator('.tooltip')).toHaveText('Stäng')
+  await page.keyboard.press('Escape')
+  await expect(tip).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  // Tooltipen följer knappens namn när det ändras
+  await page.locator('#ask-input').fill('Hej')
+  const xrayMin = page.locator('.xray-min')
+  await page.getByRole('button', { name: /Röntgen/ }).click()
+  await xrayMin.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(tip).toHaveText('Fäll ihop panelen')
+  await page.keyboard.press('Enter')
+  await expect(tip).toHaveText('Visa panelen')
+})
+
 test('startsidan behåller toppraden och flikraden även om den går att scrolla', async ({ page, isMobile }) => {
   // Startsidan är en skärm med raderna; döljs de blir det tomma band upptill och nedtill (#132)
   test.skip(!isMobile, 'Bara på mobil')
