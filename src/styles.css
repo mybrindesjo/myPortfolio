@@ -476,8 +476,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .mood-images.is-row img { flex: none; width: min(240px, 70%); aspect-ratio: 3 / 2; scroll-snap-align: start; }
 .mood-note { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--muted); }
 [data-theme='dark'] .mood-images img { filter: brightness(0.85); }
-.inline-figure { margin: 0 0 1rem; }
-.inline-figure img { width: 200px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
 
 /* Kodblock */
 .code-block { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--side); }

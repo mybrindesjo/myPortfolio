@@ -13,6 +13,16 @@ import Actions from './Actions.jsx'
 
 const dateFmt = (at, lang) => new Date(at).toLocaleString(langTag(lang), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
 
+// Märkningen under bilderna: AI-illustrationer och äkta foton hålls isär (#146)
+function moodNote(t, ai, photos) {
+  if (!photos) return t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')
+  if (!ai) return t('Foton: äkta', 'Photos: real')
+  return t(
+    `${ai > 1 ? 'Illustrationerna är AI-genererade' : 'Illustrationen är AI-genererad'}, ${photos > 1 ? 'fotona är äkta' : 'fotot är äkta'}`,
+    `${ai > 1 ? 'The illustrations are AI-generated' : 'The illustration is AI-generated'}, ${photos > 1 ? 'the photos are real' : 'the photo is real'}`,
+  )
+}
+
 // Skrivanimation: ett ord var 28:e ms. Räknaren bor här i meddelandet, så att bara det här
 // svaret renderas om medan det skrivs ut – inte hela appen (#138)
 const WORD_MS = 28
@@ -41,6 +51,10 @@ function Message({ m, isLast, ref, onAsk }) {
     if (streaming && count >= words.length) finish(m.id)
   }, [streaming, count, words.length, finish, m.id])
   const shown = streaming ? words.slice(0, count).join(' ') : full
+  // Bilder: en sträng är en AI-illustration, { src, alt } ett äkta foto (#146)
+  const images = (m.topic?.images ?? []).map((x) => (typeof x === 'string' ? { src: x } : x))
+  const photos = images.filter((x) => x.alt).length
+  const row = images.length > 1
   const done = m.status === 'done'
 
   return (
@@ -86,28 +100,31 @@ function Message({ m, isLast, ref, onAsk }) {
                   <span><strong>{t(agentById[m.agent].name)}:</strong> {t(agentById[m.agent].lens[m.topic.id])}</span>
                 </p>
               )}
-              {done && m.mode !== 'mini' && m.topic?.images && (
+              {done && m.mode !== 'mini' && images.length > 0 && (
                 <div className="mood">
                   {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="".
-                      Flera bilder ligger på en rad i samma storlek och går att scrolla i sidled (#136);
-                      raden kan fokuseras så att den också går att scrolla med tangentbordet */}
+                      Äkta foton har alt-text (#146). Flera bilder ligger på en rad i samma storlek och går
+                      att scrolla i sidled (#136); raden kan fokuseras så att den också går att scrolla med
+                      tangentbordet */}
                   <div
-                    className={`mood-images${m.topic.images.length > 1 ? ' is-row' : ''}`}
-                    {...(m.topic.images.length > 1 && { role: 'group', tabIndex: 0, 'aria-label': t('Illustrationer', 'Illustrations') })}
+                    className={`mood-images${row ? ' is-row' : ''}`}
+                    {...(row && { role: 'group', tabIndex: 0, 'aria-label': t(photos ? 'Bilder' : 'Illustrationer', photos ? 'Images' : 'Illustrations') })}
                   >
-                    {m.topic.images.map((src) => (
+                    {images.map(({ src, alt }) => (
                       <img
                         key={src}
                         src={img(src)}
-                        srcSet={`${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`}
-                        /* 600 px-versionen räcker även för skärmar med hög upplösning; ett högre värde skulle få
-                           3x-skärmar att alltid hämta 1200 px. Smala skärmar med en ensam bild får full bredd */
-                        sizes={m.topic.images.length > 1 ? '200px' : '(max-width: 321px) calc(100vw - 2rem), 185px'}
-                        alt="" width="1200" height="800" loading="lazy"
+                        {...(!alt && {
+                          srcSet: `${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`,
+                          /* 600 px-versionen räcker även för skärmar med hög upplösning; ett högre värde skulle få
+                             3x-skärmar att alltid hämta 1200 px. Smala skärmar med en ensam bild får full bredd */
+                          sizes: row ? '200px' : '(max-width: 321px) calc(100vw - 2rem), 185px',
+                        })}
+                        alt={alt ? t(alt) : ''} width="1200" height="800" loading="lazy"
                       />
                     ))}
                   </div>
-                  <p className="mood-note">{t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')}</p>
+                  <p className="mood-note">{moodNote(t, images.length - photos, photos)}</p>
                 </div>
               )}
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
