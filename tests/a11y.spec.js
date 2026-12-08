@@ -335,6 +335,43 @@ test('fokus hamnar aldrig dolt bakom skrivfältet eller flikraden', async ({ pag
   }
 })
 
+test('fokus hamnar inte bakom ett skrivfält som har vuxit', async ({ page, isMobile }) => {
+  // Lång text och två bifogade filer gör skrivfältet högre; scroll-padding följer med (#95)
+  const sizes = isMobile ? [null, { width: 320, height: 568 }] : [null, { width: 740, height: 360 }]
+  for (const size of sizes) {
+    if (size) await page.setViewportSize(size)
+    await page.goto('./')
+    await ask(page, 'Vem är du?')
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') },
+      { name: 'annons.txt', mimeType: 'text/plain', buffer: Buffer.from('x') },
+    ])
+    await page.locator('#ask-input').fill('En lång fråga '.repeat(40))
+    await expect.poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--composer-h')))).toBeGreaterThan(0)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.locator('.chat-title').focus().catch(() => {})
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab')
+      const hidden = await page.evaluate(() => {
+        const el = document.activeElement
+        if (!el || el === document.body || el.closest('.composer-wrap, .tabbar, #sidebar, .topbar')) return null
+        const r = el.getBoundingClientRect()
+        const cover = Math.min(...['.composer-wrap', '.tabbar'].map((s) => document.querySelector(s)).filter((n) => n && n.offsetParent).map((n) => n.getBoundingClientRect().top))
+        return r.bottom > cover ? `${el.tagName}.${el.className} (${Math.round(r.bottom)} > ${Math.round(cover)})` : null
+      })
+      expect(hidden, `${size ? `${size.width}×${size.height}` : 'standard'}, Tabb ${i + 1}`).toBeNull()
+    }
+    // Knappen till senaste svaret ligger ovanför skrivfältet och nedanför toppraden
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const toBottom = page.locator('.to-bottom')
+    if (await toBottom.isVisible()) {
+      const [b, c, top] = await Promise.all([toBottom.boundingBox(), page.locator('.composer').boundingBox(), page.locator('.topbar').boundingBox()])
+      expect(b.y + b.height).toBeLessThanOrEqual(c.y)
+      expect(b.y).toBeGreaterThanOrEqual(top.y + top.height)
+    }
+  }
+})
+
 test('källorna är en enkel textrad med tillräckligt stora klickytor', async ({ page }) => {
   await ask(page, 'Vem är du?')
   const list = page.getByRole('list', { name: 'Källor till svaret' }).first()
