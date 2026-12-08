@@ -63,20 +63,26 @@ export default function Message({ m, isLast, ref, onAsk }) {
                 </p>
               )}
               {done && m.mode !== 'mini' && m.topic?.images && (
-                <div className="mood-images">
-                  {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="" */}
-                  {/* srcset: rutnätet har en kolumn först under ca 321 px (då hela bredden minus marginal),
-                      annars är bilderna ca 140–215 px breda. 185px är en avvägning: 600 px-versionen räcker
-                      för skärmar med hög upplösning, men högre värde skulle få 3x-skärmar att alltid hämta 1200 px */}
-                  {m.topic.images.map((src) => (
-                    <img
-                      key={src}
-                      src={img(src)}
-                      srcSet={`${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`}
-                      sizes="(max-width: 321px) calc(100vw - 2rem), 185px"
-                      alt="" width="1200" height="800" loading="lazy"
-                    />
-                  ))}
+                <div className="mood">
+                  {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="".
+                      Flera bilder ligger på en rad i samma storlek och går att scrolla i sidled (#136);
+                      raden kan fokuseras så att den också går att scrolla med tangentbordet */}
+                  <div
+                    className={`mood-images${m.topic.images.length > 1 ? ' is-row' : ''}`}
+                    {...(m.topic.images.length > 1 && { role: 'group', tabIndex: 0, 'aria-label': t('Illustrationer', 'Illustrations') })}
+                  >
+                    {m.topic.images.map((src) => (
+                      <img
+                        key={src}
+                        src={img(src)}
+                        srcSet={`${img(src.replace('.webp', '-600.webp'))} 600w, ${img(src)} 1200w`}
+                        /* 600 px-versionen räcker även för skärmar med hög upplösning; ett högre värde skulle få
+                           3x-skärmar att alltid hämta 1200 px. Smala skärmar med en ensam bild får full bredd */
+                        sizes={m.topic.images.length > 1 ? '200px' : '(max-width: 321px) calc(100vw - 2rem), 185px'}
+                        alt="" width="1200" height="800" loading="lazy"
+                      />
+                    ))}
+                  </div>
                   <p className="mood-note">{t('Illustrationer: AI-genererade', 'Illustrations: AI-generated')}</p>
                 </div>
               )}

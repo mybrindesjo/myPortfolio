@@ -465,10 +465,16 @@ main { flex: 1; display: flex; flex-direction: column; }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
 /* Stämningsbilder under svaret */
-.mood-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin: 0 0 1rem; }
-.mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); background: var(--hover); }
-.mood-images img:only-of-type { aspect-ratio: 2 / 1; }
-.mood-note { grid-column: 1 / -1; margin: -0.2rem 0 0; font-size: 0.75rem; color: var(--muted); }
+/* Stämningsbilder: en ensam bild fyller bredden; flera ligger på en rad i samma storlek (3:2)
+   och går att scrolla i sidled när de inte får plats (#136) */
+.mood { margin: 0 0 1rem; }
+.mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--r); background: var(--hover); }
+.mood-images.is-row {
+  display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding-bottom: 0.35rem; scrollbar-width: thin; border-radius: var(--r);
+}
+.mood-images.is-row img { flex: none; width: min(240px, 70%); aspect-ratio: 3 / 2; scroll-snap-align: start; }
+.mood-note { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--muted); }
 [data-theme='dark'] .mood-images img { filter: brightness(0.85); }
 .inline-figure { margin: 0 0 1rem; }
 .inline-figure img { width: 200px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
