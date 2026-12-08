@@ -1203,7 +1203,17 @@ test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', a
   await profile.click()
   await expect(page.locator('#settings')).toBeVisible()
   await audit(page, 'inställningar i menyn, lågt fönster')
-  // Turen pekar på menyn när flikraden inte finns
+  // Vrids mobilen upprätt stängs inställningarna i menyn; menyn är kvar, så fokus går till dess stängknapp
+  await page.locator('#settings input:checked').first().focus()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('.tabbar')).toBeVisible()
+  await expect(page.locator('#settings')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Stäng meny' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  // Och tvärtom: bladet från fliken stängs när fönstret blir lågt, utan att fokus tappas
+  await page.locator('.tab-settings').click()
+  await expect(page.getByRole('dialog', { name: 'Inställningar' })).toBeVisible()
+  await page.setViewportSize({ width: 568, height: 320 })
+  await expect(page.getByRole('dialog', { name: 'Inställningar' })).toBeHidden()
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY')
 })

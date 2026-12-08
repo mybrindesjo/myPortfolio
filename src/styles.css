@@ -1005,8 +1005,8 @@ a.side-action[aria-current] { background: var(--hover); }
   .prompt-title { font-size: 0.88rem; }
   .prompt-blurb { display: none; }
 
-  /* Toppraden och flikraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115).
-     De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
+  /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
+     detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
   .topbar { transition: transform 0.25s var(--ease); }
   .composer-wrap { transition: bottom 0.25s var(--ease); }
   .app.bars-hidden .topbar:not(:focus-within) { transform: translateY(-100%); }
@@ -1108,4 +1108,3 @@ a.side-action[aria-current] { background: var(--hover); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .settings-sheet[open] { animation: none; } }
 @media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; border-top-width: 3px; } }
-/* Där flikraden finns ligger inställningarna under fliken, inte i menyn */
