@@ -860,9 +860,19 @@ a.side-action[aria-current] { background: var(--hover); }
   .dots i { opacity: 0.6; }
 }
 
+/* ---------- Tooltip för ikonknappar (#93) ---------- */
+.tooltip {
+  position: fixed; inset: auto; z-index: 200; max-width: min(260px, calc(100vw - 16px)); margin: 0; padding: 0.3rem 0.55rem;
+  border: 0; border-radius: var(--r-sm); background: var(--text); color: var(--bg);
+  font-size: 0.78rem; font-weight: 500; line-height: 1.35; box-shadow: var(--shadow); overflow: visible;
+}
+/* Från tangentbordsfokus: klick går igenom, så att tooltipen aldrig står i vägen för pekaren */
+.tooltip.is-focus { pointer-events: none; }
+
 /* ---------- Högkontrast ---------- */
 @media (forced-colors: active) {
   .composer, .prompt-card, .attachment, .send, .share-btn { border: 1px solid CanvasText; }
+  .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */
   .composer:has(textarea:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
   .icon-action[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }

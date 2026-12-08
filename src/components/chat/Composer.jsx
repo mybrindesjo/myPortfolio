@@ -99,7 +99,7 @@ export default function Composer({ inputRef }) {
                 <Icon name="file" size={16} />
                 <span className="file-name">{f.name}</span>
                 <span className="file-size">{fileSize(f.size)}</span>
-                <button type="button" className="file-remove" onClick={() => removeFile(i)} title={t('Ta bort', 'Remove')}>
+                <button type="button" className="file-remove" onClick={() => removeFile(i)} data-tip={t('Ta bort', 'Remove')}>
                   <span className="sr-only">{t('Ta bort', 'Remove')} {f.name}</span>
                   <Icon name="close" size={14} />
                 </button>
@@ -113,7 +113,7 @@ export default function Composer({ inputRef }) {
             <span className="agent-chip">
               <Icon name={agentById[agent].icon} size={14} />
               {t(agentById[agent].name)}
-              <button type="button" onClick={() => { setAgent('general'); inputRef.current?.focus() }} title={t('Byt till generell', 'Switch to general')}>
+              <button type="button" onClick={() => { setAgent('general'); inputRef.current?.focus() }} data-tip={t('Sluta använda agenten', 'Stop using the agent')}>
                 <span className="sr-only">{t('Sluta använda agenten', 'Stop using the agent')} {t(agentById[agent].name)}</span>
                 <Icon name="close" size={12} />
               </button>
@@ -126,7 +126,7 @@ export default function Composer({ inputRef }) {
           className="icon-action plus-btn"
           onClick={() => fileRef.current?.click()}
           disabled={files.length >= MAX_FILES}
-          title={t('Bifoga fil', 'Attach file')}
+          data-tip={t('Bifoga fil', 'Attach file')}
         >
           <Icon name="plus" />
           <span className="sr-only">{t('Bifoga fil', 'Attach file')}</span>
@@ -158,18 +158,18 @@ export default function Composer({ inputRef }) {
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
           {Recognition && (
-            <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} title={t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (your browser’s speech recognition)')}>
+            <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} data-tip={listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (the browser’s speech recognition)')}>
               <Icon name="mic" />
               <span className="sr-only">{listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning', 'Voice input')}</span>
             </button>
           )}
           {busy ? (
-            <button type="button" className="send is-stop" onClick={stop} title={t('Stoppa', 'Stop')}>
+            <button type="button" className="send is-stop" onClick={stop} data-tip={t('Stoppa svaret', 'Stop the answer')}>
               <span className="sr-only">{t('Stoppa svaret', 'Stop the answer')}</span>
               <span className="stop-icon" aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" className="send" disabled={!canSend} title={t('Skicka', 'Send')}>
+            <button type="submit" className="send" disabled={!canSend} data-tip={t('Skicka', 'Send')}>
               <span className="sr-only">{t('Skicka', 'Send')}</span>
               <Icon name="arrowUp" size={18} />
             </button>

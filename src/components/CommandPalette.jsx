@@ -165,7 +165,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
           autoComplete="off"
           spellCheck="false"
         />
-        <button type="button" className="icon-btn palette-close" onClick={() => close('return')} title={t('Stäng', 'Close')}>
+        <button type="button" className="icon-btn palette-close" onClick={() => close('return')} data-tip={t('Stäng', 'Close')}>
           <span className="sr-only">{t('Stäng', 'Close')}</span>
           <Icon name="close" size={16} />
         </button>

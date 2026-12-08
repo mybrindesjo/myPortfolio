@@ -41,11 +41,11 @@ export default function Gallery({ images, alt }) {
             <img src={img(images[index])} alt={`${alt} – ${t('bild', 'image')} ${index + 1}`} />
             <figcaption>
               {images.length > 1 && (
-                <button className="pill-btn" onClick={() => step(-1)} aria-label={t('Föregående', 'Previous')}>←</button>
+                <button className="pill-btn" onClick={() => step(-1)} aria-label={t('Föregående', 'Previous')} data-tip={t('Föregående', 'Previous')}>←</button>
               )}
               <span>{index + 1} / {images.length}</span>
               {images.length > 1 && (
-                <button className="pill-btn" onClick={() => step(1)} aria-label={t('Nästa', 'Next')}>→</button>
+                <button className="pill-btn" onClick={() => step(1)} aria-label={t('Nästa', 'Next')} data-tip={t('Nästa', 'Next')}>→</button>
               )}
               <button className="pill-btn" onClick={() => setIndex(null)}>{t('Stäng', 'Close')}</button>
             </figcaption>

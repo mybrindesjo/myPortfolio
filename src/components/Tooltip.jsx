@@ -1,0 +1,135 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+// En gemensam tooltip för ikonknappar (#93). Knappen får data-tip="…" med samma text som
+// sitt tillgängliga namn. Tooltipen visas vid hover med mus och vid tangentbordsfokus,
+// döljs med Esc, går att hovra över (WCAG 1.4.13) och är dold för skärmläsare – namnet
+// finns redan i knappen. En knapp vars synliga text (.tip-label) syns får ingen tooltip.
+const GAP = 6
+const MARGIN = 8
+const HOVER_DELAY = 350
+const LEAVE_DELAY = 120
+
+const tipTarget = (node) => node?.closest?.('[data-tip]')
+const hasVisibleLabel = (el) => [...el.querySelectorAll('.tip-label')].some((l) => l.offsetWidth > 1)
+const usable = (el) => el?.isConnected && !el.disabled && el.dataset.tip && !hasVisibleLabel(el)
+
+export default function Tooltip() {
+  // { el, via: 'hover' | 'focus', host }. Texten läses från knappen vid varje rendering,
+  // så att den följer med när knappen byter namn (t.ex. Skicka → Stoppa)
+  const [tip, setTip] = useState(null)
+  const [, rerender] = useState(0)
+  const ref = useRef(null)
+  const shown = useRef(false)
+  const timers = useRef({})
+  const dismissed = useRef(null) // knappen vars tooltip stängdes med Esc, tills fokus flyttas
+
+  useEffect(() => {
+    const clear = (name) => { clearTimeout(timers.current[name]); timers.current[name] = null }
+    const show = (el, via) => {
+      clear('show'); clear('hide')
+      if (!usable(el)) { setTip(null); return }
+      // I en öppen modal dialog är allt utanför den inert – lägg tooltipen i dialogen
+      const host = el.closest('dialog[open]') ?? document.body
+      setTip({ el, via, host })
+    }
+    const hide = () => { clear('show'); clear('hide'); setTip(null) }
+    // När pekaren lämnar: tillbaka till fokus-tooltipen om knappen fortfarande har tangentbordsfokus
+    const restore = () => {
+      const el = document.activeElement
+      if (el?.matches?.('[data-tip]:focus-visible') && el !== dismissed.current) show(el, 'focus')
+      else setTip(null)
+    }
+    const hideSoon = () => { clear('show'); clear('hide'); timers.current.hide = setTimeout(restore, LEAVE_DELAY) }
+
+    const onOver = (e) => {
+      // Tooltipen själv: stanna kvar så att den går att hovra över
+      if (e.target.closest?.('.tooltip')) { clear('hide'); return }
+      const el = tipTarget(e.target)
+      if (!el || e.pointerType !== 'mouse') return
+      clear('hide')
+      clear('show')
+      timers.current.show = setTimeout(() => show(el, 'hover'), HOVER_DELAY)
+    }
+    const onOut = (e) => {
+      const from = e.target.closest?.('.tooltip') || tipTarget(e.target)
+      if (!from) return
+      const to = e.relatedTarget
+      if (to && (from.contains(to) || to.closest?.('.tooltip'))) return
+      clear('show')
+      if (from.matches?.(':focus-visible')) return // fokus håller kvar tooltipen
+      hideSoon()
+    }
+    const onFocusIn = (e) => {
+      dismissed.current = null
+      const el = tipTarget(e.target)
+      if (el && e.target.matches(':focus-visible')) show(el, 'focus')
+      else hide()
+    }
+    // Esc stänger bara tooltipen när en syns – panelen eller dialogen bakom ligger kvar
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || !shown.current) return
+      e.preventDefault()
+      e.stopPropagation()
+      dismissed.current = document.activeElement
+      hide()
+    }
+
+    document.addEventListener('pointerover', onOver)
+    document.addEventListener('pointerout', onOut)
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', hideSoon)
+    document.addEventListener('pointerdown', hide, true)
+    document.addEventListener('keydown', onKey, true)
+    window.addEventListener('scroll', hide, { passive: true, capture: true })
+    window.addEventListener('resize', hide)
+    return () => {
+      clear('show'); clear('hide')
+      document.removeEventListener('pointerover', onOver)
+      document.removeEventListener('pointerout', onOut)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', hideSoon)
+      document.removeEventListener('pointerdown', hide, true)
+      document.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('scroll', hide, { capture: true })
+      window.removeEventListener('resize', hide)
+    }
+  }, [])
+
+  // Följ knappen medan tooltipen syns: nytt namn ritas om, inaktiverad eller borttagen knapp döljer den
+  useEffect(() => {
+    shown.current = !!tip
+    if (!tip) return
+    const check = () => (usable(tip.el) ? rerender((n) => n + 1) : setTip(null))
+    const observer = new MutationObserver(check)
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tip', 'disabled'] })
+    return () => observer.disconnect()
+  }, [tip])
+
+  // Under knappen, eller ovanför om det inte får plats; alltid inom fönstret.
+  // Före målning, så att texten aldrig syns på den förra knappens plats
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!tip || !box) return
+    // Popover: hamnar i webbläsarens översta lager, ovanför öppna dialogrutor. Öppnas före
+    // mätningen, eftersom en stängd popover inte har någon storlek
+    if (box.showPopover && !box.matches(':popover-open')) box.showPopover()
+    const r = tip.el.getBoundingClientRect()
+    const w = box.offsetWidth
+    const h = box.offsetHeight
+    const below = r.bottom + GAP + h <= window.innerHeight - MARGIN
+    const top = below ? r.bottom + GAP : Math.max(MARGIN, r.top - GAP - h)
+    const left = Math.min(Math.max(MARGIN, r.left + r.width / 2 - w / 2), window.innerWidth - MARGIN - w)
+    box.style.top = `${top}px`
+    box.style.left = `${left}px`
+    box.style.visibility = 'visible'
+  })
+
+  if (!tip || !tip.el.isConnected) return null
+  return createPortal(
+    <div ref={ref} className={`tooltip is-${tip.via}`} popover="manual" aria-hidden="true" style={{ visibility: 'hidden' }}>
+      {tip.el.dataset.tip}
+    </div>,
+    tip.host,
+  )
+}

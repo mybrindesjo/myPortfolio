@@ -37,7 +37,7 @@ export default function ProjectPanel({ slug }) {
     <aside className="canvas" aria-labelledby="canvas-title">
       <header className="canvas-bar">
         <span className="canvas-kind">{t('Projekt', 'Project')}</span>
-        <button className="icon-btn ghost" onClick={close}>
+        <button className="icon-btn ghost" onClick={close} data-tip={t('Stäng projektet', 'Close project')}>
           <span className="sr-only">{t('Stäng projektet', 'Close project')}</span>
           <Icon name="close" />
         </button>

@@ -64,11 +64,11 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
         <Link to="/" className="sidebar-brand uppercase" onClick={done} draggable={false}>
           <span>{t('My AI-assistent', 'My’s AI assistant')}</span>
         </Link>
-        <button className="icon-btn desktop-only" onClick={onCollapse} title={t('Dölj sidopanelen', 'Hide sidebar')}>
+        <button className="icon-btn desktop-only" onClick={onCollapse} data-tip={t('Dölj sidopanelen', 'Hide sidebar')}>
           <span className="sr-only">{t('Dölj sidopanelen', 'Hide sidebar')}</span>
           <Icon name="panel" />
         </button>
-        <button className="icon-btn mobile-only" onClick={onDismiss}>
+        <button className="icon-btn mobile-only" onClick={onDismiss} data-tip={t('Stäng meny', 'Close menu')}>
           <span className="sr-only">{t('Stäng meny', 'Close menu')}</span>
           <Icon name="close" />
         </button>
@@ -115,7 +115,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
                       {c.id !== 'current' && (
                         <button
                           className="chat-delete"
-                          title={t('Ta bort', 'Delete')}
+                          data-tip={t('Ta bort chatten', 'Delete chat')}
                           onClick={() => { deleteChat(c.id); document.getElementById('side-search')?.focus() }}
                         >
                           <span className="sr-only">{t('Ta bort chatten', 'Delete chat')} {c.title}</span>
