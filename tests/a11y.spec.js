@@ -627,19 +627,23 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
       }
       expect(Math.round(boxes[0].width / boxes[0].height * 10) / 10).toBe(1.5)
       if (await row.evaluate((el) => el.scrollWidth > el.clientWidth)) {
-        await row.focus()
-        // Pilen trycks om vid varje försök: under belastning kan första trycket hamna innan raden är redo
-        await expect.poll(async () => { await page.keyboard.press('ArrowRight'); return row.evaluate((el) => el.scrollLeft) }).toBeGreaterThan(0)
+        // Bilderna är knappar (#144): den sista rullas fram helt när den får fokus
+        const last = row.locator('.mood-open').last()
+        await last.focus()
+        await expect.poll(() => row.evaluate((el) => {
+          const r = el.getBoundingClientRect(); const x = el.querySelector('.mood-open:last-child').getBoundingClientRect()
+          return x.left >= r.left - 1 && x.right <= r.right + 1
+        })).toBe(true)
         await row.evaluate((el) => { el.scrollLeft = 0 })
       }
     }
     if (horse) {
-      const photo = images.nth(1)
-      await expect(photo).toHaveAttribute('alt', 'Jag med en häst i en hage')
+      // Fotots beskrivning står i knappen som förstorar det (#144)
+      await expect(page.locator('.mood-open').last()).toHaveAccessibleName('Förstora bild: Jag med en häst i en hage')
       await expect(page.locator('.mood-images').last()).toHaveAttribute('aria-label', 'Bilder')
     }
-    for (const image of await images.all()) {
-      if (await image.getAttribute('alt')) continue // fotot: kontrolleras ovan
+    for (const [i, image] of (await images.all()).entries()) {
+      if (horse && i === 1) continue // fotot har ingen mindre version; dess beskrivning kontrolleras ovan
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', '')
       await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
@@ -652,6 +656,43 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(page.locator('.to-bottom')).toHaveCount(0)
   await audit(page, 'stämningsbilder')
+})
+
+test('bilderna under svaren går att förstora och bläddra i', async ({ page }) => {
+  await ask(page, 'Vad är UX för AI?')
+  const buttons = page.locator('.mood-open')
+  await expect(buttons).toHaveCount(2)
+  await expect(buttons.first()).toHaveAccessibleName('Förstora bild 1 av 2')
+  await buttons.first().click()
+  const box = page.getByRole('dialog', { name: 'Bild 1 av 2' })
+  await expect(box).toBeVisible()
+  await expect(box.locator('img')).toHaveAttribute('src', /wireframes\.webp$/)
+  // Pilar med tangentbordet och knapparna bläddrar mellan bilderna i samma svar
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('dialog', { name: 'Bild 2 av 2' })).toBeVisible()
+  await expect(page.locator('.lightbox img')).toHaveAttribute('src', /kundresa\.webp$/)
+  await page.getByRole('button', { name: 'Föregående' }).click()
+  await expect(page.getByRole('dialog', { name: 'Bild 1 av 2' })).toBeVisible()
+  await audit(page, 'förstorad bild')
+  // Esc stänger och fokus går tillbaka till bilden som öppnades. Musen flyttas bort först: en
+  // tooltip under pekaren stängs annars av det första Esc-trycket (avsiktligt, #93)
+  await page.mouse.move(0, 0)
+  await expect(page.locator('.tooltip')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.lightbox[open]')).toHaveCount(0)
+  await expect(buttons.first()).toBeFocused()
+  // Öppnad med tangentbordet: fokus på Stäng, och ett Esc stänger
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Stäng' })).toBeFocused()
+  await expect(page.locator('.lightbox [aria-live]')).toHaveText('Bild 1 av 2')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.lightbox[open]')).toHaveCount(0)
+  // Ett äkta foto visas med sin beskrivning
+  await ask(page, 'Vad har hästar med UX att göra?')
+  await page.getByRole('button', { name: 'Förstora bild: Jag med en häst i en hage' }).click()
+  await expect(page.getByRole('dialog', { name: 'Jag med en häst i en hage' }).locator('img')).toHaveAttribute('alt', 'Jag med en häst i en hage')
+  await page.getByRole('button', { name: 'Stäng' }).click()
+  await expect(page.locator('.lightbox[open]')).toHaveCount(0)
 })
 
 test('stämningsbilderna hämtas i full storlek när en smal skärm med hög upplösning behöver det', async ({ browser }, testInfo) => {
