@@ -4,13 +4,14 @@ import Choice from './Choice.jsx'
 
 // Inställningarnas innehåll – används både i profilmenyn (desktop) och i inställningspanelen (mobil)
 export default function SettingsFields({ onTour }) {
-  const { t, theme, accent, lang, setTheme, setAccent, setLang, sendKey, setSendKey } = useSettings()
+  const { t, theme, themeChoice, accent, lang, setTheme, setAccent, setLang, sendKey, setSendKey } = useSettings()
   return (
     <>
       <fieldset>
         <legend>{t('Tema', 'Theme')}</legend>
-        <Choice name="theme" value="light" current={theme} onChange={setTheme} icon="sun" label={t('Ljust', 'Light')} />
-        <Choice name="theme" value="dark" current={theme} onChange={setTheme} icon="moon" label={t('Mörkt', 'Dark')} />
+        <Choice name="theme" value="light" current={themeChoice} onChange={setTheme} icon="sun" label={t('Ljust', 'Light')} />
+        <Choice name="theme" value="dark" current={themeChoice} onChange={setTheme} icon="moon" label={t('Mörkt', 'Dark')} />
+        <Choice name="theme" value="system" current={themeChoice} onChange={setTheme} icon="monitor" label={t('System', 'System')} />
       </fieldset>
       <fieldset>
         <legend>{t('Accentfärg', 'Accent colour')}</legend>

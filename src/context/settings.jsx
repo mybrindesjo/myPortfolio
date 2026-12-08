@@ -17,7 +17,14 @@ export const accents = [
 ]
 
 export function SettingsProvider({ children }) {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
+  // Temat: valet (light, dark eller system) och det tema som används just nu (#108)
+  const [themeChoice, setTheme] = useState(() => {
+    const saved = localStorage.getItem('theme')
+    return saved === 'light' || saved === 'dark' ? saved : 'system'
+  })
+  const darkQuery = '(prefers-color-scheme: dark)'
+  const [systemDark, setSystemDark] = useState(() => matchMedia(darkQuery).matches)
+  const theme = themeChoice === 'system' ? (systemDark ? 'dark' : 'light') : themeChoice
   const [accent, setAccent] = useState(() => {
     const saved = document.documentElement.dataset.accent
     return accents.some((a) => a.id === saved) ? saved : 'moss'
@@ -30,10 +37,20 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => { localStorage.setItem('sendKey', sendKey) }, [sendKey])
 
+  // Följ enhetens inställning, även när den ändras medan sidan är öppen
+  useEffect(() => {
+    const mq = matchMedia(darkQuery)
+    const onChange = () => setSystemDark(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('theme', theme)
+    // Webbläsarens verktygsfält i samma färg som sidan, även när ett eget tema går emot enheten
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1a1a19' : '#ffffff')
   }, [theme])
+  useEffect(() => { localStorage.setItem('theme', themeChoice) }, [themeChoice])
 
   useEffect(() => {
     document.documentElement.dataset.accent = accent
@@ -47,6 +64,7 @@ export function SettingsProvider({ children }) {
 
   const value = {
     theme,
+    themeChoice,
     lang,
     setTheme,
     accent,
@@ -58,7 +76,7 @@ export function SettingsProvider({ children }) {
     setXray,
     tour,
     setTour,
-    toggleTheme: () => setTheme((v) => (v === 'light' ? 'dark' : 'light')),
+    toggleTheme: () => setTheme(theme === 'light' ? 'dark' : 'light'),
     toggleLang: () => setLang((v) => (v === 'sv' ? 'en' : 'sv')),
     // t({ sv, en }) eller t('svensk', 'english'). En ensam sträng (t.ex. 'React') returneras som den är.
     t: (sv, en) => {
