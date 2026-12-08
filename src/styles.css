@@ -407,26 +407,29 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: linear-gradient(to bottom, transparent, var(--bg) 1rem);
 }
 .composer {
-  /* + till vänster om textfältet, raden med mikrofon och skicka under (#94) */
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem; padding: 0.75rem 0.6rem 0.6rem 0.9rem;
-  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow);
+  /* En rad i alla storlekar: + till vänster, textfältet, mikrofon och skicka till höger (#123).
+     Ikonerna stannar i nederkant när texten växer; hörnen är runda för en rad och mjuka för flera. */
+  position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.1rem; padding: 0.3rem;
+  border: 1px solid var(--line-strong); border-radius: 1.6rem; background: var(--surface); box-shadow: var(--shadow);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
 .composer.is-listening { border-color: #b4462f; box-shadow: 0 0 0 3px rgb(180 70 47 / 0.15); }
-.composer .file-list { padding: 0.1rem 0 0.25rem; }
+.composer .file-list { order: -2; width: 100%; padding: 0.3rem 0.4rem 0.25rem; }
+.composer .agent-row { width: 100%; padding: 0.2rem 0.3rem 0.1rem; }
 .composer textarea {
-  width: 100%; min-height: 28px; max-height: 200px; resize: none; padding: 0.15rem 0.2rem; border: 0; background: transparent;
+  flex: 1; min-width: 6rem; min-height: 40px; max-height: 200px; resize: none; padding: 0.5rem 0.35rem; border: 0; background: transparent;
   color: var(--text); font: inherit; line-height: 1.55;
 }
 .composer textarea:focus-visible { outline: none; }
 .composer textarea::placeholder { color: var(--muted); }
-.composer-bar { display: flex; align-items: center; gap: 0.25rem; margin-left: -0.35rem; }
-.composer-bar .icon-action { width: 36px; height: 36px; border-radius: 50%; }
+.composer-bar { display: contents; } /* knapparna ligger i skrivfältets rad */
+.composer-bar .spacer { display: none; }
+.composer .plus-btn, .composer-bar .icon-action { width: 40px; height: 40px; flex: none; border-radius: 50%; }
 .composer.is-listening .icon-action[aria-pressed='true'] { background: #b4462f; color: #fff; }
 .spacer { flex: 1; }
 .send {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--text); color: var(--bg); transition: background-color 0.15s, transform 0.1s;
 }
 .send:hover:not(:disabled) { background: var(--accent); color: #fff; }
@@ -798,7 +801,7 @@ button.source:disabled { opacity: 0.6; cursor: default; }
   display: inline-flex; align-items: center; gap: 0.35rem; height: 28px; padding: 0 0.25rem 0 0.55rem; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent); font-size: 0.8rem; font-weight: 600; white-space: nowrap;
 }
-.agent-chip button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--accent); }
+.agent-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--accent); }
 .agent-chip button:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 a.side-action { text-decoration: none; }
 a.side-action[aria-current] { background: var(--hover); }
@@ -858,6 +861,9 @@ a.side-action[aria-current] { background: var(--hover); }
 /* ---------- Högkontrast ---------- */
 @media (forced-colors: active) {
   .composer, .prompt-card, .attachment, .send, .share-btn { border: 1px solid CanvasText; }
+  /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */
+  .composer:has(textarea:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .icon-action[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* ---------- Kommandopalett (⌘K) ---------- */
@@ -1016,16 +1022,9 @@ a.side-action[aria-current] { background: var(--hover); }
    Flikraden finns bara på smal, hög mobil; i låga fönster skulle den ta för mycket av höjden. */
 @media (max-width: 600px), (max-height: 500px) {
   .kbd-hint { display: none; }
-  /* Skrivfältet i en rad: bifoga till vänster, mikrofon och skicka till höger */
   .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
-  .composer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.1rem; padding: 0.3rem; border-radius: 999px; }
-  .composer:has(.file-list) { border-radius: var(--r-lg); }
-  .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
-  .composer-bar { display: contents; }
   /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
-  .composer textarea { flex: 1; width: auto; min-width: 0; max-height: 25dvh; padding: 0.45rem 0.35rem; }
-  .composer-bar .spacer { display: none; }
-  .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
+  .composer textarea { max-height: 25dvh; }
   .tokenbar { display: none; }
   .disclaimer { margin-top: 0.35rem; }
 }
@@ -1034,19 +1033,12 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer textarea { max-height: 20dvh; }
 }
 
-/* + bifogar en fil, till vänster om textfältet (#94, #118) */
-.composer .file-list, .composer-bar { grid-column: 1 / -1; }
-.composer .plus-btn { align-self: start; width: 36px; height: 36px; margin: -0.3rem 0 0 -0.4rem; border-radius: 50%; }
 
 /* Den korta presentationen finns bara på mobil */
 .intro-short { display: none; }
 @media (max-width: 600px) {
   .intro-long { display: none; }
   .intro-short { display: inline; }
-}
-@media (max-width: 600px), (max-height: 500px) {
-  .composer { display: flex; }
-  .composer .plus-btn { align-self: center; width: 40px; height: 40px; margin: 0; }
 }
 
 /* ---------- Inställningar som blad nerifrån (mobil, #85) ---------- */

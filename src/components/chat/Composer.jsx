@@ -107,6 +107,19 @@ export default function Composer({ inputRef }) {
             ))}
           </ul>
         )}
+        {/* Agenten på en egen rad ovanför, så att textfältet behåller sin bredd (#123) */}
+        {agent !== 'general' && (
+          <div className="agent-row">
+            <span className="agent-chip">
+              <Icon name={agentById[agent].icon} size={14} />
+              {t(agentById[agent].name)}
+              <button type="button" onClick={() => { setAgent('general'); inputRef.current?.focus() }} title={t('Byt till generell', 'Switch to general')}>
+                <span className="sr-only">{t('Sluta använda agenten', 'Stop using the agent')} {t(agentById[agent].name)}</span>
+                <Icon name="close" size={12} />
+              </button>
+            </span>
+          </div>
+        )}
         {/* + bifogar en fil direkt (#118). Står före textfältet i koden så att Tabb följer den visuella ordningen */}
         <button
           type="button"
@@ -142,16 +155,6 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
-          {agent !== 'general' && (
-            <span className="agent-chip">
-              <Icon name={agentById[agent].icon} size={14} />
-              {t(agentById[agent].name)}
-              <button type="button" onClick={() => { setAgent('general'); inputRef.current?.focus() }} title={t('Byt till generell', 'Switch to general')}>
-                <span className="sr-only">{t('Sluta använda agenten', 'Stop using the agent')} {t(agentById[agent].name)}</span>
-                <Icon name="close" size={12} />
-              </button>
-            </span>
-          )}
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
           {Recognition && (
