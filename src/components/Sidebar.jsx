@@ -199,7 +199,9 @@ function ProfileMenu({ onClose }) {
     const mq = matchMedia(tabsQuery)
     const onChange = () => {
       if (!mq.matches) return
-      const hadFocus = ref.current?.contains(document.activeElement)
+      // Fokus i profilen, eller redan tappat till body när profilen doldes
+      const el = document.activeElement
+      const hadFocus = ref.current?.contains(el) || !el || el === document.body
       setOpen(false)
       if (!hadFocus) return
       setTimeout(() => {
