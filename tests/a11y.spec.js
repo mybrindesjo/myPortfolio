@@ -827,14 +827,13 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
 })
 
 test('examensarbetet och arbetet på AI-labbet finns som projekt, utan skärmdumpar', async ({ page }) => {
-  // Inga skärmdumpar från Ragnar (#125). Examensarbetet har Ragnars logotyp (#154), jobbet
-  // Jordbruksverkets (#134)
+  // Bara text: inga skärmdumpar från Ragnar (#125). Jobbet har Jordbruksverkets logotyp (#134)
   await ask(page, 'Vad har du gjort på Jordbruksverket?')
   await page.getByRole('link', { name: 'Läs om mitt examensarbete' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
   await expect(page.locator('#canvas-title')).toBeFocused()
-  await expect(page.locator('.case-section img')).toHaveCount(0)
-  await expect(page.locator('.case-cover img')).toHaveAttribute('src', /Ragnar\/logo\.webp$/)
+  await expect(page.locator('.case-head img, .case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-cover svg')).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: /Frågeställningar/ })).toBeVisible()
   await audit(page, 'examensarbetet som projekt')
   await page.goto('/#/projekt/ai-labbet')
