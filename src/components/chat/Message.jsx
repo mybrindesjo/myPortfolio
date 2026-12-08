@@ -1,5 +1,6 @@
+import { memo, useEffect, useState } from 'react'
 import { useSettings, img } from '../../context/settings.jsx'
-import { answerText, tokens } from '../../context/chat.jsx'
+import { answerText, tokens, useChat } from '../../context/chat.jsx'
 import View from '../Views.jsx'
 import Icon from '../Icon.jsx'
 import { topicById, fallback } from '../../data/assistant.js'
@@ -12,11 +13,34 @@ import Actions from './Actions.jsx'
 
 const dateFmt = (at, lang) => new Date(at).toLocaleString(langTag(lang), { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
 
-export default function Message({ m, isLast, ref, onAsk }) {
+// Skrivanimation: ett ord var 28:e ms. Räknaren bor här i meddelandet, så att bara det här
+// svaret renderas om medan det skrivs ut – inte hela appen (#138)
+const WORD_MS = 28
+
+function Message({ m, isLast, ref, onAsk }) {
   const { t, lang } = useSettings()
+  const { finish } = useChat()
   const data = m.topic ?? fallback
   const full = answerText(t, m)
-  const shown = m.status === 'streaming' ? full.split(' ').slice(0, m.count).join(' ') : full
+  const words = full.split(' ')
+  const streaming = m.status === 'streaming'
+  const [count, setCount] = useState(0)
+  // Ny utskrift (även Generera igen): börja om från första ordet
+  const [status, setStatus] = useState(m.status)
+  if (status !== m.status) {
+    setStatus(m.status)
+    if (m.status === 'streaming') setCount(0)
+  }
+  useEffect(() => {
+    if (!streaming) return
+    const id = setInterval(() => setCount((c) => c + 1), WORD_MS)
+    return () => clearInterval(id)
+  }, [streaming])
+  // Sista ordet visat: svaret är klart
+  useEffect(() => {
+    if (streaming && count >= words.length) finish(m.id)
+  }, [streaming, count, words.length, finish, m.id])
+  const shown = streaming ? words.slice(0, count).join(' ') : full
   const done = m.status === 'done'
 
   return (
@@ -108,3 +132,6 @@ export default function Message({ m, isLast, ref, onAsk }) {
     </article>
   )
 }
+
+// Memo: äldre meddelanden renderas inte om när något annat i chatten ändras (#138)
+export default memo(Message)
