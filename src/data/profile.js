@@ -122,7 +122,6 @@ export const socials = [
 
 export const work = [
   {
-    logo: 'CompanyLogo/jordbruksverket.webp',
     name: 'Jordbruksverket, AI-labbet',
     role: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
     date: { sv: 'nov 2025 – nu', en: 'Nov 2025 – present' },
