@@ -143,13 +143,11 @@ export const work = [
     date: { sv: 'apr 2024 – aug 2024', en: 'Apr 2024 – Aug 2024' },
   },
   {
-    initials: 'SE',
     name: { sv: 'Svenska sportkörningslandslaget', en: 'Swedish carriage driving team' },
     role: { sv: 'Hästskötare, internationella tävlingar och VM 2023', en: 'Groom, international competitions and World Championships 2023' },
     date: { sv: 'apr 2023 – okt 2023', en: 'Apr 2023 – Oct 2023' },
   },
   {
-    initials: 'HS',
     name: { sv: 'Hovstallet, Bollerups naturbruksgymnasium, Häståkeriet m.fl.', en: 'Royal Stables, Bollerup agricultural school, Häståkeriet and more' },
     role: { sv: 'Hästskötare och praktik', en: 'Groom and internships' },
     date: { sv: '2020 – 2023', en: '2020 – 2023' },
@@ -158,7 +156,6 @@ export const work = [
 
 export const education = [
   {
-    initials: 'NBI',
     name: 'NBI/Handelsakademin',
     role: { sv: 'DevSecOps med säkerhetsinriktning, halvfart', en: 'DevSecOps with a security focus, part-time' },
     date: { sv: 'nov 2026 – maj 2027', en: 'Nov 2026 – May 2027' },
