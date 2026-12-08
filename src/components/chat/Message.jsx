@@ -1,5 +1,5 @@
 import { useSettings, img } from '../../context/settings.jsx'
-import { useChat, answerText, tokens } from '../../context/chat.jsx'
+import { answerText, tokens } from '../../context/chat.jsx'
 import View from '../Views.jsx'
 import Icon from '../Icon.jsx'
 import { topicById, fallback } from '../../data/assistant.js'
@@ -14,7 +14,6 @@ const dateFmt = (at, lang) => new Date(at).toLocaleString(langTag(lang), { hour:
 
 export default function Message({ m, isLast, ref, onAsk }) {
   const { t, lang } = useSettings()
-  const { prefs } = useChat()
   const data = m.topic ?? fallback
   const full = answerText(t, m)
   const shown = m.status === 'streaming' ? full.split(' ').slice(0, m.count).join(' ') : full
@@ -22,7 +21,7 @@ export default function Message({ m, isLast, ref, onAsk }) {
 
   return (
     <article className="exchange" ref={ref} aria-label={m.question || t('Bifogad fil', 'Attached file')}>
-      {prefs.meta && m.at && (
+      {m.at && (
         <p className="msg-meta">
           <time dateTime={new Date(m.at).toISOString()}>{dateFmt(m.at, lang)}</time>
           {' · '}{tokens(m.question) + (done ? tokens(full) : 0)} tokens
@@ -84,7 +83,7 @@ export default function Message({ m, isLast, ref, onAsk }) {
               {done && m.mode !== 'mini' && m.topic?.view && <View name={m.topic.view} data={m.match} />}
               {done && <Sources topicId={m.topic?.id} onAsk={onAsk} />}
               {done && <Actions text={full} isLast={isLast} />}
-              {done && isLast && prefs.followUps && (
+              {done && isLast && (
                 <ul className="follow-ups" aria-label={t('Föreslagna följdfrågor', 'Suggested follow-up questions')}>
                   {data.followUps.map((id) => (
                     <li key={id}>

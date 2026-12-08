@@ -1,12 +1,11 @@
 import { useSettings } from '../../context/settings.jsx'
-import { useChat, answerText, preferences, tokens, CONTEXT_LIMIT } from '../../context/chat.jsx'
+import { useChat, answerText, tokens, CONTEXT_LIMIT } from '../../context/chat.jsx'
 
-// Tokenbar: hur stor del av "kontextfönstret" samtalet använder – preferenser, meddelanden och svar
+// Tokenbar: hur stor del av "kontextfönstret" samtalet använder – meddelanden och svar
 export default function TokenBar() {
   const { t } = useSettings()
-  const { messages, prefs } = useChat()
+  const { messages } = useChat()
   const parts = [
-    { id: 'prefs', n: preferences.filter((p) => prefs[p.id]).reduce((n, p) => n + tokens(t(p.desc)), 0) },
     { id: 'msgs', n: messages.reduce((n, m) => n + tokens(m.question), 0) },
     { id: 'answers', n: messages.filter((m) => m.status === 'done').reduce((n, m) => n + tokens(answerText(t, m)), 0) },
   ]
