@@ -1,9 +1,20 @@
 /* =========================================================
    My-assistenten – lugnt, nordiskt AI-gränssnitt
    Varma gråtoner, en dämpad mossgrön accent, mjuka kanter.
+
+   Avsnitt, i den ordning de kommer:
+   Tokens · Grund · Appskal och toppfält · Sidopanel · Chatt · Skrivfält ·
+   Svar (markdown) · Projektpanel · Detaljer i svaren · Matchning · Röntgenläge ·
+   Källor · Agenter · Responsivt · Reducerad rörelse · Tooltip · Högkontrast ·
+   Kommandopalett · Guidad tur · Mobil · Inställningsblad
+
+   Ordningen spelar roll: senare regler vinner vid samma specificitet, så mobilavsnittet
+   ligger efter komponenterna det ändrar. Regler för tvingade färger (forced-colors)
+   ligger oftast direkt vid sin komponent.
    ========================================================= */
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens: färger, typsnitt och mått ----------
+   Mörkt tema och accentfärgerna byter bara variablerna, inte reglerna. */
 :root {
   --bg: #ffffff;
   --side: #f7f6f3;
@@ -77,7 +88,7 @@
 [data-theme='dark'][data-accent='green'] { --accent: #9fd39b; --accent-soft: #2d342b; --focus: #9fd39b; }
 [data-theme='dark'][data-accent='graphite'] { --accent: #b9b9bc; --accent-soft: #303030; --focus: #b9b9bc; }
 
-/* ---------- Grund ---------- */
+/* ---------- Grund: nollställning och gemensamma element ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 /* scroll-padding-bottom: fokus ska inte hamna dolt bakom det klistriga skrivfältet (WCAG 2.4.11).
    --composer-h mäts i Composer.jsx och följer skrivfältets höjd (#95) */
@@ -131,7 +142,8 @@ kbd {
 .icon-action:disabled { opacity: 0.4; }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 
-/* ---------- Appskal ---------- */
+/* ---------- Appskal och toppfält ----------
+   Rutnät med sidopanel och innehåll (och projektpanel när ett projekt är öppet). */
 .app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.25s var(--ease); }
 .app.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
 .app.is-collapsed .sidebar { visibility: hidden; opacity: 0; }
@@ -156,6 +168,11 @@ main { flex: 1; display: flex; flex-direction: column; }
   transition: background-color 0.15s, border-color 0.15s;
 }
 .share-btn:hover { background: var(--soft); border-color: var(--line-strong); }
+/* Sökknappen trycker knapparna till höger; röntgen och dela ligger tätt efter */
+.xray-btn + .share-btn { margin-left: 0.35rem; }
+.palette-btn { margin-left: auto; }
+.palette-btn + .xray-btn { margin-left: 0.25rem; }
+.xray-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
 /* Chattens namn i toppfältet – bara namnet ger efter, knapparna behåller sin storlek */
 .topbar > .icon-btn, .topbar > .share-btn { flex: none; }
@@ -311,7 +328,7 @@ a.side-action[aria-current] { background: var(--hover); }
   .accent-opt:has(input:checked) .accent-dot { border: 3px solid Highlight; }
 }
 
-/* ---------- Chatt ---------- */
+/* ---------- Chatt: startvy, samtal och knappar under svaren ---------- */
 .chat {
   flex: 1; display: flex; flex-direction: column; width: min(100% - 2rem, var(--thread)); margin-inline: auto;
 }
@@ -391,9 +408,9 @@ a.side-action[aria-current] { background: var(--hover); }
 .file-remove { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted); }
 .file-remove:hover { background: var(--hover); color: var(--text); }
 
-/* Till senaste */
+/* Till senaste: står ovanför skrivfältet oavsett hur högt det har vuxit, och ovanför flikradens
+   plats även när raden är dold – vid sidans slut ligger skrivfältet kvar där (#95) */
 .to-bottom {
-  /* ovanför skrivfältet oavsett hur högt det har vuxit (#95) */
   position: fixed; bottom: calc(var(--composer-h, 140px) + var(--tabbar, 0px) + 0.75rem); left: calc(var(--sidebar) + (100% - var(--sidebar)) / 2); z-index: 25; transform: translateX(-50%);
   display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%;
   background: var(--surface); color: var(--text); box-shadow: var(--shadow); animation: rise 0.2s var(--ease) both;
@@ -402,7 +419,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .app.is-collapsed .to-bottom { left: 50%; }
 .app.has-canvas .to-bottom { display: none; }
 
-/* ---------- Skrivfält ---------- */
+/* ---------- Skrivfält: klistrigt längst ner i chatten ---------- */
 .composer-wrap {
   position: sticky; bottom: 0; z-index: 20; padding: 0.75rem 0 0.6rem;
   background: linear-gradient(to bottom, transparent, var(--bg) 1rem);
@@ -439,7 +456,8 @@ a.side-action[aria-current] { background: var(--hover); }
 .disclaimer { margin: 0.5rem 0 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
 .kbd-hint kbd { margin-inline: 1px; }
 
-/* ---------- Svar formaterade som markdown ---------- */
+/* ---------- Svar formaterade som markdown (.prose) ----------
+   Text, listor, citat, bilder, kodblock, bilagor och tabeller i svaren. */
 .prose { font-size: 0.97rem; line-height: 1.65; }
 .prose h3 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
 .prose h3:first-child { margin-top: 0; }
@@ -463,8 +481,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
 .prose a { color: var(--accent); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-thickness: 2px; }
-/* Stämningsbilder under svaret */
-/* Stämningsbilder: en ensam bild fyller bredden; flera ligger på en rad i samma storlek (3:2)
+/* Stämningsbilder under svaret: en ensam bild fyller bredden; flera ligger på en rad i samma storlek (3:2)
    och går att scrolla i sidled när de inte får plats (#136) */
 .mood { margin: 0 0 1rem; }
 .mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--r); background: var(--hover); }
@@ -519,7 +536,8 @@ a.side-action[aria-current] { background: var(--hover); }
 .prose tr:last-child td { border-bottom: 0; }
 .nowrap { white-space: nowrap; }
 
-/* ---------- Canvas (projekt) ---------- */
+/* ---------- Projektpanel (canvas) ----------
+   Projektet öppnas i en egen kolumn till höger; på smalare skärmar ligger den ovanpå (se Responsivt). */
 .app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr) min(600px, 46vw); }
 .app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr) min(640px, 50vw); }
 .canvas {
@@ -562,7 +580,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .go { margin-left: auto; color: var(--muted); transition: transform 0.15s; }
 .project-item:hover .go { transform: translateX(2px); color: var(--text); }
 
-/* Galleri + lightbox */
+/* Förhandsvisning, färgpalett, galleri och lightbox */
 .preview { margin: 0.75rem 0; }
 .preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
 .preview-bar .link-row { margin: 0; }
@@ -618,7 +636,7 @@ a.side-action[aria-current] { background: var(--hover); }
 }
 .pill-btn:hover { background: var(--soft); }
 
-/* 404 */
+/* Sidan finns inte (404) */
 .not-found { padding: 6rem 1rem; text-align: center; }
 .not-found .eyebrow { color: var(--muted); font-weight: 600; }
 .not-found .lead { color: var(--muted); }
@@ -627,7 +645,7 @@ a.side-action[aria-current] { background: var(--hover); }
   background: var(--text); color: var(--bg); text-decoration: none; font-weight: 600;
 }
 
-/* Toast */
+/* Toast: kort bekräftelse, t.ex. när länken kopierats */
 .toast {
   position: fixed; bottom: 1.5rem; left: 50%; z-index: 80; max-width: min(90vw, 420px); padding: 0.6rem 1rem;
   border-radius: var(--r); background: var(--text); color: var(--bg); font-size: 0.88rem; overflow-wrap: anywhere;
@@ -636,7 +654,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .toast:empty { visibility: hidden; }
 
-/* ---------- Inspirerat av Ragnar ---------- */
+/* ---------- Detaljer i svaren: tid, tokens och tips ---------- */
 /* Tid och tokens per fråga */
 .msg-meta {
   display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: 0.75rem; color: var(--muted);
@@ -657,7 +675,8 @@ a.side-action[aria-current] { background: var(--hover); }
 }
 .prose .tip svg { margin-top: 4px; color: var(--accent); }
 
-/* ---------- Matchning mot jobbannons ---------- */
+/* ---------- Matchning mot jobbannons ----------
+   Användarens annons i bubblan, resultatstapel, statusbrickor och länkar till bevisen. */
 .bubble p { margin: 0; }
 .bubble-more { margin-top: 0.35rem; font-size: 0.84rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .btn-secondary {
@@ -684,11 +703,8 @@ a.side-action[aria-current] { background: var(--hover); }
 .evidence-link::after { content: ' →'; text-decoration: none; }
 .evidence-link:hover:not(:disabled) { text-decoration-thickness: 2px; }
 
-/* ---------- Röntgenläge ---------- */
-.xray-btn + .share-btn { margin-left: 0.35rem; }
-.palette-btn { margin-left: auto; }
-.palette-btn + .xray-btn { margin-left: 0.25rem; }
-.xray-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* ---------- Röntgenläge ----------
+   Markeringar ovanpå sidan (.xr-*), panelen med lager och uppläsning, och simuleringar. */
 .xray { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
 .xr { position: fixed; }
 .xr span {
@@ -781,7 +797,7 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
   button.source:disabled { color: GrayText; }
 }
 
-/* ---------- Agenter ---------- */
+/* ---------- Agenter: sidan Agenter och vald agent i chatten ---------- */
 .page { width: min(100% - 2rem, var(--thread)); margin-inline: auto; padding: 2rem 0 4rem; }
 .page h1 { margin-bottom: 0.4rem; }
 .page-intro { max-width: 60ch; margin-bottom: 1.5rem; color: var(--muted); }
@@ -806,7 +822,8 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
 .agent-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--accent); }
 .agent-chip button:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 
-/* ---------- Responsivt ---------- */
+/* ---------- Responsivt ----------
+   Smalare fönster. Allt för smal mobil (max 600px) finns i avsnittet Mobil längre ner. */
 @media (max-width: 1100px) {
   .app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr); }
   .app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
@@ -843,7 +860,7 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
   .prompt-card:hover, .attachment:hover, .project-item:hover { box-shadow: none; }
 }
 
-/* ---------- Reducerad rörelse ---------- */
+/* ---------- Reducerad rörelse: stänger av all animation och alla övergångar ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .dots i { opacity: 0.6; }
@@ -859,7 +876,8 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
 /* Från tangentbordsfokus: klick går igenom, så att tooltipen aldrig står i vägen för pekaren */
 .tooltip.is-focus { pointer-events: none; }
 
-/* ---------- Högkontrast ---------- */
+/* ---------- Högkontrast (tvingade färger) ----------
+   Gemensamma regler; de som hör till en enskild komponent ligger vid komponenten. */
 @media (forced-colors: active) {
   .composer, .prompt-card, .attachment, .send, .share-btn { border: 1px solid CanvasText; }
   .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
@@ -940,7 +958,9 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
   .tour-spot { display: none; } /* tvingade färger skulle göra dimningen ogenomskinlig */
 }
 
-/* ---------- Mobil: luftigare appkänsla (#80) ---------- */
+/* ---------- Mobil: luftigare appkänsla (#80) ----------
+   Alla regler för smal skärm (max 600px) i ett block, sedan flikraden, det kompakta
+   skrivfältet och låga fönster. */
 .tabbar { display: none; }
 .intro-short { display: none; } /* den korta presentationen finns bara på mobil */
 @media (max-width: 600px) {
@@ -1028,8 +1048,6 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
   }
   [data-bars='hidden'] .tabbar:not(:focus-within) { transform: translateY(100%); }
   [data-bars='hidden'] .app:not(:has(.tabbar:focus-within)) .composer-wrap { transform: translateY(calc(var(--tabbar) - env(safe-area-inset-bottom))); }
-  /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
-     vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
   .sidebar-bottom { display: none; } /* inställningarna finns under fliken Inställningar */
   .tab {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px;
