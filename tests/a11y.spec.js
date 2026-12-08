@@ -715,11 +715,16 @@ test('projekt i canvas', async ({ page }) => {
 test('skolprojekten är märkta på korten och i projektet, på båda språken', async ({ page }) => {
   await ask(page, 'Visa dina projekt')
   const cards = page.locator('.attachment')
-  await expect(cards).toHaveCount(4)
-  for (const card of await cards.all()) {
+  await expect(cards).toHaveCount(6)
+  // Examensarbetet och jobbet först, sedan de fyra skolprojekten (#125)
+  await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Chas Academy')
+  await expect(cards.nth(1).locator('.attachment-context')).toHaveText('Arbete · AI-labbet')
+  const school = cards.filter({ hasText: 'Skolprojekt' })
+  await expect(school).toHaveCount(4)
+  for (const card of await school.all()) {
     await expect(card.locator('.attachment-context')).toHaveText('Skolprojekt · Chas Academy')
   }
-  await cards.first().click()
+  await school.first().click()
   await expect(page.locator('.case-context')).toHaveText('Skolprojekt · Chas Academy')
   await audit(page, 'skolprojekt')
 
@@ -735,11 +740,32 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   await page.reload()
   await ask(page, 'Show your projects')
   const labels = page.locator('.attachment-context')
-  await expect(labels).toHaveCount(4)
+  await expect(labels).toHaveCount(6)
+  await expect(labels.filter({ hasText: 'School project · Chas Academy' })).toHaveCount(4)
   for (const label of await labels.all()) {
-    await expect(label).toHaveText('School project · Chas Academy')
     expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
+})
+
+test('examensarbetet och arbetet på AI-labbet finns som projekt, utan varumärke', async ({ page }) => {
+  // Bara text och en neutral ikon: inga skärmdumpar eller logotyper från Jordbruksverket eller Ragnar (#125)
+  await ask(page, 'Vad har du gjort på Jordbruksverket?')
+  await page.getByRole('link', { name: 'Läs om mitt examensarbete' }).click()
+  await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
+  await expect(page.locator('#canvas-title')).toBeFocused()
+  await expect(page.locator('.case-head img, .case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-cover svg')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: /Frågeställningar/ })).toBeVisible()
+  await audit(page, 'examensarbetet som projekt')
+  await page.goto('/#/projekt/ai-labbet')
+  await expect(page.locator('#canvas-title')).toHaveText('Jordbruksverkets AI-labb')
+  await expect(page.locator('.case-head img, .case-section img')).toHaveCount(0)
+  await audit(page, 'AI-labbet som projekt')
+  // Namnen följer språket, även i sidopanelens lista
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.goto('/#/projekt/ai-for-alla')
+  await page.reload()
+  await expect(page.locator('#canvas-title')).toHaveText('AI for everyone')
 })
 
 test('projektens färger visas som text och färgrutor i stället för bilder', async ({ page }) => {
@@ -799,7 +825,7 @@ test('projektkorten öppnar projektet även om musen rör sig lite under klicket
   await page.goto('/')
   await ask(page, 'Visa dina projekt')
   await dragClick(page.locator('.attachment').first(), 6)
-  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+  await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
 
   // Knappen på sidan som inte finns
   await page.goto('/#/finns-inte')

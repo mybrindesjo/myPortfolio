@@ -22,6 +22,143 @@ const range = (folder, from, to, ext = 'webp') =>
   Array.from({ length: to - from + 1 }, (_, i) => `${folder}/photo${from + i}.${ext}`)
 
 export const projects = [
+  // Examensarbetet och jobbet: bara text och en neutral ikon – inga skärmdumpar, ingen logotyp
+  // eller annat visuellt varumärke från Jordbruksverket eller Ragnar (#125)
+  {
+    slug: 'ai-for-alla',
+    name: { sv: 'AI för alla', en: 'AI for everyone' },
+    icon: 'graduation',
+    type: { sv: 'Examensarbete · UX/UI och frontend', en: 'Degree project · UX/UI and frontend' },
+    context: { sv: 'Examensarbete · Chas Academy', en: 'Degree project · Chas Academy' },
+    summary: {
+      sv: 'Mitt examensarbete om hur gränssnittet i en intern AI-assistent kan göra AI begriplig och trygg.',
+      en: 'My degree project on how the interface of an internal AI assistant can make AI understandable and safe.',
+    },
+    intro: {
+      sv: 'Mitt examensarbete på Chas Academy 2026, gjort på sex veckor åt Jordbruksverkets AI-labb. Jag undersökte hur gränssnittet i myndighetens interna AI-assistent Ragnar kan göra AI begriplig, trygg och användbar för medarbetare utan teknisk bakgrund – och byggde förbättringarna själv i React och TypeScript.',
+      en: 'My degree project at Chas Academy in 2026, done in six weeks for the Swedish Board of Agriculture’s AI lab. I explored how the interface of the agency’s internal AI assistant Ragnar can make AI understandable, safe and useful for employees without a technical background – and built the improvements myself in React and TypeScript.',
+    },
+    tools: [{ sv: 'Expertgranskning', en: 'Expert review' }, 'React', 'TypeScript', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }],
+    sections: [
+      {
+        title: { sv: 'Frågeställningar', en: 'Research questions' },
+        text: [
+          {
+            sv: 'Hur kan gränssnittet i en intern AI-assistent göra AI-funktioner mer begripliga för användare utan teknisk bakgrund?',
+            en: 'How can the interface of an internal AI assistant make AI features easier to understand for users without a technical background?',
+          },
+          {
+            sv: 'Hur kan UX/UI-design ge ökad trygghet, bättre orientering och en känsla av kontroll i ett AI-baserat system?',
+            en: 'How can UX/UI design create a greater sense of security, better orientation and a sense of control in an AI-based system?',
+          },
+          {
+            sv: 'Hur påverkar frontendens tekniska struktur möjligheten att skapa ett konsekvent och hållbart gränssnitt?',
+            en: 'How does the technical structure of the frontend affect the ability to create a consistent and sustainable interface?',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Metod', en: 'Method' },
+        text: [
+          {
+            sv: 'Jag gjorde en expertgranskning av det befintliga gränssnittet utifrån etablerade principer för användbarhet. Den gav fyra prioriterade områden: återkoppling i chatten, tydligare navigation, enklare promptverktyg och bättre tillgänglighet.',
+            en: 'I carried out an expert review of the existing interface based on established usability principles. It pointed to four priority areas: feedback in the chat, clearer navigation, easier prompt tools and better accessibility.',
+          },
+          {
+            sv: 'Sedan arbetade jag iterativt: analys, design, kod och granskning om och om igen. Principen var att visa och vägleda i stället för att dölja – jag tog inte bort några funktioner. Jag gjorde inga fullskaliga användartester, så resultatet visar bättre förutsättningar snarare än uppmätta effekter.',
+            en: 'Then I worked iteratively: analysis, design, code and review, again and again. The principle was to show and guide instead of hiding – I didn’t remove any features. I didn’t run full-scale user tests, so the result shows better conditions rather than measured effects.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Det här byggde jag', en: 'What I built' },
+        text: [
+          {
+            sv: 'En tokenbar i realtid, uppdelad per kategori, som visar hur mycket av kontextfönstret samtalet använder – och antalet tokens för varje meddelande. Så blir AI:n ingen svart låda.',
+            en: 'A real-time token bar, split by category, that shows how much of the context window the conversation uses – plus the number of tokens for each message. That way the AI is not a black box.',
+          },
+          {
+            sv: 'Temporär chatt bytte namn till Inkognito chatt, med en ruta som förklarar vad läget innebär. Ett ord kan ändra hur tryggt det känns.',
+            en: 'Temporary chat was renamed Incognito chat, with a box that explains what the mode means. One word can change how safe it feels.',
+          },
+          {
+            sv: 'En canvas som sidopanel för att redigera och förhandsgranska längre texter, preferenser och promptar direkt i skrivfältet och en inställningssida i tre grupper: Utseende, Kommunikation och AI-beteende.',
+            en: 'A canvas side panel for editing and previewing longer texts, preferences and prompts right in the input field, and a settings page in three groups: Appearance, Communication and AI behaviour.',
+          },
+          {
+            sv: 'Ett bibliotek som samlar fem verktyg på ett ställe, en promptbyggare för promptkedjor och en agentvy med fem agenter, var och en med en tydlig roll.',
+            en: 'A library that gathers five tools in one place, a prompt builder for prompt chains and an agent view with five agents, each with a clear role.',
+          },
+          {
+            sv: 'En egen återanvändbar modul för tangentbordsnavigering, fokushantering och meddelanden till skärmläsare – och en omstrukturerad kodbas med tydligare mappar och enhetliga namn.',
+            en: 'A reusable module for keyboard navigation, focus management and screen reader announcements – and a restructured codebase with clearer folders and consistent names.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Lärdomar', en: 'Lessons' },
+        text: [
+          {
+            sv: 'Bra design kräver förståelse för det tekniska sammanhanget. Ord är en del av användarupplevelsen. Tillgänglighet måste finnas med från början, inte läggas på i efterhand. Och en välstrukturerad kodbas är också kommunikation – med nästa utvecklare.',
+            en: 'Good design requires an understanding of the technical context. Words are part of the user experience. Accessibility has to be there from the start, not added afterwards. And a well-structured codebase is communication too – with the next developer.',
+          },
+          {
+            sv: 'Nästa steg som jag föreslog: användartester med medarbetare från olika delar av organisationen, en fullständig WCAG-granskning och agenter för myndighetens egna verksamhetsområden.',
+            en: 'The next steps I suggested: user tests with employees from different parts of the organisation, a full WCAG audit and agents for the agency’s own areas of work.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'ai-labbet',
+    name: { sv: 'Jordbruksverkets AI-labb', en: 'Swedish Board of Agriculture AI lab' },
+    icon: 'briefcase',
+    type: { sv: 'Arbete · UX/UI och frontend', en: 'Work · UX/UI and frontend' },
+    context: { sv: 'Arbete · AI-labbet', en: 'Work · AI lab' },
+    summary: {
+      sv: 'Mitt arbete med frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till.',
+      en: 'My work on the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to.',
+    },
+    intro: {
+      sv: 'Jag har varit på Jordbruksverkets AI-labb i Jönköping (hybrid) sedan november 2025 – först på LIA och med examensarbetet, sedan på ett vikariat. Där ansvarar jag för frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till.',
+      en: 'I have been at the Swedish Board of Agriculture’s AI lab in Jönköping (hybrid) since November 2025 – first as an intern doing my degree project, then in a fixed-term position. There I own the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to.',
+    },
+    tools: ['React', 'TypeScript', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
+    sections: [
+      {
+        title: { sv: 'Frontend för Ragnar', en: 'Frontend for Ragnar' },
+        text: [
+          {
+            sv: 'Jag bygger vidare på det jag började med i examensarbetet, bland annat en integrerad canvas med diff mellan versioner.',
+            en: 'I continue building on what I started in my degree project, including an integrated canvas with diffs between versions.',
+          },
+          {
+            sv: 'Jag analyserade tillgängligheten enligt WCAG, tog fram en åtgärdsplan och rättade bristerna själv.',
+            en: 'I audited accessibility against WCAG, wrote an action plan and fixed the issues myself.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Rådgivningsbrev med generativ AI', en: 'Advisory letters with generative AI' },
+        text: [
+          {
+            sv: 'Jag har byggt en dashboard för en generativ AI-lösning som gör fältkontroller till begripliga rådgivningsbrev.',
+            en: 'I built a dashboard for a generative AI solution that turns field inspections into clear advisory letters.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Öppen källkod och handledning av praktikanter', en: 'Open source and supervising interns' },
+        text: [
+          {
+            sv: 'Jag bidrog till en öppen källkodsversion av AI-assistenten och handledde praktikanter.',
+            en: 'I contributed to an open-source version of the AI assistant and supervised interns.',
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: 'buildboard',
     name: 'BuildBoard',

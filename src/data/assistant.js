@@ -21,8 +21,8 @@ export const topics = [
     question: { sv: 'Vad har du gjort på Jordbruksverket?', en: 'What have you done at the Swedish Board of Agriculture?' },
     keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant', 'nuvarande', 'current'],
     answer: {
-      sv: 'Mitt största arbete hittills är frontenden i AI-assistenten Ragnar, som cirka 1 800 medarbetare har tillgång till. Jag gjorde den begriplig och trygg för användare utan teknisk bakgrund – från expertgranskning och Figma till React, TypeScript och en WCAG-åtgärdsplan.',
-      en: 'My biggest piece of work so far is the frontend of the AI assistant Ragnar, which about 1,800 employees have access to. I made it understandable and safe for people without a technical background – from expert review and Figma to React, TypeScript and a WCAG action plan.',
+      sv: 'Mitt största arbete hittills är frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till. Jag gjorde den begriplig och trygg för användare utan teknisk bakgrund – från expertgranskning och Figma till React, TypeScript och en WCAG-åtgärdsplan.',
+      en: 'My biggest piece of work so far is the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to. I made it understandable and safe for people without a technical background – from expert review and Figma to React, TypeScript and a WCAG action plan.',
     },
     view: 'case',
     images: ['Mood/ai-chatt.webp'],
@@ -50,8 +50,8 @@ export const topics = [
     question: { sv: 'Visa dina projekt', en: 'Show your projects' },
     keywords: ['projekt', 'project', 'portfolio', 'buildboard', 'stalltid', 'todo', 'exempel', 'example', 'visa', 'show', 'arbeten', 'work samples'],
     answer: {
-      sv: 'Här är fler av mina arbeten – skolprojekt från Chas Academy. De visar vägen från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
-      en: 'Here is more of my work – school projects from Chas Academy. They show the path from sketch and mood board to prototype and code. Open a project to read the full case.',
+      sv: 'Här är mina arbeten. Först examensarbetet och jobbet på Jordbruksverkets AI-labb, sedan skolprojekt från Chas Academy som visar vägen från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
+      en: 'Here is my work. First my degree project and my job at the Swedish Board of Agriculture’s AI lab, then school projects from Chas Academy that show the path from sketch and mood board to prototype and code. Open a project to read the full case.',
     },
     view: 'projects',
     followUps: ['skills', 'ragnar'],

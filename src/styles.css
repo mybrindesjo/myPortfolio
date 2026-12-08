@@ -524,6 +524,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .case-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .case-cover { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; }
 .case-cover img { width: 76%; height: 76%; object-fit: contain; }
+/* Projekt utan egen logotyp får en ikon i sidans egna färger (#125) */
+.is-icon { background: var(--accent-soft); color: var(--accent); }
 .overline { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .case-context { display: inline-block; margin: 0.35rem 0 0; padding: 0.1rem 0.5rem; font-size: 0.8rem; font-weight: 600; background: var(--soft); border-radius: var(--r-sm); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
