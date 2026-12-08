@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useSettings } from './settings.jsx'
 import { attachmentTopic, fallback, findTopic, matchTopic } from '../data/assistant.js'
 import { analyzeJobAd, isJobAd } from '../data/match.js'
-import { langTag } from '../lib/dom.js'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.
@@ -10,26 +9,6 @@ const ChatContext = createContext(null)
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Preferenser som slås av och på direkt i skrivfältet (som i Ragnar)
-export const preferences = [
-  {
-    id: 'meta',
-    name: { sv: 'Visa tid och tokens', en: 'Show time and tokens' },
-    desc: { sv: 'Varje fråga får en tidsstämpel och hur många tokens den använder.', en: 'Each question shows a timestamp and how many tokens it uses.' },
-  },
-  {
-    id: 'followUps',
-    name: { sv: 'Föreslå följdfrågor', en: 'Suggest follow-ups' },
-    desc: { sv: 'Visa förslag på vad du kan fråga härnäst.', en: 'Show suggestions for what to ask next.' },
-  },
-  {
-    id: 'speak',
-    name: { sv: 'Läs upp svaren', en: 'Read answers aloud' },
-    desc: { sv: 'Assistenten läser upp varje svar när det är klart.', en: 'The assistant reads each answer aloud when it is done.' },
-  },
-]
-const defaultPrefs = { meta: true, followUps: true, speak: false }
 
 // Ungefärligt antal tokens: cirka fyra tecken per token
 export const tokens = (text = '') => Math.ceil(text.length / 4)
@@ -43,22 +22,19 @@ export function answerText(t, m) {
 }
 
 export function ChatProvider({ children }) {
-  const { t, lang } = useSettings()
+  const { t } = useSettings()
   const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count, at }
   const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
   const [agent, setAgent] = useState('general') // perspektiv, se src/data/agents.js
-  const [prefs, setPrefs] = useState(() => {
-    try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem('prefs')) } } catch { return defaultPrefs }
-  })
   const nextId = useRef(1)
   const timer = useRef(null)
 
   const current = messages[messages.length - 1]
   const busy = !!current && current.status !== 'done'
 
-  useEffect(() => { localStorage.setItem('prefs', JSON.stringify(prefs)) }, [prefs])
-  const togglePref = (id) => setPrefs((p) => ({ ...p, [id]: !p[id] }))
+  // Preferenserna är borttagna (#118); rensa det som sparades tidigare
+  useEffect(() => { localStorage.removeItem('prefs') }, [])
 
   const update = useCallback((id, patch) =>
     setMessages((m) => m.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x))), [])
@@ -104,17 +80,6 @@ export function ChatProvider({ children }) {
     return () => clearTimeout(timer.current)
   }, [current, t, update])
 
-  // Preferens: läs upp svaret när det är klart
-  const spokenId = useRef(null)
-  useEffect(() => {
-    if (!prefs.speak || !current || current.status !== 'done' || spokenId.current === current.id) return
-    if (!('speechSynthesis' in window)) return
-    spokenId.current = current.id
-    const u = new SpeechSynthesisUtterance(answerText(t, current))
-    u.lang = langTag(lang)
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(u)
-  }, [current, prefs.speak, t, lang])
 
   // Fliktiteln sätts i Layout, där sidan är känd (#109)
 
@@ -153,7 +118,7 @@ export function ChatProvider({ children }) {
     <ChatContext.Provider
       value={{
         messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy,
-        mode, setMode, prefs, togglePref, agent, setAgent,
+        mode, setMode, agent, setAgent,
       }}
     >
       {children}

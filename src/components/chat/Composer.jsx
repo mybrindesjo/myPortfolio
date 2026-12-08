@@ -1,23 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../context/settings.jsx'
-import { useChat, preferences } from '../../context/chat.jsx'
+import { useChat } from '../../context/chat.jsx'
 import Icon from '../Icon.jsx'
 import { agentById } from '../../data/agents.js'
 import { fileSize } from '../../lib/format.js'
-import PrefsPanel from './PrefsPanel.jsx'
 import TokenBar from './TokenBar.jsx'
-import { useDismiss } from '../../hooks/useDismiss.js'
 
 const MAX_FILES = 5
 
 export default function Composer({ inputRef }) {
   const { t, lang, sendKey } = useSettings()
-  const { ask, stop, busy, prefs, agent, setAgent } = useChat()
-  const [prefsOpen, setPrefsOpen] = useState(false)
-  const prefsRef = useRef(null)
-  const [plusOpen, setPlusOpen] = useState(false) // bifoga och preferenser under + (#94)
-  const plusRef = useRef(null)
-  const activePrefs = preferences.filter((p) => prefs[p.id])
+  const { ask, stop, busy, agent, setAgent } = useChat()
   const [value, setValue] = useState('')
   const [files, setFiles] = useState([])
   const [note, setNote] = useState('')
@@ -37,27 +30,6 @@ export default function Composer({ inputRef }) {
 
   useEffect(() => () => recRef.current?.abort(), [])
 
-  const focusPlus = () => plusRef.current?.querySelector('.plus-btn')?.focus()
-
-  // Stäng preferenspanelen vid klick utanför, Esc eller när fokus lämnar den; Esc lämnar fokus på +
-  useDismiss(prefsRef, prefsOpen, (how) => {
-    setPrefsOpen(false)
-    if (how === 'escape') focusPlus()
-  }, { blur: true })
-
-  // Stäng +-menyn vid klick utanför, Esc eller när fokus lämnar den
-  useDismiss(plusRef, plusOpen, (how) => {
-    setPlusOpen(false)
-    if (how === 'escape') focusPlus()
-  }, { blur: true })
-
-  const plusAttach = () => { setPlusOpen(false); fileRef.current?.click() }
-  const plusPrefs = () => {
-    setPlusOpen(false)
-    setPrefsOpen(true)
-    setTimeout(() => prefsRef.current?.querySelector('.pref')?.focus(), 0)
-  }
-
   const send = () => {
     if (!canSend) return
     recRef.current?.stop()
@@ -72,13 +44,14 @@ export default function Composer({ inputRef }) {
     const next = [...files, ...Array.from(list)].slice(0, MAX_FILES)
     setFiles(next)
     setNote(next.length === MAX_FILES
-      ? t(`Max ${MAX_FILES} filer`, `Max ${MAX_FILES} files`)
+      ? t(`Max ${MAX_FILES} filer – ta bort en fil för att bifoga en annan`, `Max ${MAX_FILES} files – remove one to attach another`)
       : t(`${next.length} fil(er) bifogade`, `${next.length} file(s) attached`))
     inputRef.current?.focus()
   }
   const removeFile = (i) => {
+    const name = files[i]?.name
     setFiles((f) => f.filter((_, j) => j !== i))
-    setNote(t('Filen är borttagen', 'File removed'))
+    setNote(t(`${name} är borttagen`, `${name} removed`))
     inputRef.current?.focus()
   }
 
@@ -121,37 +94,17 @@ export default function Composer({ inputRef }) {
             ))}
           </ul>
         )}
-        {/* + står före textfältet i koden så att Tabb följer den visuella ordningen: + till vänster om textfältet (#94) */}
-        <div className="plus" ref={plusRef}>
-          <button
-            type="button"
-            className="icon-action plus-btn"
-            aria-expanded={plusOpen}
-            aria-controls={plusOpen ? 'plus-menu' : undefined}
-            onClick={() => setPlusOpen((v) => !v)}
-            title={t('Bifoga fil och preferenser', 'Attach file and preferences')}
-          >
-            <Icon name="plus" />
-            <span className="sr-only">
-              {t('Bifoga fil och preferenser', 'Attach file and preferences')}
-              {activePrefs.length > 0 && `, ${activePrefs.length} ${t('aktiva', 'active')}`}
-            </span>
-            {activePrefs.length > 0 && <span className="plus-dot" aria-hidden="true" />}
-          </button>
-          {plusOpen && (
-            <div id="plus-menu" className="plus-menu">
-              <button type="button" className="choice" onClick={plusAttach} disabled={files.length >= MAX_FILES}>
-                <Icon name="clip" size={16} /><span>{t('Bifoga fil', 'Attach file')}</span>
-              </button>
-              <button type="button" className="choice" onClick={plusPrefs}>
-                <Icon name="sliders" size={16} /><span>{t('Preferenser', 'Preferences')}</span>
-                {activePrefs.length > 0 && (
-                  <span className="prefs-count">{activePrefs.length}<span className="sr-only"> {t('aktiva', 'active')}</span></span>
-                )}
-              </button>
-            </div>
-          )}
-        </div>
+        {/* + bifogar en fil direkt (#118). Står före textfältet i koden så att Tabb följer den visuella ordningen */}
+        <button
+          type="button"
+          className="icon-action plus-btn"
+          onClick={() => fileRef.current?.click()}
+          disabled={files.length >= MAX_FILES}
+          title={t('Bifoga fil', 'Attach file')}
+        >
+          <Icon name="plus" />
+          <span className="sr-only">{t('Bifoga fil', 'Attach file')}</span>
+        </button>
         <label htmlFor="ask-input" className="sr-only">{t('Fråga mig vad som helst – meddelande till My Brindesjö', 'Ask me anything – message to My Brindesjö')}</label>
         <textarea
           id="ask-input"
@@ -176,10 +129,6 @@ export default function Composer({ inputRef }) {
             hidden
             onChange={(e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = '' }}
           />
-            {/* Preferenspanelen öppnas från +-menyn och läggs ovanför skrivfältet */}
-          <div className="prefs" ref={prefsRef}>
-            {prefsOpen && <PrefsPanel />}
-          </div>
           {agent !== 'general' && (
             <span className="agent-chip">
               <Icon name={agentById[agent].icon} size={14} />

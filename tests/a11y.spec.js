@@ -298,30 +298,23 @@ test.describe('mobilens startsida (#80)', () => {
     await expect(page.locator('.profile-btn')).toBeHidden()
   })
 
-  test('+-knappen samlar bifoga och preferenser', async ({ page }) => {
-    // Samma +-meny på desktop och mobil; ingen separat Preferenser- eller bifoga-knapp (#94)
-    await expect(page.locator('.prefs-btn, .attach-btn')).toHaveCount(0)
-    const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
+  test('+ bifogar en fil direkt', async ({ page }) => {
+    // Inga preferenser och ingen meny: + öppnar filväljaren (#94, #118)
+    await expect(page.locator('.prefs-btn, .attach-btn, #plus-menu, .prefs-panel')).toHaveCount(0)
+    const plus = page.getByRole('button', { name: 'Bifoga fil', exact: true })
+    await expect(plus).toBeVisible()
+    await expect(plus).not.toHaveAttribute('aria-expanded')
     // Tabb följer den visuella ordningen: + till vänster om textfältet
     await plus.focus()
     await page.keyboard.press('Tab')
     await expect(page.locator('#ask-input')).toBeFocused()
     const [px, ix] = await Promise.all([plus.boundingBox(), page.locator('#ask-input').boundingBox()])
     expect(px.x).toBeLessThan(ix.x)
-    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeHidden()
+    const chooser = page.waitForEvent('filechooser')
     await plus.click()
-    await expect(plus).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeVisible()
-    await audit(page, '+-menyn')
-    await page.keyboard.press('Escape')
-    await expect(plus).toBeFocused()
-    await expect(page.locator('#plus-menu')).toHaveCount(0)
-    // Preferenser öppnar panelen med fokus på första valet; Esc lämnar fokus på +
-    await plus.click()
-    await page.getByRole('button', { name: /^Preferenser/ }).click()
-    await expect(page.getByRole('switch').first()).toBeFocused()
-    await page.keyboard.press('Escape')
-    await expect(plus).toBeFocused()
+    await (await chooser).setFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+    await expect(page.getByRole('list', { name: 'Bifogade filer' })).toContainText('cv.pdf')
+    await audit(page, 'bifogad fil')
   })
 })
 
@@ -374,18 +367,8 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
     expect(wrap.height, `skrivfältet är ${Math.round(wrap.height)} px högt`).toBeLessThanOrEqual(height / 3)
     await expect(page.locator('.tabbar')).toBeHidden()
     await expect(page.locator('.tokenbar')).toBeHidden()
-    // Bifoga och preferenser nås via + -menyn
-    const plus = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
-    await plus.click()
-    await page.getByRole('menuitem', { name: /^Preferenser/ }).or(page.getByRole('button', { name: /^Preferenser/ })).click()
-    await expect(page.locator('.pref').first()).toBeFocused()
-    await expect(page.locator('.prefs-panel')).toBeInViewport({ ratio: 1 })
-    // Panelen hamnar inte under toppraden
-    const top = await page.locator('.topbar').boundingBox()
-    const prefs = await page.locator('.prefs-panel').boundingBox()
-    expect(prefs.y).toBeGreaterThanOrEqual(top.y + top.height)
-    await page.keyboard.press('Escape')
-    await expect(plus).toBeFocused()
+    // + för att bifoga syns i skrivfältet
+    await expect(page.getByRole('button', { name: 'Bifoga fil', exact: true })).toBeInViewport()
     // Fokus hamnar aldrig dolt bakom skrivfältet
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.locator('.chat-title').focus().catch(() => {})
@@ -468,13 +451,6 @@ test('Esc stänger röntgenläget och lämnar fokus på Röntgen-knappen', async
 test('Esc stänger ett lager i taget: först menyn eller projektet, sedan röntgenläget', async ({ page }) => {
   const panel = page.locator('.xray-panel')
   await page.getByRole('button', { name: 'Röntgen' }).click()
-  // +-menyn i skrivfältet
-  const opener = page.getByRole('button', { name: 'Bifoga fil och preferenser' })
-  await opener.click()
-  await expect(opener).toHaveAttribute('aria-expanded', 'true')
-  await page.keyboard.press('Escape')
-  await expect(opener).toHaveAttribute('aria-expanded', 'false')
-  await expect(panel).toBeVisible()
   // Projektpanelen
   await page.goto('./#/projekt/stalltid')
   await expect(page.locator('.canvas')).toBeVisible()
@@ -674,16 +650,19 @@ test('mobilmeny', async ({ page, isMobile }) => {
 test('tokenbaren visar bara totalen', async ({ page }) => {
   await ask(page, 'Vem är My?')
   await expect(page.locator('.token-total')).toHaveText(/^[\d\s]+ \/ 4\s000 tokens \(\d+ %\)$/)
-  await expect(page.locator('.token-legend')).not.toContainText(/Preferenser|Meddelanden|Svar/)
+  await expect(page.locator('.token-legend')).not.toContainText(/Meddelanden|Svar/)
   await expect(page.locator('.token-track .token-seg')).toHaveCount(1)
 })
 
-test('preferenser', async ({ page }) => {
-  // Preferenserna ligger under +-knappen
-  await page.getByRole('button', { name: 'Bifoga fil och preferenser' }).click()
-  await page.getByRole('button', { name: /Preferenser/ }).click()
-  await expect(page.getByRole('switch').first()).toBeVisible()
-  await audit(page, 'preferenser')
+test('tid, tokens och följdfrågor visas alltid utan preferenser', async ({ page }) => {
+  // Preferenserna är borttagna; standardvalen gäller alltid (#118)
+  await ask(page, 'Vem är du?')
+  await expect(page.locator('.msg-meta').last()).toContainText('tokens')
+  await expect(page.locator('.follow-ups').last()).toBeVisible()
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K')
+  await page.getByRole('combobox').fill('läs upp')
+  await expect(page.getByRole('option', { name: /Läs upp svaren/ })).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('prefs'))).toBeNull()
 })
 
 test('projekt i canvas', async ({ page }) => {
