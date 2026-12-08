@@ -13,6 +13,8 @@ jobs:
   a11y:
     name: Tillgänglighet och tangentbord
     runs-on: ubuntu-latest
+    # Ett jobb som hänger ska misslyckas tydligt, inte ladda i timmar (#142)
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -21,7 +23,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npx playwright install --with-deps chromium
+      # Webbläsaren sparas mellan körningar, så att den inte laddas ner varje gång (#142)
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # Installationen hänger ibland: tidsgräns och upp till tre försök (#142)
+      - name: Installera Chromium
+        timeout-minutes: 10
+        run: |
+          for i in 1 2 3; do
+            timeout 180 npx playwright install --with-deps chromium && exit 0
+            echo "Försök $i hängde eller misslyckades – försöker igen"
+          done
+          exit 1
       - run: npm test
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -32,6 +47,7 @@ jobs:
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
