@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
@@ -14,11 +14,12 @@ export default function Home() {
   const inputRef = useRef(null)
   const empty = messages.length === 0
 
-  const askTopic = (id) => {
+  // Stabil mellan renderingar, så att meddelandena inte behöver renderas om (#138)
+  const askTopic = useCallback((id) => {
     const tp = topicById[id]
     ask(t(tp.question), tp)
     inputRef.current?.focus({ preventScroll: true })
-  }
+  }, [ask, t])
 
   // Direktlänk: #/?q=ragnar startar den frågan
   useEffect(() => {

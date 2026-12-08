@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { useSettings } from './settings.jsx'
 import { attachmentTopic, fallback, findTopic, matchTopic } from '../data/assistant.js'
 import { analyzeJobAd, isJobAd } from '../data/match.js'
 
@@ -22,7 +21,6 @@ export function answerText(t, m) {
 }
 
 export function ChatProvider({ children }) {
-  const { t } = useSettings()
   const [messages, setMessages] = useState([]) // aktuellt samtal: { id, question, files, topic, mode, status, count, at }
   const [archive, setArchive] = useState([]) // tidigare samtal: { id, title, at, messages }
   const [mode, setMode] = useState('pro')
@@ -70,16 +68,9 @@ export function ChatProvider({ children }) {
     startAnswer(current.id)
   }
 
-  // Skrivanimation: ett ord i taget
-  useEffect(() => {
-    if (!current || current.status !== 'streaming') return
-    const total = answerText(t, current).split(' ').length
-    // Sista ordet och "klart" sätts i samma steg
-    timer.current = setTimeout(() => update(current.id, (x) =>
-      (x.count + 1 >= total ? { count: total, status: 'done' } : { count: x.count + 1 })), 28)
-    return () => clearTimeout(timer.current)
-  }, [current, t, update])
-
+  // Skrivanimationen sköts av meddelandet självt, ett ord i taget (#138). Här ändras bara
+  // läget när svaret är klart – annars renderas hela appen om för varje ord
+  const finish = useCallback((id) => update(id, { status: 'done' }), [update])
 
   // Fliktiteln sätts i Layout, där sidan är känd (#109)
 
@@ -117,7 +108,7 @@ export function ChatProvider({ children }) {
   return (
     <ChatContext.Provider
       value={{
-        messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy,
+        messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy, finish,
         mode, setMode, agent, setAgent,
       }}
     >
