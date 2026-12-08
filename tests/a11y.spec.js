@@ -605,7 +605,26 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
     await ask(page, question)
     const images = page.locator('.mood-images').last().locator('img')
     await expect(images).toHaveCount(count)
-    await expect(page.locator('.mood-images').last()).toContainText('Illustrationer: AI-genererade')
+    await expect(page.locator('.mood').last()).toContainText('Illustrationer: AI-genererade')
+    if (count > 1) {
+      // Flera bilder: samma storlek, på samma rad, och raden går att scrolla i sidled med tangentbordet (#136)
+      const row = page.locator('.mood-images').last()
+      await expect(row).toHaveAttribute('role', 'group')
+      // Alla på en gång, så att en pågående scrollning inte ger olika lägen
+      const boxes = await row.evaluate((el) => [...el.querySelectorAll('img')].map((i) => { const r = i.getBoundingClientRect(); return { y: r.top, width: r.width, height: r.height } }))
+      for (const box of boxes) {
+        expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1)
+        expect(Math.abs(box.height - boxes[0].height)).toBeLessThan(1)
+        expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1)
+      }
+      expect(Math.round(boxes[0].width / boxes[0].height * 10) / 10).toBe(1.5)
+      if (await row.evaluate((el) => el.scrollWidth > el.clientWidth)) {
+        await row.focus()
+        await page.keyboard.press('ArrowRight')
+        await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+        await row.evaluate((el) => { el.scrollLeft = 0 })
+      }
+    }
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', '')
