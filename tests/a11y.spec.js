@@ -447,7 +447,7 @@ test('beta-märkningen syns i toppraden och förklaras i välkomstvyn', async ({
   }
 })
 
-test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page }) => {
+test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page, isMobile }) => {
   await ask(page, 'Vem är du?')
   const title = page.locator('.chat-title')
   await expect(title).toHaveText('Vem är du?')
@@ -462,7 +462,8 @@ test('toppraden och fliktiteln visar Agenter på sidan Agenter', async ({ page }
   await expect(page).toHaveTitle('Vem är du? – My Brindesjö')
   // Titeln är vänsterställd, och bakgrunden bakom toppraden blurras (även efter byggsteget)
   expect(await title.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/left|start/)
-  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('blur(10px)')  // En sida som inte finns får en egen titel
+  // På mobil har toppraden en tät bakgrund utan oskärpa, som är tung under scroll (#132)
+  expect(await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe(isMobile ? 'none' : 'blur(10px)')  // En sida som inte finns får en egen titel
   await page.goto('./#/finns-inte')
   await expect(page).toHaveTitle('Sidan finns inte – My Brindesjö')
 })
@@ -751,8 +752,8 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   }
 })
 
-test('examensarbetet och arbetet på AI-labbet finns som projekt, utan varumärke', async ({ page }) => {
-  // Bara text och en neutral ikon: inga skärmdumpar eller logotyper från Jordbruksverket eller Ragnar (#125)
+test('examensarbetet och arbetet på AI-labbet finns som projekt, utan skärmdumpar', async ({ page }) => {
+  // Bara text: inga skärmdumpar från Ragnar (#125). Jobbet har Jordbruksverkets logotyp (#134)
   await ask(page, 'Vad har du gjort på Jordbruksverket?')
   await page.getByRole('link', { name: 'Läs om mitt examensarbete' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
@@ -763,7 +764,8 @@ test('examensarbetet och arbetet på AI-labbet finns som projekt, utan varumärk
   await audit(page, 'examensarbetet som projekt')
   await page.goto('/#/projekt/ai-labbet')
   await expect(page.locator('#canvas-title')).toHaveText('Jordbruksverkets AI-labb')
-  await expect(page.locator('.case-head img, .case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-cover img')).toHaveAttribute('src', /jordbruksverket\.webp$/)
   await audit(page, 'AI-labbet som projekt')
   // Namnen följer språket, även i sidopanelens lista
   await page.evaluate(() => localStorage.setItem('language', 'en'))
@@ -1194,7 +1196,7 @@ test('toppraden och flikraden döljs vid scroll nedåt på mobil', async ({ page
 
   await scroll(0)
   await scroll(max)
-  await expect(page.locator('.app')).toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).toHaveAttribute('data-bars', 'hidden')
   await expect.poll(() => moved('.topbar')).toBe(true)
   await expect.poll(() => moved('.tabbar')).toBe(true)
   // Skrivfältet ligger kvar och går att nå
@@ -1206,15 +1208,15 @@ test('toppraden och flikraden döljs vid scroll nedåt på mobil', async ({ page
 
   // Scroll uppåt visar raderna
   await scroll(max - 40)
-  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).not.toHaveAttribute('data-bars')
   await expect.poll(() => moved('.topbar')).toBe(false)
 
   // Fokus in i den dolda toppraden visar den utan att sidan hoppar
   await scroll(max)
-  await expect(page.locator('.app')).toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).toHaveAttribute('data-bars', 'hidden')
   const before = await page.evaluate(() => scrollY)
   await page.locator('.topbar .palette-btn').focus()
-  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).not.toHaveAttribute('data-bars')
   expect(await page.evaluate(() => scrollY)).toBe(before)
 })
 
@@ -1229,7 +1231,7 @@ test('raderna ligger kvar under den guidade turen', async ({ page, isMobile }) =
   await expect(page.locator('dialog.tour')).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForTimeout(300)
-  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).not.toHaveAttribute('data-bars')
 })
 
 test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', async ({ page, isMobile }) => {
@@ -1250,7 +1252,7 @@ test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', a
   }), fromEnd)
   await scroll(0)
   await scroll(30)
-  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await expect(page.locator('html')).not.toHaveAttribute('data-bars')
   await page.getByRole('button', { name: 'Öppna meny' }).click()
   const profile = page.locator('.profile-btn')
   await expect(profile).toBeVisible()
@@ -1335,6 +1337,24 @@ test('ikonknapparna visar en tooltip vid fokus och hover, som döljs med Esc', a
   await expect(tip).toHaveText('Fäll ihop panelen')
   await page.keyboard.press('Enter')
   await expect(tip).toHaveText('Visa panelen')
+})
+
+test('startsidan behåller toppraden och flikraden även om den går att scrolla', async ({ page, isMobile }) => {
+  // Startsidan är en skärm med raderna; döljs de blir det tomma band upptill och nedtill (#132)
+  test.skip(!isMobile, 'Bara på mobil')
+  // Som när texten är förstorad eller skärmen är liten: startsidan blir högre än fönstret
+  await page.evaluate(() => {
+    const extra = document.createElement('div')
+    extra.style.height = '1500px'
+    document.querySelector('main').append(extra)
+  })
+  await page.evaluate(() => new Promise((done) => {
+    addEventListener('scroll', () => requestAnimationFrame(() => done()), { once: true })
+    scrollTo(0, 600)
+  }))
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80)
+  await expect(page.locator('html')).not.toHaveAttribute('data-bars')
+  await expect(page.locator('.tabbar')).toBeInViewport()
 })
 
 test('temat kan följa systemet, även medan sidan är öppen', async ({ page, isMobile }) => {

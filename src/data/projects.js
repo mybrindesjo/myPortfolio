@@ -22,8 +22,8 @@ const range = (folder, from, to, ext = 'webp') =>
   Array.from({ length: to - from + 1 }, (_, i) => `${folder}/photo${from + i}.${ext}`)
 
 export const projects = [
-  // Examensarbetet och jobbet: bara text och en neutral ikon – inga skärmdumpar, ingen logotyp
-  // eller annat visuellt varumärke från Jordbruksverket eller Ragnar (#125)
+  // Examensarbetet och jobbet: bara text, inga skärmdumpar från Ragnar (#125). Jobbet visar
+  // Jordbruksverkets logotyp, så att det syns var jag har arbetat (#134)
   {
     slug: 'ai-for-alla',
     name: { sv: 'AI för alla', en: 'AI for everyone' },
@@ -113,7 +113,8 @@ export const projects = [
   {
     slug: 'ai-labbet',
     name: { sv: 'Jordbruksverkets AI-labb', en: 'Swedish Board of Agriculture AI lab' },
-    icon: 'briefcase',
+    logo: 'CompanyLogo/jordbruksverket.webp',
+    color: '#2e6149',
     type: { sv: 'Arbete · UX/UI och frontend', en: 'Work · UX/UI and frontend' },
     context: { sv: 'Arbete · AI-labbet', en: 'Work · AI lab' },
     summary: {

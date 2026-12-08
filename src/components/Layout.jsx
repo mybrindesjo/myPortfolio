@@ -45,7 +45,6 @@ export default function Layout() {
   const modal = open && narrow
   const [palette, setPalette] = useState(false) // kommandopalett
   // Raderna döljs vid scroll nedåt, aldrig när menyn, paletten eller den guidade turen är öppen (#115)
-  const barsHidden = useHideOnScroll(open || palette || tour)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed')
 
   useEffect(() => { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open') }, [collapsed])
@@ -101,6 +100,10 @@ export default function Layout() {
   const notFound = !agentsPage && pathname !== '/' && !projectMatch
   const pageTitle = agentsPage ? t('Agenter', 'Agents') : notFound ? t('Sidan finns inte', 'Page not found') : null
   const chatShown = messages.length > 0 && !pageTitle
+  // Startsidan är en enda skärm med toppraden och flikraden: dölj dem aldrig där, annars blir
+  // det tomma band upptill och nedtill (#132)
+  const startPage = pathname === '/' && messages.length === 0
+  useHideOnScroll(open || palette || tour || startPage)
   const question = messages[0]?.question || messages[0]?.files?.[0]?.name
   const chatTitle = pageTitle || question || t('Ny chatt', 'New chat')
 
@@ -116,7 +119,7 @@ export default function Layout() {
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}${barsHidden ? ' bars-hidden' : ''}`}>
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}`}>
       <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
         {t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
