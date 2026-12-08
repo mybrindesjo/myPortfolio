@@ -20,6 +20,10 @@
   --shadow-sm: 0 1px 2px rgb(28 27 25 / 0.05);
   --shadow: 0 1px 2px rgb(28 27 25 / 0.04), 0 6px 20px -8px rgb(28 27 25 / 0.12);
   --shadow-lg: 0 16px 40px -16px rgb(28 27 25 / 0.25);
+  --on-accent: #fff;       /* text på knappar fyllda med accentfärg */
+  --seg-partial: #b07d3a;  /* varm ockra för "delvis" i matchningen mot en jobbannons */
+  /* Röntgenlägets markeringar, samma i båda temana */
+  --xr-landmark: #3f5e50; --xr-heading: #3d6685; --xr-focus: #8a5a1e; --xr-image: #6b5b95; --xr-reader: #b4232f;
 
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -49,6 +53,8 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  --on-accent: #111;
+  --seg-partial: #d4a866;
   color-scheme: dark;
 }
 
@@ -123,6 +129,7 @@ kbd {
 .icon-btn:active, .icon-action:active:not(:disabled) { background: var(--line); }
 .icon-action[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
 .icon-action:disabled { opacity: 0.4; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ---------- Appskal ---------- */
 .app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.25s var(--ease); }
@@ -166,12 +173,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 /* Tvingade färger: den genomskinliga ramen blir synlig */
 @media (forced-colors: active) { .beta-badge { border-color: CanvasText; } }
-/* Smal mobil med en chatt igång: chattens titel behöver platsen. Märkningen finns kvar för skärmläsare. */
-@media (max-width: 600px) {
-  .app.has-messages .beta-badge {
-    position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
-}
 
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
@@ -216,6 +217,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .side-action { font-weight: 550; text-align: left; }
 .side-action:hover { background: var(--hover); }
 .side-action:active { background: var(--line); }
+a.side-action { text-decoration: none; }
+a.side-action[aria-current] { background: var(--hover); }
 .side-search { color: var(--muted); }
 .side-search:focus-within { background: var(--hover); }
 .side-search:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -254,7 +257,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .chat-item:hover .chat-delete, .chat-item:focus-within .chat-delete { opacity: 1; }
 .side-list .chat-delete:hover { background: var(--line); }
 .side-list .chat-delete:hover svg { color: var(--text); }
-@media (hover: none) { .side-list .chat-delete { opacity: 1; } }
 
 /* Profil + inställningar */
 .sidebar-bottom { position: relative; padding-top: 0.45rem; border-top: 1px solid var(--line); }
@@ -430,8 +432,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--text); color: var(--bg); transition: background-color 0.15s, transform 0.1s;
 }
-.send:hover:not(:disabled) { background: var(--accent); color: #fff; }
-[data-theme='dark'] .send:hover:not(:disabled) { color: #111; }
+.send:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
 .send:active:not(:disabled) { transform: scale(0.94); }
 .send:disabled { background: var(--hover); color: var(--muted); }
 .stop-icon { width: 11px; height: 11px; border-radius: 2px; background: currentColor; }
@@ -587,7 +588,6 @@ main { flex: 1; display: flex; flex-direction: column; }
   .preview-stage, .preview-modes { display: none; }
   .has-preview.is-site .gallery { display: grid; }
 }
-@media (prefers-reduced-motion: reduce) { .preview-start:hover .preview-cta { transform: none; } }
 @media (forced-colors: active) { .preview-cta { border: 1px solid ButtonText; } .preview-modes button[aria-pressed='true'] { border: 3px solid Highlight; } }
 .colors { display: grid; gap: 0.75rem; margin: 0.75rem 0; }
 .colors h4 { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; }
@@ -637,10 +637,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .toast:empty { visibility: hidden; }
 
 /* ---------- Inspirerat av Ragnar ---------- */
-/* Varm ockra – används för "delvis" i matchningen mot en jobbannons */
-:root { --seg-partial: #b07d3a; }
-[data-theme='dark'] { --seg-partial: #d4a866; }
-
 /* Tid och tokens per fråga */
 .msg-meta {
   display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: 0.75rem; color: var(--muted);
@@ -689,15 +685,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .evidence-link:hover:not(:disabled) { text-decoration-thickness: 2px; }
 
 /* ---------- Röntgenläge ---------- */
-:root { --xr-landmark: #3f5e50; --xr-heading: #3d6685; --xr-focus: #8a5a1e; --xr-image: #6b5b95; --xr-reader: #b4232f; }
 .xray-btn + .share-btn { margin-left: 0.35rem; }
 .palette-btn { margin-left: auto; }
 .palette-btn + .xray-btn { margin-left: 0.25rem; }
 .xray-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .xray { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
-/* Öppen mobilmeny: panelen och markeringarna göms så att de inte täcker menyn.
-   Sidan bakom är inert, så dess markeringar och tabbnummer stämmer inte medan menyn är öppen. */
-@media (max-width: 900px) { .app.menu-open :is(.xray, .xray-panel) { visibility: hidden; } }
 .xr { position: fixed; }
 .xr span {
   position: absolute; top: 0; left: 0; max-width: 260px; padding: 0.05rem 0.35rem; border-radius: 4px;
@@ -745,7 +737,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .xray-panel .xray-note { margin: 0.1rem 0.35rem 0.3rem; font-size: 0.8rem; }
 .reader-controls { display: flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.35rem; }
 .reader-play { flex: 1; justify-content: center; }
-.icon-btn:disabled { opacity: 0.4; cursor: default; }
 .xray-panel .reader-now {
   min-height: 2.6em; margin: 0.4rem 0.35rem 0.2rem; padding: 0.45rem 0.6rem; border-radius: var(--r-sm);
   background: var(--soft); color: var(--text); font-size: 0.84rem; line-height: 1.45;
@@ -814,12 +805,6 @@ button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
 }
 .agent-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--accent); }
 .agent-chip button:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
-a.side-action { text-decoration: none; }
-a.side-action[aria-current] { background: var(--hover); }
-@media (max-width: 600px) {
-  .agent-card { grid-template-columns: auto 1fr; }
-  .agent-card .btn-secondary { grid-column: 2; justify-self: start; }
-}
 
 /* ---------- Responsivt ---------- */
 @media (max-width: 1100px) {
@@ -847,18 +832,14 @@ a.side-action[aria-current] { background: var(--hover); }
   .menu-open .backdrop { opacity: 1; pointer-events: auto; }
   .canvas { width: 100%; }
   .to-bottom, .app.is-collapsed .to-bottom { left: 50%; }
-}
-
-@media (max-width: 600px) {
-  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
-  .welcome { padding-top: 1rem; }
-  .bubble, .msg-user .file-list { max-width: 90%; }
-  .canvas-body { padding: 1.25rem 1.1rem 3rem; }
+  /* Öppen meny: röntgenpanelen och markeringarna göms så att de inte täcker menyn.
+     Sidan bakom är inert, så dess markeringar och tabbnummer stämmer inte medan menyn är öppen. */
+  .app.menu-open :is(.xray, .xray-panel) { visibility: hidden; }
 }
 
 /* Hover bara på enheter med pekare */
 @media (hover: none) {
+  .side-list .chat-delete { opacity: 1; } /* raderaknappen syns utan hovring */
   .prompt-card:hover, .attachment:hover, .project-item:hover { box-shadow: none; }
 }
 
@@ -866,6 +847,7 @@ a.side-action[aria-current] { background: var(--hover); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .dots i { opacity: 0.6; }
+  .preview-start:hover .preview-cta { transform: none; }
 }
 
 /* ---------- Tooltip för ikonknappar (#93) ---------- */
@@ -915,10 +897,6 @@ a.side-action[aria-current] { background: var(--hover); }
 .palette-empty:not(:has(.sr-only)) { padding: 1.5rem 1rem; text-align: center; color: var(--muted); }
 .palette-help { display: flex; gap: 1rem; margin: 0; padding: 0.55rem 1rem; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
 .palette-help kbd + kbd { margin-left: 2px; }
-@media (max-width: 600px) {
-  .palette { margin-top: 1rem; }
-  .palette-help { display: none; }
-}
 @media (forced-colors: active) {
   .palette-option[aria-selected='true'] { outline: 2px solid Highlight; }
   .palette-search:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -945,8 +923,7 @@ a.side-action[aria-current] { background: var(--hover); }
 .tour-skip:hover { color: var(--text); }
 .tour-btn { border: 1px solid var(--line-strong); }
 .tour-btn:hover { background: var(--hover); }
-.tour-btn.is-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
-[data-theme='dark'] .tour-btn.is-primary { color: #111; }
+.tour-btn.is-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .tour-btn.is-primary:hover { filter: brightness(1.1); }
 [data-tour-target] { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Hålet runt målet: en ruta med målets rundade hörn och en skugga som dimmar resten (#145) */
@@ -965,14 +942,35 @@ a.side-action[aria-current] { background: var(--hover); }
 
 /* ---------- Mobil: luftigare appkänsla (#80) ---------- */
 .tabbar { display: none; }
+.intro-short { display: none; } /* den korta presentationen finns bara på mobil */
 @media (max-width: 600px) {
+  /* Smal mobil med en chatt igång: chattens titel behöver platsen. Märkningen finns kvar för skärmläsare. */
+  .app.has-messages .beta-badge {
+    position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  /* Agentkorten: knappen under texten */
+  .agent-card { grid-template-columns: auto 1fr; }
+  .agent-card .btn-secondary { grid-column: 2; justify-self: start; }
+  /* Toppradens knappar visar bara ikonen; namnet finns kvar för skärmläsare */
+  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
+  .welcome { padding-top: 1rem; }
+  .bubble, .msg-user .file-list { max-width: 90%; }
+  .canvas-body { padding: 1.25rem 1.1rem 3rem; }
+  /* Kommandopaletten nära toppen, utan tangentbordshjälpen */
+  .palette { margin-top: 1rem; }
+  .palette-help { display: none; }
+
   html { scroll-padding-top: calc(80px + env(safe-area-inset-top)); }
 
-  /* Runda, flytande knappar upptill i stället för en list */
-  /* Toppraden behåller den blurrade bakgrunden, så att text som scrollar under inte krockar med knapparna */
-  .topbar { height: calc(68px + env(safe-area-inset-top)); padding-inline: 0.9rem; gap: 0.5rem; pointer-events: none; }
-  /* Fast i stället för sticky: fokus på en knapp i toppraden rullar då inte sidan till toppen (#115) */
-  .topbar { position: fixed; inset: 0 0 auto; }
+  /* Runda, flytande knappar upptill i stället för en list. Toppraden är fast i stället för sticky:
+     fokus på en knapp i toppraden rullar då inte sidan till toppen (#115). Den täta bakgrunden
+     utan backdrop-filter gör att text som scrollar under inte krockar med knapparna, och oskärpan
+     är tung att rita om under scroll, särskilt i Safari (#132). Den glider undan med transform (se nedan). */
+  .topbar {
+    position: fixed; inset: 0 0 auto; height: calc(68px + env(safe-area-inset-top)); padding-inline: 0.9rem; gap: 0.5rem; pointer-events: none;
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 0.25s var(--ease);
+  }
   main { padding-top: calc(68px + env(safe-area-inset-top)); }
   .topbar > * { pointer-events: auto; }
   .topbar .icon-btn, .topbar .share-btn {
@@ -1005,16 +1003,17 @@ a.side-action[aria-current] { background: var(--hover); }
   .prompt-blurb { display: none; }
 
   /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
-     detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
-  /* Tät bakgrund utan backdrop-filter: oskärpan är tung att rita om under scroll, särskilt i Safari (#132) */
-  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 0.25s var(--ease); }
-  /* Bara transform: flyttar på grafikkortet utan ny layout i varje bildruta, så scrollningen inte hackar (#132) */
+     detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden.
+     Bara transform: flyttar på grafikkortet utan ny layout i varje bildruta, så scrollningen inte hackar (#132) */
   .composer-wrap { transition: transform 0.25s var(--ease); }
   [data-bars='hidden'] .topbar:not(:focus-within) { transform: translateY(-100%); }
   .app-main::before {
     content: ''; position: fixed; inset: 0 0 auto; z-index: 31; height: env(safe-area-inset-top);
     background: var(--bg); pointer-events: none;
   }
+
+  .intro-long { display: none; }
+  .intro-short { display: inline; }
 }
 /* Flikrad längst ner: bara på smal mobil som är tillräckligt hög. I låga, smala fönster
    (t.ex. 568×320) tar den för mycket av höjden, och inställningarna nås då via menyn (#96).
@@ -1057,13 +1056,6 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer textarea { max-height: 20dvh; }
 }
 
-
-/* Den korta presentationen finns bara på mobil */
-.intro-short { display: none; }
-@media (max-width: 600px) {
-  .intro-long { display: none; }
-  .intro-short { display: inline; }
-}
 
 /* ---------- Inställningar som blad nerifrån (mobil, #85) ---------- */
 .settings-sheet {
