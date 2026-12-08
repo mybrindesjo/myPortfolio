@@ -22,12 +22,14 @@ const range = (folder, from, to, ext = 'webp') =>
   Array.from({ length: to - from + 1 }, (_, i) => `${folder}/photo${from + i}.${ext}`)
 
 export const projects = [
-  // Examensarbetet och jobbet: bara text, inga skärmdumpar från Ragnar (#125). Jobbet visar
-  // Jordbruksverkets logotyp, så att det syns var jag har arbetat (#134)
+  // Examensarbetet och jobbet: bara text, inga skärmdumpar från Ragnar (#125). Examensarbetet
+  // visar Ragnars logotyp (Mys fil, #154) och jobbet Jordbruksverkets (#134)
   {
     slug: 'ai-for-alla',
     name: { sv: 'AI för alla', en: 'AI for everyone' },
     icon: 'graduation',
+    logo: 'Ragnar/logo.webp',
+    color: '#a7a274', // logotypens egen bakgrund
     type: { sv: 'Examensarbete · UX/UI och frontend', en: 'Degree project · UX/UI and frontend' },
     context: { sv: 'Examensarbete · Chas Academy och Jordbruksverket', en: 'Degree project · Chas Academy and the Swedish Board of Agriculture' },
     summary: {
