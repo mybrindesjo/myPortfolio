@@ -144,7 +144,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .backdrop { display: none; }
 
 .share-btn {
-  display: inline-flex; align-items: center; gap: 0.45rem; height: 36px; margin-left: auto; padding: 0 0.8rem;
+  display: inline-flex; align-items: center; gap: 0.45rem; height: 36px; padding: 0 0.8rem;
   border: 1px solid var(--line); border-radius: 999px; font-size: 0.88rem; font-weight: 550;
   transition: background-color 0.15s, border-color 0.15s;
 }
@@ -308,7 +308,6 @@ main { flex: 1; display: flex; flex-direction: column; }
   /* Vald färg som tjock kant (box-shadow försvinner i tvingade färger), fokus som ring utanför */
   .accent-opt:has(input:checked) .accent-dot { border: 3px solid Highlight; }
 }
-@media (prefers-reduced-motion: reduce) { .accent-dot { transition: none; } }
 
 /* ---------- Chatt ---------- */
 .chat {
@@ -427,7 +426,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .composer-bar .spacer { display: none; }
 .composer .plus-btn, .composer-bar .icon-action { width: 40px; height: 40px; flex: none; border-radius: 50%; }
 .composer.is-listening .icon-action[aria-pressed='true'] { background: #b4462f; color: #fff; }
-.spacer { flex: 1; }
 .send {
   display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--text); color: var(--bg); transition: background-color 0.15s, transform 0.1s;
@@ -786,8 +784,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* Klickbara källor har en diskret understrykning hela tiden (syns även utan hover, t.ex. på pekskärm) */
 a.source, button.source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 a.source:hover, button.source:hover:not(:disabled), .source:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
-button.source:disabled { text-decoration: none; }
-button.source:disabled { opacity: 0.6; cursor: default; }
+button.source:disabled { text-decoration: none; opacity: 0.6; cursor: default; }
 @media (forced-colors: active) {
   a.source, button.source { text-decoration-color: currentColor; }
   button.source:disabled { color: GrayText; }
@@ -853,7 +850,6 @@ a.side-action[aria-current] { background: var(--hover); }
 }
 
 @media (max-width: 600px) {
-  .share-btn { width: 36px; padding: 0; justify-content: center; border-color: transparent; }
   .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
@@ -984,12 +980,12 @@ a.side-action[aria-current] { background: var(--hover); }
     border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   }
   /* Vänsterställd titel (#109), även "Ny chatt" i tom chatt */
-  .chat-title { flex: 0 1 auto; text-align: left; }
+  .chat-title { text-align: left; }
   .topbar .palette-btn { margin-left: auto; } /* knapparna till höger, även när titeln är kort */
 
   /* Centrerad välkomst med loggan, frågorna som chips ovanför skrivfältet */
   .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0 0.75rem; text-align: center; }
-  .welcome-logo { display: block; margin: auto 0 1rem; }
+  .welcome-logo { margin: auto 0 1rem; }
   .welcome h1 { font-size: 1.55rem; }
   .welcome-intro { max-width: 34ch; margin: 0 0 auto; font-size: 0.95rem; }
   .beta-note { margin: 0 0 auto; }
@@ -1081,5 +1077,4 @@ a.side-action[aria-current] { background: var(--hover); }
 .settings-sheet-head h2 { margin: 0; font-size: 1.05rem; }
 .settings-sheet-body { display: grid; gap: 0.25rem; padding: 0.2rem 0.5rem calc(0.75rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { .settings-sheet[open] { animation: none; } }
 @media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; border-top-width: 3px; } }
