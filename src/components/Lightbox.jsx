@@ -28,7 +28,9 @@ export default function Lightbox({ images, index, onIndex }) {
       ref={dialogRef}
       className="lightbox"
       aria-label={current && (current.alt || t(`Bild ${index + 1} av ${images.length}`, `Image ${index + 1} of ${images.length}`))}
-      onClose={close}
+      // Esc hanteras här, direkt, i stället för via close-händelsen: den kommer asynkront och kunde
+      // stänga en bild som hunnit öppnas igen (snabbt Esc + Enter). Dialogen stängs sedan av effekten
+      onCancel={(e) => { e.preventDefault(); close() }}
       onClick={(e) => e.target === e.currentTarget && close()}
       onKeyDown={(e) => {
         // Alt+← är webbläsarens Bakåt – bara rena piltryck bläddrar

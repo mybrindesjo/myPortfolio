@@ -674,7 +674,10 @@ test('bilderna under svaren går att förstora och bläddra i', async ({ page })
   await page.getByRole('button', { name: 'Föregående' }).click()
   await expect(page.getByRole('dialog', { name: 'Bild 1 av 2' })).toBeVisible()
   await audit(page, 'förstorad bild')
-  // Esc stänger och fokus går tillbaka till bilden som öppnades
+  // Esc stänger och fokus går tillbaka till bilden som öppnades. Musen flyttas bort först: en
+  // tooltip under pekaren stängs annars av det första Esc-trycket (avsiktligt, #93)
+  await page.mouse.move(0, 0)
+  await expect(page.locator('.tooltip')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('.lightbox[open]')).toHaveCount(0)
   await expect(buttons.first()).toBeFocused()
