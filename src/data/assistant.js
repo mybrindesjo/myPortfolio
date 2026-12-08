@@ -95,7 +95,7 @@ export const topics = [
     // Stallbilden är en AI-illustration; fotot på mig är äkta och har därför alt-text (#146)
     images: [
       'Mood/stall.webp',
-      { src: 'Me/my.webp', alt: { sv: 'My tillsammans med en häst i en hage', en: 'My with a horse in a paddock' } },
+      { src: 'Me/my.webp', alt: { sv: 'Jag med en häst i en hage', en: 'Me with a horse in a paddock' } },
     ],
     followUps: ['principles', 'experience'],
   },

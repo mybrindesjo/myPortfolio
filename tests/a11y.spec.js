@@ -635,7 +635,7 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
     }
     if (horse) {
       const photo = images.nth(1)
-      await expect(photo).toHaveAttribute('alt', 'My tillsammans med en häst i en hage')
+      await expect(photo).toHaveAttribute('alt', 'Jag med en häst i en hage')
       await expect(page.locator('.mood-images').last()).toHaveAttribute('aria-label', 'Bilder')
     }
     for (const image of await images.all()) {

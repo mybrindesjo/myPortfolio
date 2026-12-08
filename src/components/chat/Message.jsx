@@ -19,7 +19,7 @@ function moodNote(t, ai, photos) {
   if (!ai) return t('Foton: äkta', 'Photos: real')
   return t(
     `${ai > 1 ? 'Illustrationerna är AI-genererade' : 'Illustrationen är AI-genererad'}, ${photos > 1 ? 'fotona är äkta' : 'fotot är äkta'}`,
-    `${ai > 1 ? 'The illustrations are AI-generated' : 'The illustration is AI-generated'}, ${photos > 1 ? 'the photos are real' : 'the photo is real'}`,
+    `${ai > 1 ? 'The illustrations are AI-generated' : 'The illustration is AI-generated'}; ${photos > 1 ? 'the photos are real' : 'the photo is real'}`,
   )
 }
 
