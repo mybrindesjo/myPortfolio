@@ -30,6 +30,19 @@ export default function Composer({ inputRef }) {
 
   useEffect(() => () => recRef.current?.abort(), [])
 
+  // Skrivfältets höjd som --composer-h, så att scroll-padding håller fokus ovanför det
+  // även när det växer med text eller bifogade filer (WCAG 2.4.11, #95)
+  const wrapRef = useRef(null)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const ro = new ResizeObserver(() => root.style.setProperty('--composer-h', `${Math.ceil(el.offsetHeight)}px`))
+    ro.observe(el)
+    // Utan skrivfält (t.ex. Agenter) behövs ingen plats för det
+    return () => { ro.disconnect(); root.style.setProperty('--composer-h', '0px') }
+  }, [])
+
   const send = () => {
     if (!canSend) return
     recRef.current?.stop()
@@ -70,7 +83,7 @@ export default function Composer({ inputRef }) {
   }
 
   return (
-    <div className="composer-wrap">
+    <div className="composer-wrap" ref={wrapRef}>
       <form
         aria-label={t('Skriv meddelande', 'Write a message')}
         className={`composer${listening ? ' is-listening' : ''}`}
