@@ -953,11 +953,13 @@ a.side-action[aria-current] { background: var(--hover); }
 [data-theme='dark'] .tour-btn.is-primary { color: #111; }
 .tour-btn.is-primary:hover { filter: brightness(1.1); }
 [data-tour-target] { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Hålet runt målet: en ruta med målets rundade hörn och en skugga som dimmar resten (#145) */
 .tour-spot {
-  position: fixed; inset: 0; z-index: 90; pointer-events: none; background: rgb(12 14 13 / 0.55);
-  transition: clip-path 0.6s var(--ease);
+  position: fixed; z-index: 90; pointer-events: none;
+  box-shadow: 0 0 0 max(200vw, 200vh) rgb(12 14 13 / 0.55);
+  transition: left 0.6s var(--ease), top 0.6s var(--ease), width 0.6s var(--ease), height 0.6s var(--ease), border-radius 0.6s var(--ease);
 }
-[data-theme='dark'] .tour-spot { background: rgb(0 0 0 / 0.65); }
+[data-theme='dark'] .tour-spot { box-shadow: 0 0 0 max(200vw, 200vh) rgb(0 0 0 / 0.65); }
 .settings-tour { width: 100%; margin-top: 0.25rem; padding-top: 0.25rem; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
 @media (forced-colors: active) {
   .tour, .tour-btn { border: 1px solid CanvasText; }

@@ -28,12 +28,13 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      # Installationen hänger ibland: tidsgräns och upp till tre försök (#142)
+      # Bara webbläsaren: GitHubs Ubuntu-maskiner har redan systembiblioteken, och apt-steget
+      # (--with-deps) hängde och låste dpkg för nya försök (#142, #152). Tidsgräns och tre försök
       - name: Installera Chromium
         timeout-minutes: 10
         run: |
           for i in 1 2 3; do
-            timeout 180 npx playwright install --with-deps chromium && exit 0
+            timeout 180 npx playwright install chromium && exit 0
             echo "Försök $i hängde eller misslyckades – försöker igen"
           done
           exit 1
