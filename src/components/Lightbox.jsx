@@ -11,7 +11,11 @@ export default function Lightbox({ images, index, onIndex }) {
   useEffect(() => {
     const d = dialogRef.current
     if (!d) return
-    if (index !== null && !d.open) d.showModal()
+    if (index !== null && !d.open) {
+      d.showModal()
+      // Fokus på Stäng: ett Esc stänger direkt, i stället för att först stänga en tooltip
+      d.querySelector('.lightbox-close')?.focus()
+    }
     if (index === null && d.open) d.close()
   }, [index])
 
@@ -27,7 +31,8 @@ export default function Lightbox({ images, index, onIndex }) {
       onClose={close}
       onClick={(e) => e.target === e.currentTarget && close()}
       onKeyDown={(e) => {
-        if (images.length < 2) return
+        // Alt+← är webbläsarens Bakåt – bara rena piltryck bläddrar
+        if (images.length < 2 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         if (e.key === 'ArrowRight') step(1)
         if (e.key === 'ArrowLeft') step(-1)
       }}
@@ -39,11 +44,15 @@ export default function Lightbox({ images, index, onIndex }) {
             {images.length > 1 && (
               <button className="pill-btn" onClick={() => step(-1)} aria-label={t('Föregående', 'Previous')} data-tip={t('Föregående', 'Previous')}>←</button>
             )}
-            <span>{index + 1} / {images.length}</span>
+            <span aria-hidden="true">{index + 1} / {images.length}</span>
+            {/* Läses upp när man bläddrar (WCAG 4.1.3) */}
+            <span className="sr-only" aria-live="polite">
+              {t(`Bild ${index + 1} av ${images.length}`, `Image ${index + 1} of ${images.length}`)}{current.alt ? `: ${current.alt}` : ''}
+            </span>
             {images.length > 1 && (
               <button className="pill-btn" onClick={() => step(1)} aria-label={t('Nästa', 'Next')} data-tip={t('Nästa', 'Next')}>→</button>
             )}
-            <button className="pill-btn" onClick={close}>{t('Stäng', 'Close')}</button>
+            <button className="pill-btn lightbox-close" onClick={close}>{t('Stäng', 'Close')}</button>
           </figcaption>
         </figure>
       )}

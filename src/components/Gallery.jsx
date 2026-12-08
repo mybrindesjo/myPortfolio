@@ -12,8 +12,8 @@ export default function Gallery({ images, alt }) {
     <>
       <div className={`gallery count-${Math.min(images.length, 4)}`}>
         {images.map((src, i) => (
-          <button key={src} className="gallery-item" onClick={() => setIndex(i)}>
-            <img src={img(src)} alt={label(i)} loading="lazy" />
+          <button key={src} className="gallery-item" onClick={() => setIndex(i)} aria-label={t(`Förstora: ${label(i)}`, `Enlarge: ${label(i)}`)}>
+            <img src={img(src)} alt="" loading="lazy" />
           </button>
         ))}
       </div>

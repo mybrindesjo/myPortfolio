@@ -627,9 +627,13 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
       }
       expect(Math.round(boxes[0].width / boxes[0].height * 10) / 10).toBe(1.5)
       if (await row.evaluate((el) => el.scrollWidth > el.clientWidth)) {
-        await row.focus()
-        // Pilen trycks om vid varje försök: under belastning kan första trycket hamna innan raden är redo
-        await expect.poll(async () => { await page.keyboard.press('ArrowRight'); return row.evaluate((el) => el.scrollLeft) }).toBeGreaterThan(0)
+        // Bilderna är knappar (#144): den sista rullas fram helt när den får fokus
+        const last = row.locator('.mood-open').last()
+        await last.focus()
+        await expect.poll(() => row.evaluate((el) => {
+          const r = el.getBoundingClientRect(); const x = el.querySelector('.mood-open:last-child').getBoundingClientRect()
+          return x.left >= r.left - 1 && x.right <= r.right + 1
+        })).toBe(true)
         await row.evaluate((el) => { el.scrollLeft = 0 })
       }
     }
@@ -674,6 +678,12 @@ test('bilderna under svaren går att förstora och bläddra i', async ({ page })
   await page.keyboard.press('Escape')
   await expect(page.locator('.lightbox[open]')).toHaveCount(0)
   await expect(buttons.first()).toBeFocused()
+  // Öppnad med tangentbordet: fokus på Stäng, och ett Esc stänger
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Stäng' })).toBeFocused()
+  await expect(page.locator('.lightbox [aria-live]')).toHaveText('Bild 1 av 2')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.lightbox[open]')).toHaveCount(0)
   // Ett äkta foto visas med sin beskrivning
   await ask(page, 'Vad har hästar med UX att göra?')
   await page.getByRole('button', { name: 'Förstora bild: Jag med en häst i en hage' }).click()

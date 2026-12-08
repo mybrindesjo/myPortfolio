@@ -472,6 +472,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* Varje bild är en knapp som förstorar den (#144) */
 .mood-open { display: block; width: 100%; padding: 0; border-radius: var(--r); cursor: zoom-in; transition: opacity 0.15s; }
 .mood-open:hover { opacity: 0.9; }
+/* Raden klipper allt utanför sig, så fokusringen ritas innanför bilden */
+.mood-open:focus-visible { outline-offset: -4px; }
 .mood-images.is-row {
   display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
   padding-bottom: 0.35rem; scrollbar-width: thin; border-radius: var(--r);
@@ -607,12 +609,14 @@ main { flex: 1; display: flex; flex-direction: column; }
   background: var(--surface); color: var(--text); overflow: hidden;
 }
 .lightbox::backdrop { background: rgb(0 0 0 / 0.75); }
+/* Utan dimning bakom (tvingade färger) behöver dialogen en egen kant */
+@media (forced-colors: active) { .lightbox { border: 2px solid CanvasText; } }
 .lightbox figure { margin: 0; display: flex; flex-direction: column; max-height: 94vh; }
 .lightbox img { max-height: calc(94vh - 64px); width: auto; margin-inline: auto; object-fit: contain; }
 .lightbox figcaption { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.75rem; }
 .pill-btn {
   display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 0.75rem;
-  border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; font-weight: 550;
+  border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.85rem; font-weight: 550;
 }
 .pill-btn:hover { background: var(--soft); }
 

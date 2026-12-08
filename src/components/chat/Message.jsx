@@ -106,11 +106,11 @@ function Message({ m, isLast, ref, onAsk }) {
                 <div className="mood">
                   {/* Stämningsbilder: AI-genererade miljöer utan information – dekorativa, därför alt="".
                       Äkta foton har alt-text (#146). Flera bilder ligger på en rad i samma storlek och går
-                      att scrolla i sidled (#136); raden kan fokuseras så att den också går att scrolla med
-                      piltangenterna. Varje bild är en knapp som förstorar den (#144) */}
+                      att scrolla i sidled (#136). Varje bild är en knapp som förstorar den (#144); en knapp
+                      som får fokus rullas fram helt, så raden går att bläddra i med Tab */}
                   <div
                     className={`mood-images${row ? ' is-row' : ''}`}
-                    {...(row && { role: 'group', tabIndex: 0, 'aria-label': t(photos ? 'Bilder' : 'Illustrationer', photos ? 'Images' : 'Illustrations') })}
+                    {...(row && { role: 'group', 'aria-label': t(photos ? 'Bilder' : 'Illustrationer', photos ? 'Images' : 'Illustrations') })}
                   >
                     {images.map(({ src, alt }, i) => (
                       <button
@@ -118,6 +118,7 @@ function Message({ m, isLast, ref, onAsk }) {
                         type="button"
                         className="mood-open"
                         onClick={() => setZoom(i)}
+                        onFocus={(e) => e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest' })}
                         aria-label={alt
                           ? t(`Förstora bild: ${t(alt)}`, `Enlarge image: ${t(alt)}`)
                           : t(row ? `Förstora bild ${i + 1} av ${images.length}` : 'Förstora bild', row ? `Enlarge image ${i + 1} of ${images.length}` : 'Enlarge image')}
