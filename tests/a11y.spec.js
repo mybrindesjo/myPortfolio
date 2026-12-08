@@ -1203,6 +1203,7 @@ test('temat kan följa systemet, även medan sidan är öppen', async ({ page, i
   // Följer när enheten byter tema medan sidan är öppen
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff')
   await audit(page, 'systemtema')
   // Valet finns kvar efter omladdning och ger rätt tema direkt
   await page.emulateMedia({ colorScheme: 'dark' })

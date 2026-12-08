@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="My Brindesjö – UX/UI-designer och frontendutvecklare med specialisering inom digital tillgänglighet (WCAG) och UX för AI." />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)" />
+    <!-- Verktygsfältets färg följer det tema som används; sätts i skriptet nedan och i settings.jsx -->
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -17,6 +17,7 @@
         var t = localStorage.getItem('theme');
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1a1a19' : '#ffffff';
         document.documentElement.dataset.accent = localStorage.getItem('accent') || 'moss';
       } catch (e) {}
     </script>
