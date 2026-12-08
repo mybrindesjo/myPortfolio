@@ -8,8 +8,10 @@ import { createPortal } from 'react-dom'
 // kompletterande förklaring (data-tip-extra), eller ingen tooltip alls.
 const GAP = 6
 const MARGIN = 8
-const HOVER_DELAY = 350
+const HOVER_DELAY = 150
 const LEAVE_DELAY = 120
+// Har en tooltip nyss visats visas nästa direkt, när man drar musen längs en rad knappar
+const WARM_MS = 600
 
 const tipTarget = (node) => node?.closest?.('[data-tip]')
 const hasVisibleLabel = (el) => [...el.querySelectorAll('.tip-label')].some((l) => l.offsetWidth > 1)
@@ -25,6 +27,7 @@ export default function Tooltip() {
   const shown = useRef(false)
   const timers = useRef({})
   const dismissed = useRef(null) // knappen vars tooltip stängdes med Esc, tills fokus flyttas
+  const lastShown = useRef(0) // när en tooltip senast syntes
 
   useEffect(() => {
     const clear = (name) => { clearTimeout(timers.current[name]); timers.current[name] = null }
@@ -51,7 +54,8 @@ export default function Tooltip() {
       if (!el || e.pointerType !== 'mouse') return
       clear('hide')
       clear('show')
-      timers.current.show = setTimeout(() => show(el, 'hover'), HOVER_DELAY)
+      const warm = shown.current || Date.now() - lastShown.current < WARM_MS
+      timers.current.show = setTimeout(() => show(el, 'hover'), warm ? 0 : HOVER_DELAY)
     }
     const onOut = (e) => {
       const from = e.target.closest?.('.tooltip') || tipTarget(e.target)
@@ -105,7 +109,7 @@ export default function Tooltip() {
     const check = () => (usable(tip.el) ? rerender((n) => n + 1) : setTip(null))
     const observer = new MutationObserver(check)
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tip', 'data-tip-extra', 'disabled'] })
-    return () => observer.disconnect()
+    return () => { observer.disconnect(); lastShown.current = Date.now() }
   }, [tip])
 
   // Under knappen, eller ovanför om det inte får plats; alltid inom fönstret.
