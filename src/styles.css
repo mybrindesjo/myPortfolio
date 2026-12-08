@@ -73,8 +73,9 @@
 
 /* ---------- Grund ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-/* scroll-padding-bottom: fokus ska inte hamna dolt bakom det klistriga skrivfältet (WCAG 2.4.11) */
-html { scroll-padding-top: calc(var(--topbar) + env(safe-area-inset-top) + 12px); scroll-padding-bottom: 11.5rem; -webkit-text-size-adjust: 100%; }
+/* scroll-padding-bottom: fokus ska inte hamna dolt bakom det klistriga skrivfältet (WCAG 2.4.11).
+   --composer-h mäts i Composer.jsx och följer skrivfältets höjd (#95) */
+html { scroll-padding-top: calc(var(--topbar) + env(safe-area-inset-top) + 12px); scroll-padding-bottom: calc(var(--composer-h, 11.5rem) + var(--tabbar, 0px) + 1rem); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: var(--font); font-size: 1rem; line-height: 1.6;
@@ -391,7 +392,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* Till senaste */
 .to-bottom {
-  position: fixed; bottom: 150px; left: calc(var(--sidebar) + (100% - var(--sidebar)) / 2); z-index: 25; transform: translateX(-50%);
+  /* ovanför skrivfältet oavsett hur högt det har vuxit (#95) */
+  position: fixed; bottom: calc(var(--composer-h, 140px) + var(--tabbar, 0px) + 0.75rem); left: calc(var(--sidebar) + (100% - var(--sidebar)) / 2); z-index: 25; transform: translateX(-50%);
   display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%;
   background: var(--surface); color: var(--text); box-shadow: var(--shadow); animation: rise 0.2s var(--ease) both;
 }
@@ -997,6 +999,8 @@ a.side-action[aria-current] { background: var(--hover); }
   }
   .app.bars-hidden .tabbar:not(:focus-within) { transform: translateY(100%); }
   .app.bars-hidden:not(:has(.tabbar:focus-within)) .composer-wrap { bottom: env(safe-area-inset-bottom); }
+  /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
+     vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
   .sidebar-bottom { display: none; } /* inställningarna finns under fliken Inställningar */
   .tab {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px;
@@ -1011,7 +1015,6 @@ a.side-action[aria-current] { background: var(--hover); }
 /* Kompakt skrivfält i en rad: på mobil och i låga fönster, t.ex. mobilen på tvären (#82).
    Flikraden finns bara på smal, hög mobil; i låga fönster skulle den ta för mycket av höjden. */
 @media (max-width: 600px), (max-height: 500px) {
-  html { scroll-padding-bottom: calc(var(--tabbar, 0px) + 7.5rem); }
   .kbd-hint { display: none; }
   /* Skrivfältet i en rad: bifoga till vänster, mikrofon och skicka till höger */
   .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
@@ -1019,7 +1022,8 @@ a.side-action[aria-current] { background: var(--hover); }
   .composer:has(.file-list) { border-radius: var(--r-lg); }
   .composer .file-list { order: -2; width: 100%; padding-inline: 0.4rem; }
   .composer-bar { display: contents; }
-  .composer textarea { flex: 1; width: auto; min-width: 0; padding: 0.45rem 0.35rem; }
+  /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
+  .composer textarea { flex: 1; width: auto; min-width: 0; max-height: 25dvh; padding: 0.45rem 0.35rem; }
   .composer-bar .spacer { display: none; }
   .composer-bar .icon-action, .send { width: 40px; height: 40px; flex: none; }
   .tokenbar { display: none; }
