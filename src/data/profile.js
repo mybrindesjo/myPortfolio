@@ -109,7 +109,7 @@ export const featured = {
   ],
   quote: {
     text: { sv: 'My kombinerar känsla för design med förmågan att faktiskt bygga.', en: 'My combines a feel for design with the ability to actually build.' },
-    by: { sv: 'Anna Miller, AI-strateg, Jordbruksverket', en: 'Anna Miller, AI strategist, Swedish Board of Agriculture' },
+    by: { sv: 'AI-strateg, Jordbruksverket', en: 'AI strategist, Swedish Board of Agriculture' },
   },
   tags: ['React', 'TypeScript', 'Figma', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
 }
