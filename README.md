@@ -51,9 +51,9 @@ src/
     Icon.jsx, Logo.jsx     ikoner (Lucide) och logotyp
     Choice, Table, CodeBlock, Gallery   små återanvändbara komponenter
     chat/                  delarna i chatten: Composer, Message, Actions, Sources,
-                           Welcome, Conversation, PrefsPanel, TokenBar, Bubble
+                           Welcome, Conversation, TokenBar, Bubble
   context/
-    chat.jsx               samtalet: frågor, svar, historik, agent och preferenser
+    chat.jsx               samtalet: frågor, svar, historik och agent
     settings.jsx           tema, språk, röntgenläge, tur – och t() för översättning
   data/
     assistant.js           frågorna (topics), nyckelord och svar
