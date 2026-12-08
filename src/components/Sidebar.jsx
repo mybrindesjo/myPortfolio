@@ -5,6 +5,7 @@ import { useChat } from '../context/chat.jsx'
 import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
+import ProjectMark from './ProjectMark.jsx'
 import SettingsFields from './SettingsFields.jsx'
 import { focusComposer, focusHeading, tabsQuery } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
@@ -47,7 +48,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
     .map((g) => ({ g, items: chats.filter((c) => groupOf(c.at) === g) }))
     .filter((x) => x.items.length)
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
-  const foundProjects = projects.filter((p) => match(p.name))
+  const foundProjects = projects.filter((p) => match(t(p.name)))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
 
   const done = () => { onClose(); focusComposer(50) }
@@ -152,10 +153,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
               {foundProjects.map((p) => (
                 <li key={p.slug}>
                   <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
-                    <span className="side-thumb" style={{ background: p.color }} aria-hidden="true">
-                      <img src={img(p.logo)} alt="" draggable={false} />
-                    </span>
-                    <span className="label">{p.name}</span>
+                    <ProjectMark project={p} className="side-thumb" size={14} />
+                    <span className="label">{t(p.name)}</span>
                   </Link>
                 </li>
               ))}

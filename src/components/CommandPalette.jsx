@@ -36,7 +36,7 @@ export default function CommandPalette({ open, onClose, sidebar }) {
       run: () => { goHome(); ask(t(tp.question), tp) },
     })),
     ...projects.map((p) => ({
-      id: `project-${p.slug}`, group: 'projects', icon: 'folder', label: p.name,
+      id: `project-${p.slug}`, group: 'projects', icon: 'folder', label: t(p.name),
       keywords: t('projekt', 'project'), focus: 'none',
       run: () => navigate(`/projekt/${p.slug}`),
     })),

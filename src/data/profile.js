@@ -19,7 +19,7 @@ export const profile = {
 }
 
 export const stats = [
-  { value: '1 800', label: { sv: 'medarbetare har tillgång till Ragnar', en: 'employees have access to Ragnar' } },
+  { value: { sv: 'Hela Jordbruksverket', en: 'The whole Swedish Board of Agriculture' }, label: { sv: 'har tillgång till Ragnar', en: 'has access to Ragnar' } },
   { value: 'WCAG', label: { sv: 'granskade, planerade och rättade jag själv', en: 'audited, planned and fixed by me' } },
   { value: 'VM 2023', label: { sv: 'med svenska sportkörningslandslaget', en: 'with the Swedish carriage driving team' } },
 ]

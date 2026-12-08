@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { img, useSettings } from '../context/settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 import { projects } from '../data/projects.js'
 import Gallery from './Gallery.jsx'
 import Palette from './Palette.jsx'
 import Preview from './Preview.jsx'
 import Icon from './Icon.jsx'
+import ProjectMark from './ProjectMark.jsx'
 import { focusComposer } from '../lib/dom.js'
 import { useEscape } from '../hooks/useEscape.js'
 
@@ -51,12 +52,10 @@ export default function ProjectPanel({ slug }) {
         ) : (
           <>
             <div className="case-head">
-              <div className="case-cover" style={{ background: project.color }}>
-                <img src={img(project.logo)} alt={`${project.name} logo`} />
-              </div>
+              <ProjectMark project={project} className="case-cover" size={30} />
               <div>
                 <p className="overline">{t(project.type)}</p>
-                <h2 id="canvas-title" ref={headingRef} tabIndex={-1}>{project.name}</h2>
+                <h2 id="canvas-title" ref={headingRef} tabIndex={-1}>{t(project.name)}</h2>
                 {project.context && <p className="case-context">{t(project.context)}</p>}
               </div>
             </div>
@@ -73,11 +72,11 @@ export default function ProjectPanel({ slug }) {
                 {s.links && !s.preview && <LinkRow links={s.links} />}
                 <Palette groups={s.palette} />
                 {s.preview && (
-                  <Preview preview={s.preview} name={project.name} poster={s.images?.[0]}>
+                  <Preview preview={s.preview} name={t(project.name)} poster={s.images?.[0]}>
                     {s.links && <LinkRow links={s.links} />}
                   </Preview>
                 )}
-                {s.images?.length > 0 && <Gallery images={s.images} alt={`${project.name}: ${t(s.title)}`} />}
+                {s.images?.length > 0 && <Gallery images={s.images} alt={`${t(project.name)}: ${t(s.title)}`} />}
               </section>
             ))}
 
@@ -109,12 +108,10 @@ function ProjectNav({ index }) {
     <nav className="next-project" aria-label={t('Nästa projekt', 'Next project')}>
       {/* draggable={false}: annars avbryter Chrome klicket om musen rör sig några pixlar */}
       <Link to={`/projekt/${next.slug}`} className="card project-item" draggable={false}>
-        <span className="project-thumb" style={{ background: next.color }} aria-hidden="true">
-          <img src={img(next.logo)} alt="" draggable={false} />
-        </span>
+        <ProjectMark project={next} className="project-thumb" size={24} />
         <span className="project-info">
           <span className="muted small">{t('Nästa projekt', 'Next project')}</span>
-          <span className="card-title">{next.name}</span>
+          <span className="card-title">{t(next.name)}</span>
         </span>
         <span className="go" aria-hidden="true"><Icon name="arrowRight" size={16} /></span>
       </Link>

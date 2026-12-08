@@ -1,6 +1,6 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
-  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, Info, Leaf, Mail, MessageCircle, Mic,
+  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, GraduationCap, Info, Leaf, Mail, MessageCircle, Mic,
   Minus, Monitor, Moon, Palette, PanelLeft, Paperclip, Pause, PenLine, Play, Plus, RotateCw, ScanLine, Search, Send, Settings,
   Share, SkipBack, Smartphone, SkipForward, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
   Volume2, X,
@@ -14,6 +14,7 @@ const icons = {
   star: Sparkle,
   access: Accessibility,
   folder: Folder,
+  graduation: GraduationCap,
   briefcase: BriefcaseBusiness,
   code: Code,
   leaf: Leaf,

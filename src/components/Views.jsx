@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
+import ProjectMark from './ProjectMark.jsx'
 import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { sampleAd } from '../data/match.js'
@@ -31,7 +32,7 @@ function ProfileView() {
       </ul>
       <h3>{t('I siffror', 'In numbers')}</h3>
       <ul>
-        {stats.map((s, i) => <li key={i}><strong>{s.value}</strong> – {t(s.label)}</li>)}
+        {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
       </ul>
     </>
   )
@@ -68,6 +69,11 @@ function Case() {
         <p>”{t(featured.quote.text)}”</p>
         <footer>— {t(featured.quote.by)}</footer>
       </blockquote>
+      {/* Hela caset finns som två projekt (#125) */}
+      <div className="link-row">
+        <Link to="/projekt/ai-for-alla" className="pill-link">{t('Läs om mitt examensarbete', 'Read about my degree project')}</Link>
+        <Link to="/projekt/ai-labbet" className="pill-link">{t('Läs om mitt arbete på AI-labbet', 'Read about my work at the AI lab')}</Link>
+      </div>
     </>
   )
 }
@@ -91,11 +97,9 @@ function Projects() {
       {projects.map((p) => (
         <li key={p.slug}>
           <Link to={`/projekt/${p.slug}`} className="attachment" draggable={false}>
-            <span className="attachment-thumb" style={{ background: p.color }} aria-hidden="true">
-              <img src={img(p.logo)} alt="" loading="lazy" draggable={false} />
-            </span>
+            <ProjectMark project={p} className="attachment-thumb" size={22} lazy />
             <span className="attachment-info">
-              <span className="attachment-name">{p.name}</span>
+              <span className="attachment-name">{t(p.name)}</span>
               <span className="attachment-meta">{t(p.type)}</span>
               {p.context && <span className="attachment-meta attachment-context">{t(p.context)}</span>}
             </span>
@@ -190,7 +194,7 @@ function EvidenceLink({ link }) {
   const { ask, busy } = useChat()
   if (link.project) {
     const p = projects.find((x) => x.slug === link.project)
-    return <Link to={`/projekt/${p.slug}`} className="evidence-link">{p.name}</Link>
+    return <Link to={`/projekt/${p.slug}`} className="evidence-link">{t(p.name)}</Link>
   }
   const tp = topicById[link.topic]
   return (
