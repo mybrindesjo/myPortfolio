@@ -29,7 +29,7 @@ export const projects = [
     name: { sv: 'AI för alla', en: 'AI for everyone' },
     icon: 'graduation',
     type: { sv: 'Examensarbete · UX/UI och frontend', en: 'Degree project · UX/UI and frontend' },
-    context: { sv: 'Examensarbete · Chas Academy', en: 'Degree project · Chas Academy' },
+    context: { sv: 'Examensarbete · Chas Academy och Jordbruksverket', en: 'Degree project · Chas Academy and Swedish Board of Agriculture' },
     summary: {
       sv: 'Mitt examensarbete om hur gränssnittet i en intern AI-assistent kan göra AI begriplig och trygg.',
       en: 'My degree project on how the interface of an internal AI assistant can make AI understandable and safe.',
