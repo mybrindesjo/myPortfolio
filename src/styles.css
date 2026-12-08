@@ -986,9 +986,11 @@ a.side-action[aria-current] { background: var(--hover); }
 
   /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
      detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
-  .topbar { transition: transform 0.25s var(--ease); }
-  .composer-wrap { transition: bottom 0.25s var(--ease); }
-  .app.bars-hidden .topbar:not(:focus-within) { transform: translateY(-100%); }
+  /* Tät bakgrund utan backdrop-filter: oskärpan är tung att rita om under scroll, särskilt i Safari (#132) */
+  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 0.25s var(--ease); }
+  /* Bara transform: flyttar på grafikkortet utan ny layout i varje bildruta, så scrollningen inte hackar (#132) */
+  .composer-wrap { transition: transform 0.25s var(--ease); }
+  [data-bars='hidden'] .topbar:not(:focus-within) { transform: translateY(-100%); }
   .app-main::before {
     content: ''; position: fixed; inset: 0 0 auto; z-index: 31; height: env(safe-area-inset-top);
     background: var(--bg); pointer-events: none;
@@ -1005,8 +1007,8 @@ a.side-action[aria-current] { background: var(--hover); }
     padding: 0.3rem 0.75rem env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--bg);
     transition: transform 0.25s var(--ease);
   }
-  .app.bars-hidden .tabbar:not(:focus-within) { transform: translateY(100%); }
-  .app.bars-hidden:not(:has(.tabbar:focus-within)) .composer-wrap { bottom: env(safe-area-inset-bottom); }
+  [data-bars='hidden'] .tabbar:not(:focus-within) { transform: translateY(100%); }
+  [data-bars='hidden'] .app:not(:has(.tabbar:focus-within)) .composer-wrap { transform: translateY(calc(var(--tabbar) - env(safe-area-inset-bottom))); }
   /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
      vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
   .sidebar-bottom { display: none; } /* inställningarna finns under fliken Inställningar */

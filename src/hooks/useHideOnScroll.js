@@ -1,35 +1,46 @@
-import { useEffect, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useRef } from 'react'
 
-// Sant när man scrollar nedåt, falskt när man scrollar uppåt eller är högst upp (#115).
-// Används för att låta toppraden och flikraden glida undan på mobil.
-// Små rörelser och studsen förbi sidans slut i Safari ignoreras.
+// Låter toppraden och flikraden glida undan när man scrollar nedåt och komma tillbaka
+// uppåt eller högst upp på sidan (#115). Små rörelser och studsen förbi sidans slut i
+// Safari ignoreras.
+// Läget sätts som data-bars="hidden" på <html> direkt, utan React-tillstånd: annars
+// renderas hela layouten om mitt i scrollningen, vilket kan få den att hacka (#132).
 export function useHideOnScroll(disabled = false, { top = 80, step = 8 } = {}) {
-  const [hidden, setHidden] = useState(false)
+  const off = useRef(disabled)
 
   useEffect(() => {
+    const root = document.documentElement
+    const set = (hidden) => {
+      if (hidden && !off.current) root.dataset.bars = 'hidden'
+      else delete root.dataset.bars
+    }
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
-      const end = document.documentElement.scrollHeight - window.innerHeight
-      if (y <= top) { setHidden(false); last = y; return }
+      const end = root.scrollHeight - window.innerHeight
+      if (y <= top) { set(false); last = y; return }
       if (y > end) return
       const delta = y - last
       if (Math.abs(delta) < step) return
-      setHidden(delta > 0)
+      set(delta > 0)
       last = y
     }
     // Fokus in i en dold rad: visa den direkt, innan webbläsaren rullar fram den, så att sidan inte hoppar
     const onFocus = (e) => {
-      if (e.target.closest?.('.topbar, .tabbar')) flushSync(() => setHidden(false))
+      if (e.target.closest?.('.topbar, .tabbar')) set(false)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('focusin', onFocus)
     return () => {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('focusin', onFocus)
+      delete root.dataset.bars
     }
   }, [top, step])
 
-  return hidden && !disabled
+  // Meny, palett eller tur öppen: raderna syns alltid
+  useEffect(() => {
+    off.current = disabled
+    if (disabled) delete document.documentElement.dataset.bars
+  }, [disabled])
 }
