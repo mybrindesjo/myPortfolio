@@ -14,7 +14,7 @@ import { useGoHome } from '../hooks/useGoHome.js'
 // det aktiva alternativet (aria-activedescendant), Enter kör, Esc stänger.
 // <dialog> med showModal() gör resten av sidan inaktiv och fångar fokus.
 export default function CommandPalette({ open, onClose, sidebar }) {
-  const { t, theme, accent, setAccent, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
+  const { t, theme, themeChoice, setTheme, accent, setAccent, lang, toggleTheme, toggleLang, xray, setXray, sendKey, setSendKey, setTour } = useSettings()
   const { ask, busy, newChat, agent, setAgent, prefs, togglePref } = useChat()
   const navigate = useNavigate()
   const goHome = useGoHome()
@@ -53,6 +53,8 @@ export default function CommandPalette({ open, onClose, sidebar }) {
     { id: 'page-tour', group: 'pages', icon: 'help', label: t('Visa introduktionen', 'Show introduction'), keywords: 'tur guide introduktion intro tour hjälp help', focus: 'none', run: () => { goHome(); setTimeout(() => setTour(true), 60) } },
     { id: 'page-sidebar', group: 'pages', icon: 'panel', label: sidebar.collapsed ? t('Visa sidopanelen', 'Show sidebar') : t('Dölj sidopanelen', 'Hide sidebar'), keywords: 'sidopanel sidebar meny menu', focus: 'none', run: sidebar.toggle, desktopOnly: true },
     { id: 'set-theme', group: 'settings', icon: theme === 'light' ? 'moon' : 'sun', label: theme === 'light' ? t('Byt till mörkt tema', 'Switch to dark theme') : t('Byt till ljust tema', 'Switch to light theme'), keywords: 'tema theme mörkt ljust dark light', focus: 'return', run: toggleTheme },
+    // Följ enhetens tema (#108); syns bara när ett eget tema är valt
+    ...(themeChoice === 'system' ? [] : [{ id: 'set-theme-system', group: 'settings', icon: 'monitor', label: t('Följ systemets tema', 'Follow system theme'), keywords: 'tema theme system enhet device automatiskt automatic', focus: 'return', run: () => setTheme('system') }]),
     ...accents.map((a) => ({
       id: `accent-${a.id}`, group: 'settings', icon: 'palette',
       label: `${t('Accentfärg', 'Accent colour')}: ${t(a.name)}`,

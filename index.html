@@ -11,10 +11,11 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>My Brindesjö – UX/UI-designer & frontendutvecklare</title>
     <script>
-      // Sätt tema innan sidan ritas så att den inte blinkar vid mörkt läge
+      // Sätt tema innan sidan ritas så att den inte blinkar vid mörkt läge.
+      // Sparat val: light, dark eller system (följer enheten, #108)
       try {
-        var t = localStorage.getItem('theme') ||
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
         document.documentElement.dataset.accent = localStorage.getItem('accent') || 'moss';
       } catch (e) {}

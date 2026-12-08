@@ -123,7 +123,7 @@ test('Tabb från profilknappen leder in i inställningsmenyn i visuell ordning',
   await expect(page.locator('#settings')).toBeVisible()
   // En radiogrupp är ett tabbstopp (det valda alternativet), sedan nästa grupp
   const order = [
-    page.getByRole('radio', { name: 'Ljust' }),
+    page.getByRole('radio', { name: 'System' }), // det valda temat från början (#108)
     page.getByRole('radio', { name: 'Mossgrön' }),
     page.getByRole('radio', { name: 'Svenska' }),
     page.getByRole('radio', { name: 'Enter', exact: true }),
@@ -265,7 +265,8 @@ test.describe('mobilens startsida (#80)', () => {
     await tab.click()
     const sheet = page.getByRole('dialog', { name: 'Inställningar' })
     await expect(sheet).toBeVisible()
-    await expect(sheet.getByRole('radio', { name: 'Ljust' })).toBeFocused()
+    // Fokus på det valda temat, som från början är System (#108)
+    await expect(sheet.getByRole('radio', { name: 'System' })).toBeFocused()
     await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/)
     await audit(page, 'inställningsbladet')
     // Ett Esc stänger och lämnar fokus på fliken (#83)
@@ -1176,4 +1177,35 @@ test('raderna ligger kvar under den guidade turen', async ({ page, isMobile }) =
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForTimeout(300)
   await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+})
+
+test('temat kan följa systemet, även medan sidan är öppen', async ({ page, isMobile }) => {
+  // Valet System följer enhetens inställning live och sparas (#108)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  // Öppna inställningarna: fliken på mobil, profilknappen på desktop
+  if (isMobile) await page.locator('.tabbar').getByText('Inställningar').click()
+  else await page.locator('.profile-btn').click()
+  const system = page.getByRole('radio', { name: 'System' })
+  await expect(system).toBeChecked()
+  // Eget val går före systemet
+  await page.locator('label.choice', { hasText: 'Ljust' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light')
+  // Piltangenten flyttar mellan valen
+  await page.getByRole('radio', { name: 'Ljust' }).focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(system).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('system')
+  // Följer när enheten byter tema medan sidan är öppen
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await audit(page, 'systemtema')
+  // Valet finns kvar efter omladdning och ger rätt tema direkt
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
