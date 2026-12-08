@@ -604,14 +604,16 @@ test('berättelsen från stallet nås från presentationen', async ({ page }) =>
 
 test('stämningsbilder visas under svaren som dekorativa och märkta som AI', async ({ page }) => {
   for (const [question, count] of [
-    ['Vad har hästar med UX att göra?', 1], ['Hur arbetar du med tillgänglighet?', 2], ['Vad är UX för AI?', 2],
+    ['Vad har hästar med UX att göra?', 2], ['Hur arbetar du med tillgänglighet?', 2], ['Vad är UX för AI?', 2],
     ['Vad har du gjort på Jordbruksverket?', 1], ['Vilka tekniker kan du?', 2], ['Var har du jobbat och studerat?', 1],
     ['Matcha mot en jobbannons', 1], ['Hur är sidan byggd?', 1],
   ]) {
     await ask(page, question)
     const images = page.locator('.mood-images').last().locator('img')
     await expect(images).toHaveCount(count)
-    await expect(page.locator('.mood').last()).toContainText('Illustrationer: AI-genererade')
+    // Hästsvaret har ett äkta foto bredvid illustrationen, och märkningen håller isär dem (#146)
+    const horse = question.startsWith('Vad har hästar')
+    await expect(page.locator('.mood').last()).toContainText(horse ? 'Illustrationen är AI-genererad, fotot är äkta' : 'Illustrationer: AI-genererade')
     if (count > 1) {
       // Flera bilder: samma storlek, på samma rad, och raden går att scrolla i sidled med tangentbordet (#136)
       const row = page.locator('.mood-images').last()
@@ -626,12 +628,18 @@ test('stämningsbilder visas under svaren som dekorativa och märkta som AI', as
       expect(Math.round(boxes[0].width / boxes[0].height * 10) / 10).toBe(1.5)
       if (await row.evaluate((el) => el.scrollWidth > el.clientWidth)) {
         await row.focus()
-        await page.keyboard.press('ArrowRight')
-        await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+        // Pilen trycks om vid varje försök: under belastning kan första trycket hamna innan raden är redo
+        await expect.poll(async () => { await page.keyboard.press('ArrowRight'); return row.evaluate((el) => el.scrollLeft) }).toBeGreaterThan(0)
         await row.evaluate((el) => { el.scrollLeft = 0 })
       }
     }
+    if (horse) {
+      const photo = images.nth(1)
+      await expect(photo).toHaveAttribute('alt', 'Jag med en häst i en hage')
+      await expect(page.locator('.mood-images').last()).toHaveAttribute('aria-label', 'Bilder')
+    }
     for (const image of await images.all()) {
+      if (await image.getAttribute('alt')) continue // fotot: kontrolleras ovan
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', '')
       await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0)

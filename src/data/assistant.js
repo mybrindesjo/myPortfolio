@@ -92,7 +92,11 @@ export const topics = [
       en: 'More than you’d think! I have been around horses since I was eight. I have worked in several stables and interned at the Royal Stables. As an apprentice groom with the Swedish carriage driving team, at international competitions and the 2023 World Championships, I prepared horses, equipment and carriages for transport and competition. Horses have taught me four things I use in my UX work – whether it’s a horse before the start or an interface before launch.',
     },
     view: 'story',
-    images: ['Mood/stall.webp'],
+    // Stallbilden är en AI-illustration; fotot på mig är äkta och har därför alt-text (#146)
+    images: [
+      'Mood/stall.webp',
+      { src: 'Me/my.webp', alt: { sv: 'Jag med en häst i en hage', en: 'Me with a horse in a paddock' } },
+    ],
     followUps: ['principles', 'experience'],
   },
   {

@@ -4,7 +4,7 @@ import ProjectMark from './ProjectMark.jsx'
 import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import { sampleAd } from '../data/match.js'
-import { img, useSettings } from '../context/settings.jsx'
+import { useSettings } from '../context/settings.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
 } from '../data/profile.js'
@@ -150,9 +150,6 @@ function Story() {
   const { t } = useSettings()
   return (
     <>
-      <figure className="inline-figure">
-        <img src={img('Me/my.webp')} alt={t('My tillsammans med en häst i en hage', 'My with a horse in a paddock')} loading="lazy" />
-      </figure>
       <h3>{t('Från stallet till skärmen', 'From the stables to the screen')}</h3>
       {/* role="list": WebKit tar bort listrollen när list-style är none */}
       <ul className="lessons" role="list">
