@@ -25,13 +25,14 @@ export default function SettingsSheet({ open, onClose }) {
   }, [open])
 
   // Stängd på något sätt (Esc, Stäng, klick bredvid): fokus tillbaka till fliken.
-  // Syns inte fliken längre (fönstret har blivit brett) går fokus till profilknappen eller sidan.
+  // Syns inte fliken längre (fönstret har blivit brett eller lågt) går fokus till profilknappen,
+  // menyknappen (inställningarna ligger då i menyn, #96) eller sidan.
   const onDialogClose = () => {
     onClose()
     setTimeout(() => {
-      const back = returnTo.current
-      if (back?.isConnected && back.offsetParent) back.focus()
-      else (document.querySelector('.profile-btn')?.offsetParent ? document.querySelector('.profile-btn') : document.getElementById('main'))?.focus()
+      const shown = (el) => el?.isConnected && el.checkVisibility?.({ visibilityProperty: true })
+      const target = [returnTo.current, document.querySelector('.profile-btn'), document.querySelector('[data-tour="menu"]')].find(shown)
+      ;(target || document.getElementById('main'))?.focus()
     }, 0)
   }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
@@ -6,7 +6,7 @@ import { projects } from '../data/projects.js'
 import { topics } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import SettingsFields from './SettingsFields.jsx'
-import { focusComposer, focusHeading } from '../lib/dom.js'
+import { focusComposer, focusHeading, tabsQuery } from '../lib/dom.js'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { useGoHome } from '../hooks/useGoHome.js'
 
@@ -191,6 +191,28 @@ function ProfileMenu({ onClose }) {
     setOpen(false)
     if (how === 'escape') ref.current?.querySelector('.profile-btn')?.focus()
   }, { capture: true, blur: true })
+
+  // Får fönstret flikraden (t.ex. när mobilen vrids upprätt) döljs profilen i menyn:
+  // stäng då inställningarna och flytta fokus till fliken Inställningar, eller till menyns
+  // stängknapp om menyn är öppen (sidan bakom är då inert) (#96)
+  useEffect(() => {
+    const mq = matchMedia(tabsQuery)
+    const onChange = () => {
+      if (!mq.matches) return
+      // Fokus i profilen, eller redan tappat till body när profilen doldes
+      const el = document.activeElement
+      const hadFocus = ref.current?.contains(el) || !el || el === document.body
+      setOpen(false)
+      if (!hadFocus) return
+      setTimeout(() => {
+        const tab = document.querySelector('.tab-settings')
+        tab?.focus()
+        if (document.activeElement !== tab) document.querySelector('#sidebar .mobile-only')?.focus()
+      }, 0)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   return (
     <div className="sidebar-bottom" ref={ref}>

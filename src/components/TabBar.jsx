@@ -5,17 +5,18 @@ import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
 import Icon from './Icon.jsx'
 import SettingsSheet from './SettingsSheet.jsx'
+import { tabsQuery } from '../lib/dom.js'
 
-// Flikrad längst ner på mobil, där tummen når den. Visas bara i smala fönster (styles.css).
+// Flikrad längst ner på mobil, där tummen når den. Visas bara i smala, höga fönster (styles.css, #96).
 export default function TabBar() {
   const { t } = useSettings()
   const { ask } = useChat()
   const navigate = useNavigate()
   const [settings, setSettings] = useState(false)
 
-  // Flikraden finns bara upp till 600 px – blir fönstret bredare stängs bladet
+  // Flikraden finns bara i smala, höga fönster – försvinner den stängs bladet
   useEffect(() => {
-    const mq = matchMedia('(max-width: 600px)')
+    const mq = matchMedia(tabsQuery)
     const onChange = () => { if (!mq.matches) setSettings(false) }
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)

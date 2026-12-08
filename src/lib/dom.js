@@ -18,6 +18,10 @@ export function focusHeading(delay) {
 }
 
 // Samma brytpunkt som mobilläget i styles.css
+// Flikraden visas bara i smala fönster som är tillräckligt höga (samma fråga som i styles.css, #96)
+export const tabsQuery = '(max-width: 600px) and (min-height: 501px)'
+export const hasTabs = () => typeof window !== 'undefined' && window.matchMedia(tabsQuery).matches
+
 export const isMobile = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches
 
 // Kopiera text till urklipp. Ger false om urklipp inte är tillgängligt.
