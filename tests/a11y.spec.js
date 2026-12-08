@@ -752,8 +752,8 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   }
 })
 
-test('examensarbetet och arbetet på AI-labbet finns som projekt, utan varumärke', async ({ page }) => {
-  // Bara text och en neutral ikon: inga skärmdumpar eller logotyper från Jordbruksverket eller Ragnar (#125)
+test('examensarbetet och arbetet på AI-labbet finns som projekt, utan skärmdumpar', async ({ page }) => {
+  // Bara text: inga skärmdumpar från Ragnar (#125). Jobbet har Jordbruksverkets logotyp (#134)
   await ask(page, 'Vad har du gjort på Jordbruksverket?')
   await page.getByRole('link', { name: 'Läs om mitt examensarbete' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
@@ -764,7 +764,8 @@ test('examensarbetet och arbetet på AI-labbet finns som projekt, utan varumärk
   await audit(page, 'examensarbetet som projekt')
   await page.goto('/#/projekt/ai-labbet')
   await expect(page.locator('#canvas-title')).toHaveText('Jordbruksverkets AI-labb')
-  await expect(page.locator('.case-head img, .case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-section img')).toHaveCount(0)
+  await expect(page.locator('.case-cover img')).toHaveAttribute('src', /jordbruksverket\.webp$/)
   await audit(page, 'AI-labbet som projekt')
   // Namnen följer språket, även i sidopanelens lista
   await page.evaluate(() => localStorage.setItem('language', 'en'))
