@@ -1195,6 +1195,46 @@ test('raderna ligger kvar under den guidade turen', async ({ page, isMobile }) =
   await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
 })
 
+test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', async ({ page, isMobile }) => {
+  // 568×320 (mobilen på tvären): flikraden tar inte höjd, och inställningarna finns i menyn (#96)
+  test.skip(!isMobile, 'Bara på mobil')
+  await page.setViewportSize({ width: 568, height: 320 })
+  await ask(page, 'Vem är du?')
+  await expect(page.locator('.tabbar')).toBeHidden()
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).paddingBottom)).toBe('0px')
+  const composer = await page.locator('.composer-wrap').boundingBox()
+  expect(composer.y + composer.height).toBeGreaterThan(320 - 8)
+  // Toppraden glider undan när svaret scrollar fram; en liten scroll uppåt tar tillbaka den
+  const scroll = (fromEnd) => page.evaluate((d) => new Promise((done) => {
+    const y = document.documentElement.scrollHeight - innerHeight - d
+    if (Math.abs(scrollY - y) < 1) return done()
+    addEventListener('scroll', () => requestAnimationFrame(() => done()), { once: true })
+    scrollTo(0, y)
+  }), fromEnd)
+  await scroll(0)
+  await scroll(30)
+  await expect(page.locator('.app')).not.toHaveClass(/bars-hidden/)
+  await page.getByRole('button', { name: 'Öppna meny' }).click()
+  const profile = page.locator('.profile-btn')
+  await expect(profile).toBeVisible()
+  await profile.click()
+  await expect(page.locator('#settings')).toBeVisible()
+  await audit(page, 'inställningar i menyn, lågt fönster')
+  // Vrids mobilen upprätt stängs inställningarna i menyn; menyn är kvar, så fokus går till dess stängknapp
+  await page.locator('#settings input:checked').first().focus()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.tabbar')).toBeVisible()
+  await expect(page.locator('#settings')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Stäng meny' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  // Och tvärtom: bladet från fliken stängs när fönstret blir lågt, utan att fokus tappas
+  await page.locator('.tab-settings').click()
+  await expect(page.getByRole('dialog', { name: 'Inställningar' })).toBeVisible()
+  await page.setViewportSize({ width: 568, height: 320 })
+  await expect(page.getByRole('dialog', { name: 'Inställningar' })).toBeHidden()
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY')
+})
+
 test('temat kan följa systemet, även medan sidan är öppen', async ({ page, isMobile }) => {
   // Valet System följer enhetens inställning live och sparas (#108)
   await page.emulateMedia({ colorScheme: 'dark' })

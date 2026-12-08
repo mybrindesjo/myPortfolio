@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useSettings } from '../context/settings.jsx'
 import { useChat } from '../context/chat.jsx'
-import { focusComposer, focusHeading, isMobile } from '../lib/dom.js'
+import { focusComposer, focusHeading, hasTabs, isMobile } from '../lib/dom.js'
 
 // Guidad tur i tre steg för nya besökare: skrivfältet, agenterna och röntgenläget.
 // "Visa och vägled": en modal dialog bredvid det den beskriver. Resten av sidan dimmas
@@ -19,9 +19,6 @@ const visible = (el) => {
 
 // Turens mål märks med data-tour="…" i stället för att hittas via CSS-klasser
 const tourTarget = (name) => `[data-tour="${name}"]`
-
-// Flikraden finns bara på smala mobiler (samma brytpunkt som i styles.css)
-const hasTabs = () => window.matchMedia('(max-width: 600px)').matches
 
 // Var agenterna nås just nu: i flikraden, i sidopanelen, via knappen som visar den eller via menyn
 const agentsTarget = () => {

@@ -938,7 +938,6 @@ a.side-action[aria-current] { background: var(--hover); }
 /* ---------- Mobil: luftigare appkänsla (#80) ---------- */
 .tabbar { display: none; }
 @media (max-width: 600px) {
-  :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
   html { scroll-padding-top: calc(80px + env(safe-area-inset-top)); }
 
   /* Runda, flytande knappar upptill i stället för en list */
@@ -977,25 +976,32 @@ a.side-action[aria-current] { background: var(--hover); }
   .prompt-title { font-size: 0.88rem; }
   .prompt-blurb { display: none; }
 
-  /* Flikrad längst ner */
-  main { padding-bottom: var(--tabbar); }
-  .tabbar {
-    display: flex; justify-content: space-around; position: fixed; inset: auto 0 0 0; z-index: 25; min-height: var(--tabbar);
-    padding: 0.3rem 0.75rem env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--bg);
-  }
-  /* Toppraden och flikraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115).
-     De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
-  .topbar, .tabbar { transition: transform 0.25s var(--ease); }
+  /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
+     detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
+  .topbar { transition: transform 0.25s var(--ease); }
   .composer-wrap { transition: bottom 0.25s var(--ease); }
   .app.bars-hidden .topbar:not(:focus-within) { transform: translateY(-100%); }
-  .app.bars-hidden .tabbar:not(:focus-within) { transform: translateY(100%); }
-  .app.bars-hidden:not(:has(.tabbar:focus-within)) .composer-wrap { bottom: env(safe-area-inset-bottom); }
-  /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
-     vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
   .app-main::before {
     content: ''; position: fixed; inset: 0 0 auto; z-index: 31; height: env(safe-area-inset-top);
     background: var(--bg); pointer-events: none;
   }
+}
+/* Flikrad längst ner: bara på smal mobil som är tillräckligt hög. I låga, smala fönster
+   (t.ex. 568×320) tar den för mycket av höjden, och inställningarna nås då via menyn (#96).
+   Samma fråga finns som tabsQuery i src/lib/dom.js. */
+@media (max-width: 600px) and (min-height: 501px) {
+  :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: var(--tabbar); }
+  .tabbar {
+    display: flex; justify-content: space-around; position: fixed; inset: auto 0 0 0; z-index: 25; min-height: var(--tabbar);
+    padding: 0.3rem 0.75rem env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--bg);
+    transition: transform 0.25s var(--ease);
+  }
+  .app.bars-hidden .tabbar:not(:focus-within) { transform: translateY(100%); }
+  .app.bars-hidden:not(:has(.tabbar:focus-within)) .composer-wrap { bottom: env(safe-area-inset-bottom); }
+  /* Knappen till senaste svaret står kvar ovanför flikradens plats även när raden är dold:
+     vid sidans slut ligger skrivfältet kvar där, så den får aldrig hamna över skrivfältet (#95) */
+  .sidebar-bottom { display: none; } /* inställningarna finns under fliken Inställningar */
   .tab {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px;
     border-radius: var(--r); color: var(--muted); font-size: 0.75rem; text-align: center; text-decoration: none;
@@ -1007,7 +1013,7 @@ a.side-action[aria-current] { background: var(--hover); }
   .tab[aria-current='page'] span { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
 /* Kompakt skrivfält i en rad: på mobil och i låga fönster, t.ex. mobilen på tvären (#82).
-   Flikraden finns bara på smal mobil; i låga fönster skulle den ta för mycket av höjden. */
+   Flikraden finns bara på smal, hög mobil; i låga fönster skulle den ta för mycket av höjden. */
 @media (max-width: 600px), (max-height: 500px) {
   .kbd-hint { display: none; }
   /* Skrivfältet i en rad: bifoga till vänster, mikrofon och skicka till höger */
@@ -1057,5 +1063,3 @@ a.side-action[aria-current] { background: var(--hover); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .settings-sheet[open] { animation: none; } }
 @media (forced-colors: active) { .settings-sheet { border: 1px solid CanvasText; border-top-width: 3px; } }
-/* Där flikraden finns ligger inställningarna under fliken, inte i menyn */
-@media (max-width: 600px) { .sidebar-bottom { display: none; } }
