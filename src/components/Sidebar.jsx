@@ -61,7 +61,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }) {
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
         {/* Namnet leder till startsidan (länk, eftersom det är navigering); fokus till skrivfältet som efter Ny chatt */}
-        <Link to="/" className="sidebar-brand uppercase" onClick={done} draggable={false}>
+        <Link to="/" className="sidebar-brand uppercase" onClick={startNew} draggable={false}>
           <span>{t('My AI-assistent', 'My’s AI assistant')}</span>
         </Link>
         <button className="icon-btn desktop-only" onClick={onCollapse} data-tip={t('Dölj sidopanelen', 'Hide sidebar')}>

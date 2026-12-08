@@ -55,6 +55,12 @@ test('startsidan', async ({ page, isMobile }) => {
     await expect(page).toHaveURL(/#\/$/)
     // Fokus hamnar i skrivfältet, som efter Ny chatt
     await expect(page.locator('#ask-input')).toBeFocused()
+    // Ett pågående samtal nollställs och sparas i historiken, precis som Ny chatt (#140)
+    await ask(page, 'Var har hon jobbat?')
+    await brand.click()
+    await expect(page.locator('.welcome-logo')).toBeVisible()
+    await expect(page.locator('.exchange')).toHaveCount(0)
+    await expect(page.locator('#sidebar').getByRole('button', { name: /Var har hon jobbat/ }).first()).toBeVisible()
   }
   // Sidopanelen är dold på mobil, där kontrolleras loggan i testet för mobilmenyn
   // Loggan i sidopanelen är borttagen (#80) – Ny chatt finns som egen knapp
