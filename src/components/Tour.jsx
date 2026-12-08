@@ -118,14 +118,23 @@ export default function Tour({ collapsed }) {
       top = Math.max(m, Math.min(top, vh - h - m))
       box.style.top = `${Math.round(top)}px`
       box.style.left = `${Math.round(Math.max(m, left))}px`
-      // Hålet i dimningen: en ram runt hela skärmen med en rektangel utskuren runt målet
+      // Hålet i dimningen: en ruta runt målet med samma rundade hörn som målet, och en stor
+      // skugga som dimmar resten av skärmen (#145)
       if (sp) {
         const pad = 8
-        const [x1, y1, x2, y2] = target
-          ? (({ left: l, top: tp, right: rt, bottom: b }) => [l - pad, tp - pad, rt + pad, b + pad])(target.getBoundingClientRect())
-          : [vw / 2, vh / 2, vw / 2, vh / 2]
+        const [x, y, wd, ht, rad] = target
+          ? (() => {
+              const t = target.getBoundingClientRect()
+              const cs = getComputedStyle(target).borderTopLeftRadius
+              const own = cs.endsWith('%') ? (parseFloat(cs) / 100) * t.width : parseFloat(cs) || 0
+              const wd = t.width + pad * 2
+              const ht = t.height + pad * 2
+              // Hörnet växer med luften runt målet, men aldrig mer än en halv sida (helt rund)
+              return [t.left - pad, t.top - pad, wd, ht, own > 0 ? Math.min(own + pad, wd / 2, ht / 2) : 0]
+            })()
+          : [vw / 2, vh / 2, 0, 0, 0]
         const px = (n) => `${Math.round(n)}px`
-        sp.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${px(x1)} ${px(y1)}, ${px(x2)} ${px(y1)}, ${px(x2)} ${px(y2)}, ${px(x1)} ${px(y2)}, ${px(x1)} ${px(y1)})`
+        Object.assign(sp.style, { left: px(x), top: px(y), width: px(wd), height: px(ht), borderRadius: px(rad) })
       }
       if (still) {
         void box.offsetWidth // läs layouten så att den nya platsen gäller innan övergången slås på igen

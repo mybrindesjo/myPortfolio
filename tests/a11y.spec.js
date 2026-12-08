@@ -990,6 +990,18 @@ test.describe('guidad tur', () => {
     await expect(step1).toBeFocused()
     await expect(page.locator('.composer')).toHaveAttribute('data-tour-target', '')
     await audit(page, 'guidad tur')
+    // Ljusytan följer målets rundade hörn och ligger runt målet (#145)
+    const spotMatches = (selector) => page.evaluate((sel) => {
+      const el = document.querySelector(sel)
+      const spot = document.querySelector('.tour-spot')
+      const t = el.getBoundingClientRect()
+      const s = spot.getBoundingClientRect()
+      const own = parseFloat(getComputedStyle(el).borderTopLeftRadius)
+      const want = Math.min(own + 8, s.width / 2, s.height / 2)
+      return own > 0 && Math.abs(parseFloat(spot.style.borderRadius) - want) < 1
+        && s.left <= t.left && s.top <= t.top && s.right >= t.right && s.bottom >= t.bottom
+    }, selector)
+    await expect.poll(() => spotMatches('.composer')).toBe(true)
 
     await step1.getByRole('button', { name: 'Nästa' }).click()
     const step2 = page.getByRole('dialog', { name: /Steg 2 av 3/ })
@@ -1002,6 +1014,7 @@ test.describe('guidad tur', () => {
     const step3 = page.getByRole('dialog', { name: /Steg 3 av 3/ })
     await expect(step3).toBeFocused()
     await expect(page.locator('.xray-btn')).toHaveAttribute('data-tour-target', '')
+    await expect.poll(() => spotMatches('.xray-btn')).toBe(true)
     await expect(step3.getByRole('button', { name: 'Hoppa över' })).toHaveCount(0)
     await step3.getByRole('button', { name: 'Tillbaka' }).click()
     await expect(page.getByRole('dialog', { name: /Steg 2 av 3/ })).toBeFocused()
