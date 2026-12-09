@@ -207,3 +207,31 @@ export const sampleAd = {
   sv: 'UX/UI-designer till digitala tjänster i offentlig sektor. Vi söker dig som har erfarenhet av användarcentrerad design, prototyper i Figma och användartester. Du har goda kunskaper om tillgänglighet och WCAG samt erfarenhet av frontendutveckling i React och TypeScript. Meriterande är erfarenhet av AI-tjänster, designsystem, agilt arbete och Angular.',
   en: 'UX/UI designer for digital public sector services. We are looking for someone with experience of user-centred design, prototyping in Figma and usability testing. You have solid knowledge of accessibility and WCAG and experience of frontend development in React and TypeScript. Nice to have: experience of AI services, design systems, agile work and Angular.',
 }
+
+// Visas när annonsen verkar kräva flera års erfarenhet – i resultatet och i sammanfattningen
+export const seniorNote = {
+  sv: 'Annonsen verkar efterfråga flera års erfarenhet. Jag tog examen 2026 och har arbetat som UX/UI-designer och frontendutvecklare sedan november 2025.',
+  en: 'The ad seems to ask for several years of experience. I graduated in 2026 and have worked as a UX/UI designer and frontend developer since November 2025.',
+}
+
+// Sammanfattning av matchningen som ren text, att kopiera och skicka vidare (#4).
+// Byggs i webbläsaren av samma data som tabellen – inget lämnar sidan.
+export function matchSummary(data, t, contact) {
+  const full = data.found.filter((c) => !c.partial)
+  const partial = data.found.filter((c) => c.partial)
+  const total = data.found.length + data.missing.length
+  const list = (items) => items.map((c) => `- ${t(c.label)}: ${t(c.evidence)}`)
+  const lines = [
+    t(`Matchning mot jobbannons – ${contact.name}, ${t(contact.role)}`, `Match against a job ad – ${contact.name}, ${t(contact.role)}`),
+    '',
+    t(`${full.length} av ${total} kompetenser matchar helt.`, `${full.length} of ${total} skills fully match.`),
+  ]
+  if (full.length) lines.push('', t('Matchar helt:', 'Full match:'), ...list(full))
+  if (partial.length) lines.push('', t('Matchar delvis:', 'Partly matches:'), ...list(partial))
+  if (data.missing.length) lines.push('', t('Nämns inte i mitt CV:', 'Not mentioned in my CV:'), ...data.missing.map((g) => `- ${g}`))
+  if (data.senior) {
+    lines.push('', t(seniorNote))
+  }
+  lines.push('', t('Kontakt:', 'Contact:'), ...contact.links.map(({ label, value }) => `${t(label)}: ${value}`))
+  return lines.join('\n')
+}

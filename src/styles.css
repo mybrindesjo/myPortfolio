@@ -689,6 +689,33 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 .evidence-link::after { content: ' →'; text-decoration: none; }
 .evidence-link:hover:not(:disabled) { text-decoration-thickness: 2px; }
+.match-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.match-actions .action-status { order: 0; flex: 1 1 10rem; text-align: left; }
+.print-only, .prose .print-only { display: none; }
+
+/* Utskrift av en matchning (#4): bara den markerade matchningen skrivs ut, i ljust tema.
+   Allt som varken är matchningen eller ligger runt den döljs, och behållarna runt den
+   släpper sina höjder, rullningar och rutnät så att tabellen kan fortsätta på nästa sida */
+@media print {
+  .print-match body *:not([data-print], [data-print] *, :has([data-print])) { display: none !important; }
+  .print-match :has([data-print]) {
+    display: block !important; position: static !important; overflow: visible !important; height: auto !important;
+    min-height: 0 !important; max-height: none !important; width: auto !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+    transform: none !important; animation: none !important;
+  }
+  .print-match body { background: #fff; color: #000; font-size: 11pt; }
+  .print-match [data-print] .print-only { display: block; }
+  .print-match [data-print] .no-print { display: none !important; }
+  .print-match [data-print] .match-title { font-size: 16pt; font-weight: 700; margin-bottom: 0.2rem; }
+  .print-match [data-print] .match-head { margin-bottom: 1rem; }
+  .print-match [data-print] .match-contact { margin-top: 1rem; padding: 0; list-style: none; }
+  .print-match [data-print] .table-wrap { overflow: visible; }
+  .print-match [data-print] tr { break-inside: avoid; }
+  .print-match [data-print] .evidence-link { display: none !important; }
+  .print-match [data-print] .match-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  @page { margin: 15mm; }
+}
 
 /* ---------- Röntgenläge ---------- */
 :root { --xr-landmark: #3f5e50; --xr-heading: #3d6685; --xr-focus: #8a5a1e; --xr-image: #6b5b95; --xr-reader: #b4232f; }

@@ -1,9 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import ProjectMark from './ProjectMark.jsx'
 import { useChat } from '../context/chat.jsx'
 import { topicById } from '../data/assistant.js'
-import { sampleAd } from '../data/match.js'
+import { matchSummary, sampleAd, seniorNote } from '../data/match.js'
+import { copyText } from '../lib/dom.js'
 import { useSettings } from '../context/settings.jsx'
 import {
   profile, stats, principles, featured, socials, work, education, story, skillGroups,
@@ -202,13 +204,68 @@ function EvidenceLink({ link }) {
 }
 
 // Resultat av en jobbannons: krav, status och bevis
+const linkedin = socials.find((s) => s.name === 'LinkedIn').href
+const github = socials.find((s) => s.name === 'GitHub').href
+const contact = {
+  name: profile.name,
+  role: profile.role,
+  links: [
+    { label: { sv: 'Mejl', en: 'Email' }, value: profile.email },
+    { label: { sv: 'LinkedIn', en: 'LinkedIn' }, value: linkedin },
+    { label: { sv: 'GitHub', en: 'GitHub' }, value: github },
+  ],
+}
+
 function Match({ data }) {
   const { t } = useSettings()
+  const ref = useRef(null)
+  const [status, setStatus] = useState('')
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
   if (!data?.found.length) return null
   const rows = data.found.length + data.missing.length
   const ok = data.found.filter((c) => !c.partial).length
+
+  const copy = async () => {
+    const done = await copyText(matchSummary(data, t, contact))
+    // Töm först så att ett nytt klick annonseras igen av skärmläsare
+    clearTimeout(timer.current)
+    setStatus('')
+    timer.current = setTimeout(() => {
+      setStatus(done ? 'copied' : 'failed')
+      timer.current = setTimeout(() => setStatus(''), done ? 4000 : 8000)
+    }, 50)
+  }
+
+  // Utskrift av bara den här matchningen, alltid i ljust tema (#4). Allt annat döljs med
+  // @media print i styles.css; markeringen tas bort när utskriftsdialogen stängs.
+  // Reserv om afterprint uteblir: när print-mediet slutar gälla
+  const print = () => {
+    const root = document.documentElement
+    const theme = root.dataset.theme
+    const media = window.matchMedia('print')
+    const onMedia = (e) => { if (!e.matches) restore() }
+    const restore = () => {
+      window.removeEventListener('afterprint', restore)
+      media.removeEventListener('change', onMedia)
+      ref.current?.removeAttribute('data-print')
+      root.classList.remove('print-match')
+      root.dataset.theme = theme
+    }
+    ref.current.setAttribute('data-print', '')
+    root.classList.add('print-match')
+    root.dataset.theme = 'light'
+    window.addEventListener('afterprint', restore)
+    media.addEventListener('change', onMedia)
+    window.print()
+  }
+
   return (
-    <>
+    <div className="match" ref={ref}>
+      <div className="print-only match-head">
+        <p className="match-title">{t('Matchning mot jobbannons', 'Match against a job ad')}</p>
+        <p>{profile.name} – {t(profile.role)}</p>
+      </div>
       <div className="match-score">
         <p><strong>{ok} {t('av', 'of')} {rows}</strong> {t('kompetenser matchar helt', 'skills fully match')}</p>
         <div className="match-bar" aria-hidden="true">
@@ -250,15 +307,28 @@ function Match({ data }) {
       {data.senior && (
         <p className="tip">
           <Icon name="info" size={16} />
-          <span>{t('Annonsen verkar efterfråga flera års erfarenhet. Jag tog examen 2026 och har arbetat som UX/UI-designer och frontendutvecklare sedan november 2025.', 'The ad seems to ask for several years of experience. I graduated in 2026 and have worked as a UX/UI designer and frontend developer since November 2025.')}</span>
+          <span>{t(seniorNote)}</span>
         </p>
       )}
-      <p>
+      <p className="no-print">
         {t('Låter det intressant?', 'Sounds interesting?')}{' '}
-        <a href="mailto:my.brindesjo@gmail.com">{t('Mejla mig', 'Email me')}</a>
+        <a href={`mailto:${profile.email}`}>{t('Mejla mig', 'Email me')}</a>
         {t(' – jag berättar gärna mer.', ' – I’m happy to tell you more.')}
       </p>
-    </>
+      <ul className="print-only match-contact">
+        {contact.links.map(({ label, value }) => <li key={value}><strong>{t(label)}:</strong> {value}</li>)}
+      </ul>
+      <div className="match-actions no-print">
+        <button type="button" className="btn-secondary" onClick={copy}>
+          <Icon name={status === 'copied' ? 'check' : 'copy'} size={16} /> {t('Kopiera sammanfattning', 'Copy summary')}
+        </button>
+        <button type="button" className="btn-secondary" onClick={print}>
+          <Icon name="print" size={16} /> {t('Skriv ut eller spara som PDF', 'Print or save as PDF')}
+        </button>
+        <span className="action-status" role="status">{status === 'copied' && t('Sammanfattningen är kopierad', 'Summary copied')}
+          {status === 'failed' && t('Det gick inte att kopiera. Markera texten och kopiera själv.', 'Couldn’t copy. Select the text and copy it yourself.')}</span>
+      </div>
+    </div>
   )
 }
 
