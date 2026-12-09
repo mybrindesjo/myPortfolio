@@ -1378,6 +1378,38 @@ test('ikonknapparna visar en tooltip vid fokus och hover, som döljs med Esc', a
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(width)
   expect(parseFloat(await tip.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12)
+  // Följer temat: samma bakgrund och text som sidans ytor, och en kant med minst 3:1 mot bakgrunden (#158)
+  const colors = () => tip.evaluate((el) => {
+    const lum = (c) => {
+      // color-mix ger color(srgb 0–1), övriga färger rgb(0–255)
+      const scale = c.startsWith('color(') ? 1 : 255
+      const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { const x = v / scale; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
+    const cs = getComputedStyle(el)
+    // Kanten mäts mot sidans bakgrund och mot de ytor som ligger närmast tooltipens egen färg
+    const probe = document.createElement('div')
+    document.body.append(probe)
+    const surfaces = ['--bg', '--side', '--soft', '--hover', '--accent-soft'].map((v) => {
+      probe.style.backgroundColor = `var(${v})`
+      return getComputedStyle(probe).backgroundColor
+    })
+    probe.remove()
+    const line = Math.min(...surfaces.map((s) => ratio(cs.borderTopColor, s)))
+    return { light: lum(cs.backgroundColor) > 0.5, text: ratio(cs.color, cs.backgroundColor), line }
+  })
+  const light = await colors()
+  expect(light.light).toBe(true)
+  expect(light.text).toBeGreaterThanOrEqual(4.5)
+  expect(light.line).toBeGreaterThanOrEqual(3)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+  const dark = await colors()
+  expect(dark.light).toBe(false)
+  expect(dark.text).toBeGreaterThanOrEqual(4.5)
+  expect(dark.line).toBeGreaterThanOrEqual(3)
+  await audit(page, 'tooltip vid fokus i mörkt läge')
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
   await audit(page, 'tooltip vid fokus')
   await page.keyboard.press('Escape')
   await expect(tip).toHaveCount(0)

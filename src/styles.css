@@ -875,8 +875,11 @@ a.side-action[aria-current] { background: var(--hover); }
 /* ---------- Tooltip för ikonknappar (#93) ---------- */
 .tooltip {
   position: fixed; inset: auto; z-index: 200; max-width: min(260px, calc(100vw - 16px)); margin: 0; padding: 0.3rem 0.55rem;
-  border: 0; border-radius: var(--r-sm); background: var(--text); color: var(--bg);
-  font-size: 0.78rem; font-weight: 500; line-height: 1.35; box-shadow: var(--shadow); overflow: visible;
+  /* Följer temat: ljus i ljust läge, mörk i mörkt (#158). Kanten är en blandning av text och yta,
+     minst 3:1 mot alla ytor i båda temana, så att rutan syns även mot en yta i samma färg */
+  border: 1px solid var(--tip-line); border-radius: var(--r-sm); background: var(--surface); color: var(--text);
+  font-size: 0.78rem; font-weight: 500; line-height: 1.35; box-shadow: var(--shadow-lg); overflow: visible;
+  --tip-line: color-mix(in srgb, var(--text) 60%, var(--surface));
 }
 /* Från tangentbordsfokus: klick går igenom, så att tooltipen aldrig står i vägen för pekaren */
 .tooltip.is-focus { pointer-events: none; }
