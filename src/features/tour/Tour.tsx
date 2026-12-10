@@ -192,8 +192,8 @@ export default function Tour({ collapsed }: { collapsed: boolean }) {
         <div className="tour-actions">
           {!last && <button type="button" className="tour-skip" onClick={close}>{t('Hoppa över', 'Skip')}</button>}
           <span className="tour-spacer" />
-          {step > 0 && <button type="button" className="tour-btn" onClick={() => setStep(step - 1)}>{t('Tillbaka', 'Back')}</button>}
-          <button type="button" className="tour-btn is-primary" onClick={last ? close : () => setStep(step + 1)}>
+          {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)}>{t('Tillbaka', 'Back')}</button>}
+          <button type="button" className="btn btn-primary" onClick={last ? close : () => setStep(step + 1)}>
             {last ? t('Klar', 'Done') : t('Nästa', 'Next')}
           </button>
         </div>

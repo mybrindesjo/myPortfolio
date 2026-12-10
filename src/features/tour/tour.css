@@ -14,14 +14,9 @@
 .tour-body { margin: 0 0 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 .tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .tour-spacer { flex: 1; }
-.tour-btn, .tour-skip { min-height: 36px; padding: 0 0.85rem; border-radius: 999px; font-size: 0.88rem; font-weight: 550; }
-.tour-skip { padding-inline: 0.5rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tour-skip { min-height: 36px; padding: 0 0.5rem; font-size: 0.88rem; font-weight: 550; }
+.tour-skip { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .tour-skip:hover { color: var(--text); }
-.tour-btn { border: 1px solid var(--line-strong); }
-.tour-btn:hover { background: var(--hover); }
-.tour-btn.is-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
-[data-theme='dark'] .tour-btn.is-primary { color: #111; }
-.tour-btn.is-primary:hover { filter: brightness(1.1); }
 [data-tour-target] { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Hålet runt målet: en ruta med målets rundade hörn och en skugga som dimmar resten (#145) */
 .tour-spot {
@@ -32,7 +27,7 @@
 [data-theme='dark'] .tour-spot { box-shadow: 0 0 0 max(200vw, 200vh) rgb(0 0 0 / 0.65); }
 .settings-tour { width: 100%; margin-top: 0.25rem; padding-top: 0.25rem; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
 @media (forced-colors: active) {
-  .tour, .tour-btn { border: 1px solid CanvasText; }
+  .tour { border: 1px solid CanvasText; }
   [data-tour-target] { outline-color: Highlight; }
   .tour-spot { display: none; } /* tvingade färger skulle göra dimningen ogenomskinlig */
 }

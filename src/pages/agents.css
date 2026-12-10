@@ -3,10 +3,7 @@
 .page h1 { margin-bottom: 0.4rem; }
 .page-intro { max-width: 60ch; margin-bottom: 1.5rem; color: var(--muted); }
 .agent-list { display: grid; gap: 0.6rem; }
-.agent-card {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: start; padding: 1rem 1.1rem;
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
-}
+.agent-card { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: start; }
 .agent-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .agent-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
 .agent-body h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0.1rem 0 0.2rem; font-size: 1rem; }
@@ -26,5 +23,5 @@ a.side-action { text-decoration: none; }
 a.side-action[aria-current] { background: var(--hover); }
 @media (max-width: 600px) {
   .agent-card { grid-template-columns: auto 1fr; }
-  .agent-card .btn-secondary { grid-column: 2; justify-self: start; }
+  .agent-card .btn { grid-column: 2; justify-self: start; }
 }

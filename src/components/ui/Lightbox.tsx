@@ -47,7 +47,7 @@ export default function Lightbox({ images, index, onIndex }: Props) {
           <img src={img(current.src)} alt={current.alt ?? ''} />
           <figcaption>
             {images.length > 1 && (
-              <button className="pill-btn" onClick={() => step(-1)} aria-label={t('Föregående', 'Previous')} data-tip={t('Föregående', 'Previous')}>←</button>
+              <button className="btn" onClick={() => step(-1)} aria-label={t('Föregående', 'Previous')} data-tip={t('Föregående', 'Previous')}>←</button>
             )}
             <span aria-hidden="true">{n} / {images.length}</span>
             {/* Läses upp när man bläddrar (WCAG 4.1.3) */}
@@ -55,9 +55,9 @@ export default function Lightbox({ images, index, onIndex }: Props) {
               {t(`Bild ${n} av ${images.length}`, `Image ${n} of ${images.length}`)}{current.alt ? `: ${current.alt}` : ''}
             </span>
             {images.length > 1 && (
-              <button className="pill-btn" onClick={() => step(1)} aria-label={t('Nästa', 'Next')} data-tip={t('Nästa', 'Next')}>→</button>
+              <button className="btn" onClick={() => step(1)} aria-label={t('Nästa', 'Next')} data-tip={t('Nästa', 'Next')}>→</button>
             )}
-            <button className="pill-btn lightbox-close" onClick={close}>{t('Stäng', 'Close')}</button>
+            <button className="btn lightbox-close" onClick={close}>{t('Stäng', 'Close')}</button>
           </figcaption>
         </figure>
       )}

@@ -11,7 +11,7 @@ export default function Projects() {
     <ul className="attachments">
       {projects.map((p) => (
         <li key={p.slug}>
-          <Link to={`/projekt/${p.slug}`} className="attachment" draggable={false}>
+          <Link to={`/projekt/${p.slug}`} className="card attachment" draggable={false}>
             <ProjectMark project={p} className="attachment-thumb" size={22} lazy />
             <span className="attachment-info">
               <span className="attachment-name">{t(p.name)}</span>

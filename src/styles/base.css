@@ -40,6 +40,22 @@ kbd {
   font-family: var(--font); font-size: 0.72rem; line-height: 1.45; color: var(--muted);
 }
 
+/* Knappar och kort (#182) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 36px; min-height: 36px;
+  padding: 0 0.85rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  font-size: 0.88rem; font-weight: 550; text-decoration: none; transition: background-color 0.15s;
+}
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.5; }
+.btn-primary, .btn-primary:hover:not(:disabled) { border-color: var(--text); background: var(--text); color: var(--bg); }
+.card {
+  display: block; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface); text-decoration: none; transition: background-color 0.15s;
+}
+.card:is(a, button):hover { background: var(--soft); }
+
 /* Ikonknappar */
 .icon-btn, .icon-action {
   display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm);
