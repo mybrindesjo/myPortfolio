@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { useSettings } from '../context/settings.tsx'
 import { useChat } from '../context/chat.tsx'
 import { agents } from '../data/agents.ts'
-import Icon from '../components/Icon.tsx'
+import Icon from '../components/ui/Icon.tsx'
 import { focusComposer } from '../lib/dom.ts'
 
 // Agentvy: välj vilket perspektiv assistenten ska svara utifrån.

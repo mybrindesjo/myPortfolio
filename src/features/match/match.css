@@ -1,0 +1,53 @@
+/* ---------- Matchning mot jobbannons ---------- */
+.bubble p { margin: 0; }
+.bubble-more { margin-top: 0.35rem; font-size: 0.84rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.95rem; border: 1px solid var(--line-strong);
+  border-radius: 999px; background: var(--surface); font-size: 0.9rem; font-weight: 550; transition: background-color 0.15s;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--soft); }
+.btn-secondary[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn-secondary:disabled { opacity: 0.5; }
+.match-score { margin-bottom: 0.75rem; }
+.match-score p { margin-bottom: 0.4rem; }
+.match-bar { display: flex; height: 6px; overflow: hidden; border-radius: 999px; background: var(--hover); }
+.bar-ok { background: var(--accent); }
+.bar-partial { background: var(--seg-partial); }
+.prose tbody th { background: none; color: var(--text); font-size: 0.88rem; font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.5rem 0.1rem 0.4rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.badge.is-ok { background: var(--accent-soft); color: var(--accent); }
+.badge.is-partial { background: color-mix(in srgb, var(--seg-partial) 16%, transparent); color: var(--text); }
+.badge.is-gap { background: var(--soft); color: var(--muted); }
+.evidence-link {
+  display: inline; padding: 0; color: var(--accent); font-size: inherit; text-align: left;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.evidence-link::after { content: ' →'; text-decoration: none; }
+.evidence-link:hover:not(:disabled) { text-decoration-thickness: 2px; }
+.match-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.match-actions .action-status { order: 0; flex: 1 1 10rem; text-align: left; }
+.print-only, .prose .print-only { display: none; }
+
+/* Utskrift av en matchning (#4): bara den markerade matchningen skrivs ut, i ljust tema.
+   Allt som varken är matchningen eller ligger runt den döljs, och behållarna runt den
+   släpper sina höjder, rullningar och rutnät så att tabellen kan fortsätta på nästa sida */
+@media print {
+  .print-match body *:not([data-print], [data-print] *, :has([data-print])) { display: none !important; }
+  .print-match :has([data-print]) {
+    display: block !important; position: static !important; overflow: visible !important; height: auto !important;
+    min-height: 0 !important; max-height: none !important; width: auto !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+    transform: none !important; animation: none !important;
+  }
+  .print-match body { background: #fff; color: #000; font-size: 11pt; }
+  .print-match [data-print] .print-only { display: block; }
+  .print-match [data-print] .no-print { display: none !important; }
+  .print-match [data-print] .match-title { font-size: 16pt; font-weight: 700; margin-bottom: 0.2rem; }
+  .print-match [data-print] .match-head { margin-bottom: 1rem; }
+  .print-match [data-print] .match-contact { margin-top: 1rem; padding: 0; list-style: none; }
+  .print-match [data-print] .table-wrap { overflow: visible; }
+  .print-match [data-print] tr { break-inside: avoid; }
+  .print-match [data-print] .evidence-link { display: none !important; }
+  .print-match [data-print] .match-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  @page { margin: 15mm; }
+}

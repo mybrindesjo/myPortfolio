@@ -31,7 +31,7 @@ export type Topic = Reply & {
   followUps: string[]
 }
 
-// Matchning mot en jobbannons (src/data/match.ts)
+// Matchning mot en jobbannons (src/features/match/match.ts)
 export type EvidenceTarget = { project: string; topic?: undefined } | { topic: string; project?: undefined }
 export type Competence = {
   id: string

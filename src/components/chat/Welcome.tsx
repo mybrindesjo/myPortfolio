@@ -1,7 +1,7 @@
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
-import Icon from '../Icon.tsx'
-import Logo from '../Logo.tsx'
+import Icon from '../ui/Icon.tsx'
+import Logo from '../ui/Logo.tsx'
 import { topicById, blurbs } from '../../data/assistant.ts'
 import { agentById } from '../../data/agents.ts'
 import { beta } from '../../data/site.ts'
@@ -16,7 +16,7 @@ export default function Welcome({ onAsk }: { onAsk: (id: string) => void }) {
       <span className="welcome-logo" aria-hidden="true"><Logo size={44} /></span>
       {agent !== 'general' && <p className="welcome-agent">{t('Agent:', 'Agent:')} {t(a.name)}</p>}
       <h1>{t('Vad vill du veta om mig?', 'What would you like to know about me?')}</h1>
-      {/* På mobil visas den korta varianten (styles.css). display: none döljer den andra även för skärmläsare. */}
+      {/* På mobil visas den korta varianten (src/styles/mobile.css). display: none döljer den andra även för skärmläsare. */}
       <p className="welcome-intro">
         <span className={a.short ? 'intro-long' : undefined}>{t(a.intro)}</span>
         {a.short && <span className="intro-short">{t(a.short)}</span>}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
-import Icon from '../Icon.tsx'
+import Icon from '../ui/Icon.tsx'
 import { agentById } from '../../data/agents.ts'
 import { fileSize } from '../../lib/format.ts'
 import TokenBar from './TokenBar.tsx'

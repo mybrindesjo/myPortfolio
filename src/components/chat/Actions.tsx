@@ -1,40 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
-import Icon from '../Icon.tsx'
+import Icon from '../ui/Icon.tsx'
 import { copyText, langTag } from '../../lib/dom.ts'
+import { useAnnouncement } from '../../hooks/useAnnouncement.ts'
 
 // Kopiera, läs upp, tumme upp/ner och generera om
 export default function Actions({ text, isLast }: { text: string; isLast: boolean }) {
   const { t, lang } = useSettings()
   const { regenerate } = useChat()
-  // Statusraden visar bara meddelandet från den senaste handlingen (#164): '', 'copied', 'failed' eller 'thanks'
-  const [message, setMessage] = useState('')
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // Statusraden visar bara meddelandet från den senaste handlingen (#164)
+  const { message, show, pending, isMounted } = useAnnouncement<'copied' | 'failed' | 'thanks'>()
   const [speaking, setSpeaking] = useState(false)
   const [rating, setRating] = useState<'up' | 'down' | null>(null)
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
   useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel() }, [canSpeak])
-  const mounted = useRef(true)
-  useEffect(() => () => { mounted.current = false; clearTimeout(timer.current) }, [])
-
-  // Visa ett meddelande. Töm först så att det annonseras igen av skärmläsare (#162);
-  // utan tid står det kvar tills nästa handling
-  const last = useRef('') // senast begärda meddelandet, även medan det väntar
-  const show = (next: string, ms = 0) => {
-    last.current = next
-    clearTimeout(timer.current)
-    setMessage('')
-    timer.current = setTimeout(() => {
-      setMessage(next)
-      if (ms) timer.current = setTimeout(() => { last.current = ''; setMessage('') }, ms)
-    }, 50)
-  }
-
   const copy = async () => {
     const done = await copyText(text)
-    if (!mounted.current) return
+    if (!isMounted()) return
     // Felet står kvar tills nästa klick, så att man hinner läsa instruktionen
     show(done ? 'copied' : 'failed', done ? 4000 : 0)
   }
@@ -44,7 +28,7 @@ export default function Actions({ text, isLast }: { text: string; isLast: boolea
     const next = rating === value ? null : value
     setRating(next)
     if (next) show('thanks', 4000)
-    else if (last.current === 'thanks') show('')
+    else if (pending() === 'thanks') show('')
   }
 
   const speak = () => {
@@ -59,11 +43,12 @@ export default function Actions({ text, isLast }: { text: string; isLast: boolea
   }
 
   const copied = message === 'copied'
-  const status = {
+  const texts = {
     copied: t('Svaret är kopierat', 'Answer copied'),
     failed: t('Det gick inte att kopiera. Markera texten och kopiera själv.', 'Couldn’t copy. Select the text and copy it yourself.'),
     thanks: t('Tack för feedbacken!', 'Thanks for the feedback!'),
-  }[message] ?? ''
+  }
+  const status = message ? texts[message] : ''
 
   return (
     <div className="actions-row">

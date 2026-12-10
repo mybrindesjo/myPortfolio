@@ -28,7 +28,7 @@ type Settings = {
 
 const SettingsContext = createContext<Settings | null>(null)
 
-// Accentfärgerna som går att välja. Färgerna finns i styles.css ([data-accent]); hex här bara för färgpricken.
+// Accentfärgerna som går att välja. Färgerna finns i src/styles/tokens.css ([data-accent]); hex här bara för färgpricken.
 export const accents: Accent[] = [
   { id: 'moss', name: { sv: 'Mossgrön', en: 'Moss green' }, light: '#3f5e50', dark: '#a7c4b5' },
   { id: 'blue', name: { sv: 'Blå', en: 'Blue' }, light: '#1f5fae', dark: '#8fbcf5' },
