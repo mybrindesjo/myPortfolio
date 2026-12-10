@@ -1,8 +1,4 @@
 /* ---------- Inspirerat av Ragnar ---------- */
-/* Varm ockra – används för "delvis" i matchningen mot en jobbannons */
-:root { --seg-partial: #b07d3a; }
-[data-theme='dark'] { --seg-partial: #d4a866; }
-
 /* Tid och tokens per fråga */
 .msg-meta {
   display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: 0.75rem; color: var(--muted);
@@ -16,6 +12,10 @@
 .token-seg { height: 100%; background: var(--accent); transition: width 0.3s var(--ease); }
 .token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
 .token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
+.is-warn .token-seg { background: var(--seg-partial); }
+.token-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+.token-notice p { margin: 0; font-size: 0.8125rem; }
+.token-notice > :not(:empty) { margin-top: 0.4rem; }
 
 /* Tips i svar */
 .prose .tip {

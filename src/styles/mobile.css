@@ -84,7 +84,8 @@
   .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
   /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
   .composer textarea { max-height: 25dvh; }
-  .tokenbar { display: none; }
+  .token-track, .token-legend { display: none; }
+  .tokenbar { margin-top: 0; }
   .disclaimer { margin-top: 0.35rem; }
 }
 /* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt */

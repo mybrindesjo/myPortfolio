@@ -1,6 +1,7 @@
 /* ---------- Högkontrast ---------- */
 @media (forced-colors: active) {
-  .composer, .prompt-card, .attachment, .send, .share-btn { border: 1px solid CanvasText; }
+  .composer, .prompt-card, .attachment, .send, .share-btn, .token-track { border: 1px solid CanvasText; }
+  .token-seg { forced-color-adjust: none; background: Highlight; }
   .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */
   .composer:has(textarea:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }

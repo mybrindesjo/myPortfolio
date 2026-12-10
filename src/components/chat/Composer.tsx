@@ -10,7 +10,7 @@ const MAX_FILES = 5
 
 export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAreaElement | null> }) {
   const { t, lang, sendKey } = useSettings()
-  const { ask, stop, busy, agent, setAgent } = useChat()
+  const { ask, stop, busy, full, agent, setAgent } = useChat()
   const [value, setValue] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [note, setNote] = useState('')
@@ -18,7 +18,7 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const Recognition = typeof window !== 'undefined' ? (window.SpeechRecognition ?? window.webkitSpeechRecognition) : undefined
-  const canSend = !busy && (value.trim() || files.length)
+  const canSend = !busy && !full && (value.trim() || files.length)
 
   // Väx med texten, max ~6 rader
   useEffect(() => {
@@ -144,8 +144,8 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
             const mod = e.ctrlKey || e.metaKey
             if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
-          placeholder={listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
-          aria-describedby="composer-hint"
+          placeholder={full ? t('Chatten är full – starta en ny chatt', 'This chat is full – start a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
+          aria-describedby="token-status composer-hint"
           maxLength={8000}
         />
         <div className="composer-bar">
