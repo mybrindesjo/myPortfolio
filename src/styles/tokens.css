@@ -1,0 +1,72 @@
+/* =========================================================
+   My-assistenten – lugnt, nordiskt AI-gränssnitt
+   Varma gråtoner, en dämpad mossgrön accent, mjuka kanter.
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --side: #f7f6f3;
+  --surface: #ffffff;
+  --soft: #f3f2ee;
+  --hover: #ecebe6;
+  --line: #e6e4de;
+  --line-strong: #d3d0c8;
+  --text: #1c1b19;
+  --muted: #67645d;        /* 5.5:1 mot --side, 6:1 mot vitt */
+  --accent: #3f5e50;       /* mossgrön, 7:1 mot vitt */
+  --accent-soft: #e9efeb;
+  --focus: #3f5e50;
+  --shadow-sm: 0 1px 2px rgb(28 27 25 / 0.05);
+  --shadow: 0 1px 2px rgb(28 27 25 / 0.04), 0 6px 20px -8px rgb(28 27 25 / 0.12);
+  --shadow-lg: 0 16px 40px -16px rgb(28 27 25 / 0.25);
+
+  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 20px;
+  --sidebar: 264px;
+  --topbar: 56px;
+  --thread: 720px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #1a1a19;
+  --side: #151514;
+  --surface: #212120;
+  --soft: #272725;
+  --hover: #2f2e2c;
+  --line: #32312e;
+  --line-strong: #46443f;
+  --text: #edece8;
+  --muted: #a6a39b;
+  --accent: #a7c4b5;
+  --accent-soft: #24302a;
+  --focus: #a7c4b5;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+/* Accentfärger som besökaren kan välja (mossgrön är standard ovan), i samma ordning som macOS.
+   Alla klarar minst 5:1 mot bakgrunderna och mot --accent-soft i båda temana. */
+[data-accent='blue'] { --accent: #1f5fae; --accent-soft: #e9eff7; --focus: #1f5fae; }
+[data-accent='purple'] { --accent: #6b45a3; --accent-soft: #f0ecf6; --focus: #6b45a3; }
+[data-accent='pink'] { --accent: #a8336f; --accent-soft: #f6ebf1; --focus: #a8336f; }
+[data-accent='red'] { --accent: #b02a22; --accent-soft: #f7eae9; --focus: #b02a22; }
+[data-accent='orange'] { --accent: #a04a0c; --accent-soft: #f6ede7; --focus: #a04a0c; }
+[data-accent='yellow'] { --accent: #7a5a00; --accent-soft: #f2eee6; --focus: #7a5a00; }
+[data-accent='green'] { --accent: #2f6a32; --accent-soft: #eaf0ea; --focus: #2f6a32; }
+[data-accent='graphite'] { --accent: #57575a; --accent-soft: #eeeeee; --focus: #57575a; }
+[data-theme='dark'][data-accent='blue'] { --accent: #8fbcf5; --accent-soft: #2a3138; --focus: #8fbcf5; }
+[data-theme='dark'][data-accent='purple'] { --accent: #c7a9ee; --accent-soft: #322e37; --focus: #c7a9ee; }
+[data-theme='dark'][data-accent='pink'] { --accent: #f2a3c9; --accent-soft: #382d32; --focus: #f2a3c9; }
+[data-theme='dark'][data-accent='red'] { --accent: #ff9d94; --accent-soft: #3a2c2a; --focus: #ff9d94; }
+[data-theme='dark'][data-accent='orange'] { --accent: #f4b27c; --accent-soft: #392f27; --focus: #f4b27c; }
+[data-theme='dark'][data-accent='yellow'] { --accent: #ecd06a; --accent-soft: #373324; --focus: #ecd06a; }
+[data-theme='dark'][data-accent='green'] { --accent: #9fd39b; --accent-soft: #2d342b; --focus: #9fd39b; }
+[data-theme='dark'][data-accent='graphite'] { --accent: #b9b9bc; --accent-soft: #303030; --focus: #b9b9bc; }

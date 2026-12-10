@@ -2,7 +2,7 @@ import type { Bilingual, Reply, Topic } from '../types.ts'
 
 // Kunskapsbas för assistenten, som svarar som My själv (i jagform).
 // Ingen riktig AI: frågan matchas mot nyckelord och ett förskrivet svar visas,
-// ofta följt av en "vy" (projektkort, tidslinje osv.) från src/components/Views.tsx.
+// ofta följt av en "vy" (projektkort, tidslinje osv.) från src/components/views/.
 
 export const topics: Topic[] = [
   {
@@ -203,7 +203,7 @@ export const blurbs: Record<string, Bilingual> = {
   background: { sv: 'Från stallet till UX', en: 'From the stables to UX' },
 }
 
-// Svar på en inklistrad jobbannons (texten räknas ut i src/data/match.ts)
+// Svar på en inklistrad jobbannons (texten räknas ut i src/features/match/match.ts)
 export const matchTopic: Reply = { id: 'match-result', view: 'match', followUps: ['contact', 'ragnar'] }
 
 // Hitta det ämne som matchar flest (och längst) nyckelord

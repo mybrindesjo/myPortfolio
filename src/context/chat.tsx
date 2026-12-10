@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Chat, ChatFile, Message, Mode, Reply, Translate } from '../types.ts'
 import { attachmentTopic, fallback, findTopic, matchTopic } from '../data/assistant.ts'
-import { analyzeJobAd, isJobAd } from '../data/match.ts'
+import { analyzeJobAd, isJobAd } from '../features/match/match.ts'
 
 // Samtalen ligger i en context så att de finns kvar när man öppnar
 // ett projekt. De sparas bara i minnet – inte i webbläsaren eller någon annanstans.

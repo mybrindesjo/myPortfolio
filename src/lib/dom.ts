@@ -19,8 +19,8 @@ export function focusHeading(delay?: number | null) {
   }, delay)
 }
 
-// Samma brytpunkt som mobilläget i styles.css
-// Flikraden visas bara i smala fönster som är tillräckligt höga (samma fråga som i styles.css, #96)
+// Samma brytpunkt som mobilläget i src/styles/responsive.css
+// Flikraden visas bara i smala fönster som är tillräckligt höga (samma fråga som i src/styles/mobile.css, #96)
 export const tabsQuery = '(max-width: 600px) and (min-height: 501px)'
 export const hasTabs = () => typeof window !== 'undefined' && window.matchMedia(tabsQuery).matches
 

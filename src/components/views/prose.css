@@ -1,0 +1,79 @@
+/* ---------- Svar formaterade som markdown ---------- */
+.prose { font-size: 0.97rem; line-height: 1.65; }
+.prose h3 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
+.prose h3:first-child { margin-top: 0; }
+.prose p { margin: 0 0 0.75rem; }
+.prose ul, .prose ol { display: grid; gap: 0.3rem; margin: 0 0 1rem; padding-left: 1.3rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--muted); }
+.prose strong { font-weight: 600; }
+.prose :not(pre) > code {
+  padding: 0.1rem 0.35rem; border-radius: 5px; background: var(--soft); font-family: var(--mono); font-size: 0.84em;
+}
+/* Lärdomar från stallet */
+.prose .lessons { list-style: none; padding: 0; gap: 0.9rem; }
+.prose .lessons li { padding-left: 0.9rem; border-left: 2px solid var(--accent); }
+.prose .lessons h4 { margin: 0 0 0.25rem; font-size: 0.97rem; font-weight: 600; }
+.prose .lessons p { margin: 0 0 0.3rem; }
+.prose .lessons p:last-child { margin: 0; }
+.prose blockquote { margin: 0.25rem 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--accent); }
+.prose blockquote p { margin-bottom: 0.25rem; font-style: italic; } /* citattexten kursiv, källraden under i vanlig stil */
+.prose blockquote footer { font-size: 0.85rem; color: var(--muted); }
+.prose a { color: var(--accent); text-underline-offset: 3px; }
+.prose a:hover { text-decoration-thickness: 2px; }
+/* Stämningsbilder under svaret */
+/* Stämningsbilder: en ensam bild fyller bredden; flera ligger på en rad i samma storlek (3:2)
+   och går att scrolla i sidled när de inte får plats (#136) */
+.mood { margin: 0 0 1rem; }
+.mood-images img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--r); background: var(--hover); }
+/* Varje bild är en knapp som förstorar den (#144) */
+.mood-open { display: block; width: 100%; padding: 0; border-radius: var(--r); cursor: zoom-in; transition: opacity 0.15s; }
+.mood-open:hover { opacity: 0.9; }
+/* Raden klipper allt utanför sig, så fokusringen ritas innanför bilden */
+.mood-open:focus-visible { outline-offset: -4px; }
+.mood-images.is-row {
+  display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding-bottom: 0.35rem; scrollbar-width: thin; border-radius: var(--r);
+}
+.mood-images.is-row .mood-open { flex: none; width: min(240px, 70%); scroll-snap-align: start; }
+.mood-images.is-row img { aspect-ratio: 3 / 2; }
+.mood-note { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--muted); }
+[data-theme='dark'] .mood-images img { filter: brightness(0.85); }
+
+/* Kodblock */
+.code-block { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--side); }
+.code-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+  border-bottom: 1px solid var(--line); font-size: 0.78rem; color: var(--muted);
+}
+.code-head button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.78rem; }
+.code-head button:hover { background: var(--hover); color: var(--text); }
+.code-block pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; }
+.code-block pre:focus-visible { outline-offset: -2px; }
+
+/* Bilagor (projekt) */
+.prose .attachments { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.attachment {
+  display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.attachment:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.attachment:active { box-shadow: none; background: var(--soft); }
+.attachment-thumb { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); overflow: hidden; }
+.attachment-thumb img { width: 76%; height: 76%; object-fit: contain; }
+.attachment-info { display: grid; min-width: 0; line-height: 1.35; }
+.attachment-name { font-weight: 600; font-size: 0.92rem; }
+.attachment-meta { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.attachment-context { color: var(--text); }
+.attachment-open { margin-left: auto; color: var(--muted); transition: transform 0.15s; }
+.attachment:hover .attachment-open { color: var(--text); transform: translateX(2px); }
+
+/* Tabeller */
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.45; }
+.prose th, .prose td { padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose th { background: var(--side); font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+.prose tr:last-child td { border-bottom: 0; }
+.nowrap { white-space: nowrap; }

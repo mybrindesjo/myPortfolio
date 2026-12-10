@@ -1,0 +1,99 @@
+/* ---------- Canvas (projekt) ---------- */
+.app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr) min(600px, 46vw); }
+.app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr) min(640px, 50vw); }
+.canvas {
+  position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); background: var(--surface); animation: slide-in 0.25s var(--ease) both;
+}
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } }
+.canvas-bar { display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--topbar); padding: 0 0.75rem 0 1.25rem; border-bottom: 1px solid var(--line); }
+.canvas-kind { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.canvas-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem 1.5rem 3rem; }
+.canvas h2 { margin: 0; font-size: 1.5rem; }
+.canvas h2:focus { outline: none; }
+.canvas h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem; }
+.case-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.case-cover { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; }
+.case-cover img { width: 76%; height: 76%; object-fit: contain; }
+/* Projekt utan egen logotyp får en ikon i sidans egna färger (#125) */
+.is-icon { background: var(--accent-soft); color: var(--accent); }
+.overline { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.case-context { display: inline-block; margin: 0.35rem 0 0; padding: 0.1rem 0.5rem; font-size: 0.8rem; font-weight: 600; background: var(--soft); border-radius: var(--r-sm); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+.tags li { padding: 0.15rem 0.55rem; border-radius: 6px; background: var(--soft); font-size: 0.82rem; }
+.case-section { margin-top: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.case-section p { color: var(--muted); }
+.case-step { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem; font-weight: 650; }
+.link-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.pill-link {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 0.88rem; font-weight: 550; text-decoration: none; transition: background-color 0.15s;
+}
+.pill-link:hover { background: var(--soft); }
+.next-project { margin-top: 2.5rem; }
+.card { display: block; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.card-title { display: block; font-weight: 600; }
+.project-item { display: flex; align-items: center; gap: 1rem; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.project-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.project-thumb { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; }
+.project-thumb img { width: 76%; height: 76%; object-fit: contain; }
+.project-info { display: grid; min-width: 0; }
+.go { margin-left: auto; color: var(--muted); transition: transform 0.15s; }
+.project-item:hover .go { transform: translateX(2px); color: var(--text); }
+
+/* Galleri + lightbox */
+.preview { margin: 0.75rem 0; }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.preview-bar .link-row { margin: 0; }
+.preview-modes { display: flex; gap: 0.25rem; }
+.preview-close, .preview-modes button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; padding: 0.25rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.preview-modes button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.preview-start { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); cursor: pointer; }
+.preview-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.preview-cta { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 600; box-shadow: var(--shadow); }
+.preview-start:hover .preview-cta { transform: translateY(-1px); }
+.preview-frame { border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; background: var(--soft); }
+/* Ramen klipper iframens egen fokusmarkering – visa den på ramen i stället */
+.preview-frame:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.preview-frame iframe:focus-visible { outline: none; }
+.preview-frame iframe { display: block; width: 100%; height: 34rem; max-height: 75vh; border: 0; background: var(--soft); }
+.preview-frame.is-mobile { width: min(390px, 100%); margin-inline: auto; }
+.preview-frame.is-mobile iframe { height: 44rem; }
+.preview-note { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); }
+/* En publicerad sida ersätter resultatbilderna – utom på smala skärmar, där skärmdumparna visas.
+   Figma-prototyper är en canvas som skärmläsare inte kan läsa, så där ligger bilderna kvar. */
+.has-preview.is-site .gallery { display: none; }
+@media (max-width: 480px) {
+  .preview-stage, .preview-modes { display: none; }
+  .has-preview.is-site .gallery { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) { .preview-start:hover .preview-cta { transform: none; } }
+@media (forced-colors: active) { .preview-cta { border: 1px solid ButtonText; } .preview-modes button[aria-pressed='true'] { border: 3px solid Highlight; } }
+.colors { display: grid; gap: 0.75rem; margin: 0.75rem 0; }
+.colors h4 { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; }
+.colors ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.4rem; }
+.colors li { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 0.85rem; }
+.swatch { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--muted); forced-color-adjust: none; }
+.swatch-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.swatch-hex { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+@media (forced-colors: active) { .swatch { border-color: CanvasText; } }
+.gallery { display: grid; gap: 0.6rem; grid-template-columns: repeat(2, 1fr); }
+.gallery.count-1 { grid-template-columns: 1fr; }
+.gallery-item { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); cursor: zoom-in; transition: opacity 0.15s; }
+.gallery-item:hover { opacity: 0.9; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.lightbox {
+  max-width: min(94vw, 1200px); max-height: 94vh; padding: 0; border: 0; border-radius: var(--r-lg);
+  background: var(--surface); color: var(--text); overflow: hidden;
+}
+.lightbox::backdrop { background: rgb(0 0 0 / 0.75); }
+/* Utan dimning bakom (tvingade färger) behöver dialogen en egen kant */
+@media (forced-colors: active) { .lightbox { border: 2px solid CanvasText; } }
+.lightbox figure { margin: 0; display: flex; flex-direction: column; max-height: 94vh; }
+.lightbox img { max-height: calc(94vh - 64px); width: auto; margin-inline: auto; object-fit: contain; }
+.lightbox figcaption { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.75rem; }
+.pill-btn {
+  display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 0.75rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.85rem; font-weight: 550;
+}
+.pill-btn:hover { background: var(--soft); }

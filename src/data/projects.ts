@@ -6,7 +6,7 @@ import type { Bilingual, Color, ColorGroup, Project } from '../types.ts'
 const stalltidFigma = 'https://www.figma.com/proto/1mlhuHdmKI0ZTOGpLe5vM3/Stalltid-app-v.1.1-(Copy)'
 const stalltidFinal = 'https://www.figma.com/proto/8mIqncMmlUloP5YrlgQa56/Projekt%3A-Stalltid'
 const buildboardFigma = 'https://www.figma.com/proto/cFL0eoW7QybS4o2u7VCdPo/My-Brindesj%C3%B6---VG-uppgift--Copy-?node-id=28-11209&t=s0hpPlc9p4N1rRH8-1'
-// Rubriker för förhandsvisningarna (src/components/Preview.tsx)
+// Rubriker för förhandsvisningarna (src/components/project/Preview.tsx)
 const tryPrototype: Bilingual = { sv: 'Prova prototypen', en: 'Try the prototype' }
 const trySite = { sv: 'Prova sidan', en: 'Try the site' }
 // Märkning för projekten som gjordes under utbildningen

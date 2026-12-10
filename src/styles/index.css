@@ -1,0 +1,25 @@
+/* Alla stilar, i den ordning de gäller (#176). Varje del ligger bredvid koden den hör till.
+   Ordningen avgör vilken regel som vinner – lägg till nya filer på rätt plats, inte bara sist. */
+@import './tokens.css';
+@import './base.css';
+@import '../components/layout/app-shell.css';
+@import '../components/layout/sidebar.css';
+@import '../components/chat/chat.css';
+@import '../components/chat/composer.css';
+@import '../components/views/prose.css';
+@import '../components/project/project.css';
+@import '../pages/not-found.css';
+@import '../components/ui/toast.css';
+@import '../components/chat/message-meta.css';
+@import '../features/match/match.css';
+@import '../features/xray/xray.css';
+@import '../components/chat/sources.css';
+@import '../pages/agents.css';
+@import './responsive.css';
+@import './motion.css';
+@import '../components/ui/tooltip.css';
+@import './high-contrast.css';
+@import '../features/command-palette/command-palette.css';
+@import '../features/tour/tour.css';
+@import './mobile.css';
+@import '../components/layout/settings-sheet.css';

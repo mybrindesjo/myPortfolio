@@ -1,7 +1,7 @@
 import { HashRouter, Routes, Route } from 'react-router'
 import { SettingsProvider } from './context/settings.tsx'
 import { ChatProvider } from './context/chat.tsx'
-import Layout from './components/Layout.tsx'
+import Layout from './components/layout/Layout.tsx'
 import Home from './pages/Home.tsx'
 import NotFound from './pages/NotFound.tsx'
 import Agents from './pages/Agents.tsx'

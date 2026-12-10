@@ -1,0 +1,41 @@
+/* ---------- Responsivt ---------- */
+@media (max-width: 1100px) {
+  .app.has-canvas { grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+  .app.has-canvas.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+  .canvas { position: fixed; inset: 0 0 0 auto; z-index: 50; width: min(100%, 640px); box-shadow: var(--shadow-lg); }
+}
+
+@media (max-width: 900px) {
+  .app, .app.is-collapsed, .app.has-canvas, .app.has-canvas.is-collapsed { grid-template-columns: 1fr; }
+  .menu-toggle, .mobile-only { display: inline-grid; }
+  .app-main { padding-left: env(safe-area-inset-left); }
+  .expand-toggle, .desktop-only { display: none; }
+  .sidebar, .app.is-collapsed .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 60; width: min(86vw, 300px);
+    transform: translateX(-100%); visibility: hidden; opacity: 1;
+    transition: transform 0.25s var(--ease), visibility 0.25s;
+  }
+  /* Synlig direkt när menyn öppnas (så att fokus kan flyttas in), dold först när den har glidit ut */
+  .sidebar.is-open, .app.is-collapsed .sidebar.is-open { transform: none; visibility: visible; box-shadow: var(--shadow-lg); transition: transform 0.25s var(--ease), visibility 0s; }
+  .backdrop {
+    display: block; position: fixed; inset: 0; z-index: 55; background: rgb(0 0 0 / 0.35);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .menu-open .backdrop { opacity: 1; pointer-events: auto; }
+  .canvas { width: 100%; }
+  .to-bottom, .app.is-collapsed .to-bottom { left: 50%; }
+}
+
+@media (max-width: 600px) {
+  .share-btn { width: 36px; padding: 0; justify-content: center; border-color: transparent; }
+  .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
+  .welcome { padding-top: 1rem; }
+  .bubble, .msg-user .file-list { max-width: 90%; }
+  .canvas-body { padding: 1.25rem 1.1rem 3rem; }
+}
+
+/* Hover bara på enheter med pekare */
+@media (hover: none) {
+  .prompt-card:hover, .attachment:hover, .project-item:hover { box-shadow: none; }
+}

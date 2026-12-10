@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat, answerText } from '../../context/chat.tsx'
-import Icon from '../Icon.tsx'
+import Icon from '../ui/Icon.tsx'
 import Message from './Message.tsx'
 
 export default function Conversation({ onAsk }: { onAsk: (id: string) => void }) {

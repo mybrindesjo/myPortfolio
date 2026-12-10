@@ -38,22 +38,22 @@ public/img/                bilder (webp), nås med img('Mapp/fil.webp')
 src/
   main.tsx, App.tsx        start och routes (HashRouter)
   types.ts                 gemensamma typer (Text, Project, Topic, Agent …)
-  pages/
-    Home.tsx               chatten: startvy eller samtal + skrivfält
-    Agents.tsx             alla agenter
-    NotFound.tsx           sidan finns inte
+  pages/                   sidorna som nås via routes: Home (chatten), Agents, NotFound
   components/
-    Layout.tsx             appskal: sidopanel, toppfält, projektpanel, röntgenläge
-    Sidebar.tsx            sidopanel med chatthistorik, sökning, Utforska, projekt och inställningar
-    ProjectPanel.tsx       projektet bredvid chatten
-    Views.tsx              vyerna under svaren (profil, case, projekt, erfarenhet …)
-    CommandPalette.tsx     ⌘K / Ctrl+K
-    Tour.tsx               guidad tur för nya besökare
-    XRay.tsx               röntgenläget
-    Icon.tsx, Logo.tsx     ikoner (Lucide) och logotyp
-    Choice, Table, CodeBlock, Gallery   små återanvändbara komponenter
+    layout/                ramen runt sidorna: Layout (appskal), Sidebar, TabBar,
+                           SettingsSheet, SettingsFields
     chat/                  delarna i chatten: Composer, Message, Actions, Sources,
                            Welcome, Conversation, TokenBar, Bubble
+    views/                 vyerna under svaren, en fil per vy (Profile, Case, Projects,
+                           Experience, Skills, Story, Contact …) och index.tsx som väljer vy
+    project/               projektet bredvid chatten: ProjectPanel, Preview, Palette, ProjectMark
+    ui/                    små återanvändbara byggstenar: Icon, Logo, Tooltip, Table,
+                           Gallery, Lightbox, CodeBlock, Choice
+  features/                fristående funktioner med egen logik och stil
+    match/                 matchning mot jobbannonser (Match, EvidenceLink, match.ts)
+    xray/                  röntgenläget (XRay, useReader, reader.ts för skärmläsarvyn)
+    tour/                  guidad tur för nya besökare
+    command-palette/       ⌘K / Ctrl+K
   context/
     chat.tsx               samtalet: frågor, svar, historik och agent
     settings.tsx           tema, språk, röntgenläge, tur – och t() för översättning
@@ -62,11 +62,13 @@ src/
     profile.ts             om mig, erfarenhet, utbildning, kompetenser
     projects.ts            projekten
     agents.ts              agenterna och deras perspektiv
-    match.ts               matchning mot jobbannonser
     sources.ts             källorna som visas under svaren
-  hooks/                   useEscape, useDismiss, useGoHome
-  lib/                     dom.ts (fokus, urklipp …), format.ts, reader.ts (skärmläsarvyn)
-  styles.css               all CSS (färgerna ligger överst)
+  hooks/                   useEscape, useDismiss, useGoHome, useHideOnScroll
+  lib/                     dom.ts (fokus, urklipp …), format.ts
+  styles/                  gemensamma stilar: tokens.css (färger), base.css, responsive.css,
+                           mobile.css, motion.css, high-contrast.css
+    index.css              laddar alla stilar i rätt ordning, även de som ligger bredvid
+                           sin komponent (t.ex. components/chat/chat.css)
 tests/a11y.spec.js         Playwright-tester med axe, desktop och mobil
 ```
 

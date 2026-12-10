@@ -1,0 +1,51 @@
+/* ---------- Appskal ---------- */
+.app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.25s var(--ease); }
+.app.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+.app.is-collapsed .sidebar { visibility: hidden; opacity: 0; }
+/* viewport-fit=cover (#115): innehållet hålls innanför notchen när mobilen ligger ner */
+.app-main { min-width: 0; display: flex; flex-direction: column; padding-right: env(safe-area-inset-right); }
+main { flex: 1; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 30; height: calc(var(--topbar) + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 0.25rem; padding-inline: 0.75rem;
+  padding-top: env(safe-area-inset-top); /* täcker statusfältet på iPhone (#115) */
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  /* Prefixet först: annars slår byggsteget ihop dem och behåller bara -webkit-, som Chrome inte använder */
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.menu-toggle, .mobile-only { display: none; }
+.backdrop { display: none; }
+
+.share-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; height: 36px; margin-left: auto; padding: 0 0.8rem;
+  border: 1px solid var(--line); border-radius: 999px; font-size: 0.88rem; font-weight: 550;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.share-btn:hover { background: var(--soft); border-color: var(--line-strong); }
+
+/* Chattens namn i toppfältet – bara namnet ger efter, knapparna behåller sin storlek */
+.topbar > .icon-btn, .topbar > .share-btn { flex: none; }
+.chat-title {
+  flex: 0 1 auto; min-width: 0; margin: 0; padding: 0.4rem 0.6rem;
+  font-weight: 600; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Beta-märkning (#91): diskret, med text – inte bara färg */
+/* Mjuk bakgrund utan ram, så att den inte ser ut som en knapp; min-height så att den växer med texten */
+.beta-badge {
+  flex: none; display: inline-flex; align-items: center; min-height: 22px; padding: 0.1em 0.5rem;
+  border: 1px solid transparent; border-radius: 999px; background: var(--soft); color: var(--muted);
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+}
+/* Tvingade färger: den genomskinliga ramen blir synlig */
+@media (forced-colors: active) { .beta-badge { border-color: CanvasText; } }
+/* Smal mobil med en chatt igång: chattens titel behöver platsen. Märkningen finns kvar för skärmläsare. */
+@media (max-width: 600px) {
+  .app.has-messages .beta-badge {
+    position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }

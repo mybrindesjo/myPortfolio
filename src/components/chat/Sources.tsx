@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
-import Icon from '../Icon.tsx'
+import Icon from '../ui/Icon.tsx'
 import { sources, topicSources } from '../../data/sources.ts'
 
 // Källor: visar vad svaret bygger på, så att det går att granska
