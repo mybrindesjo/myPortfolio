@@ -12,4 +12,13 @@
   .is-overview .app-main, .is-overview main { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; }
   .is-overview .page { width: auto; padding: 0; }
   .is-overview .overview section { break-inside: avoid-page; }
+  /* Svart på vitt papper även i mörkt tema och med andra accentfärger */
+  :root:has(.is-overview) { --bg: #fff; --surface: #fff; --soft: #fff; --text: #000; --muted: #444; --accent: #000; --line: #999; --line-strong: #666; }
+  body:has(.is-overview) { background: #fff; color: #000; }
+  /* Tabellerna bryts över sidor i stället för att klippas */
+  .is-overview .table-wrap { overflow: visible; }
+  .is-overview tr { break-inside: avoid; }
+  /* Projekten som en enkel lista: pilen och kortramen betyder inget på papper */
+  .is-overview .attachment { border: 0; padding: 0; background: none; box-shadow: none; }
+  .is-overview .attachment-open, .is-overview .attachment-thumb { display: none; }
 }

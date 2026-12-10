@@ -11,7 +11,7 @@ export const agents: Agent[] = [
     icon: 'star',
     name: { sv: 'Generell', en: 'General' },
     desc: { sv: 'Brett om mig – erfarenhet, projekt och bakgrund.', en: 'Broadly about me – experience, projects and background.' },
-    tags: [{ sv: 'Överblick', en: 'Overview' }, { sv: 'Projekt', en: 'Projects' }, { sv: 'Bakgrund', en: 'Background' }],
+    tags: [{ sv: 'Översikt', en: 'Overview' }, { sv: 'Projekt', en: 'Projects' }, { sv: 'Bakgrund', en: 'Background' }],
     intro: {
       sv: 'Jag heter My Brindesjö. Jag är UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI. Fråga mig om min erfarenhet, mina projekt och min bakgrund.',
       en: 'I’m My Brindesjö, a UX/UI designer and frontend developer focused on accessibility and UX for AI. Ask me about my experience, projects and background.',
@@ -28,8 +28,8 @@ export const agents: Agent[] = [
     id: 'recruiter',
     icon: 'briefcase',
     name: { sv: 'Rekryteraren', en: 'The recruiter' },
-    desc: { sv: 'Snabb överblick för dig som anställer: roll, erfarenhet, matchning och kontakt.', en: 'A quick overview for hiring: role, experience, fit and contact.' },
-    tags: [{ sv: 'Överblick', en: 'Overview' }, { sv: 'Matchning', en: 'Job fit' }, { sv: 'Kontakt', en: 'Contact' }],
+    desc: { sv: 'Snabb översikt för dig som anställer: roll, erfarenhet, matchning och kontakt.', en: 'A quick overview for hiring: role, experience, fit and contact.' },
+    tags: [{ sv: 'Översikt', en: 'Overview' }, { sv: 'Matchning', en: 'Job fit' }, { sv: 'Kontakt', en: 'Contact' }],
     intro: {
       sv: 'Jag heter My Brindesjö. Här får du det viktigaste om mig för en rekrytering – kort och konkret. Klistra gärna in er jobbannons.',
       en: 'I’m My Brindesjö. Here is what matters about me for a hiring decision – short and concrete. Feel free to paste your job ad.',

@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import Icon from '../ui/Icon.tsx'
 import ProjectMark from '../project/ProjectMark.tsx'
 import { projects } from '../../data/projects.ts'
@@ -7,11 +7,13 @@ import { useSettings } from '../../context/settings.tsx'
 // Projekten som "bilagor" som öppnas i canvasen
 export default function Projects() {
   const { t } = useSettings()
+  // Från översikten stängs projektet tillbaka dit (#168)
+  const state = useLocation().pathname === '/oversikt' ? { from: '/oversikt' } : undefined
   return (
     <ul className="attachments">
       {projects.map((p) => (
         <li key={p.slug}>
-          <Link to={`/projekt/${p.slug}`} className="card attachment" draggable={false}>
+          <Link to={`/projekt/${p.slug}`} state={state} className="card attachment" draggable={false}>
             <ProjectMark project={p} className="attachment-thumb" size={22} lazy />
             <span className="attachment-info">
               <span className="attachment-name">{t(p.name)}</span>

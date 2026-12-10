@@ -3,6 +3,7 @@ import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
 import Icon from '../ui/Icon.tsx'
 import Logo from '../ui/Logo.tsx'
+import { focusHeading } from '../../lib/dom.ts'
 import { topicById, blurbs } from '../../data/assistant.ts'
 import { agentById } from '../../data/agents.ts'
 
@@ -22,7 +23,7 @@ export default function Welcome() {
         {a.short && <span className="intro-short">{t(a.short)}</span>}
       </p>
       {/* För den som hellre skummar än chattar (#168) */}
-      <p className="welcome-overview"><Link to="/oversikt">{t('Hellre en snabb översikt? Se allt på en sida', 'Prefer a quick overview? See it all on one page')}</Link></p>
+      <p className="welcome-overview"><Link to="/oversikt" onClick={() => focusHeading(50)}>{t('Hellre en snabb översikt? Se allt om mig på en sida', 'Prefer a quick overview? See everything about me on one page')}</Link></p>
     </div>
   )
 }

@@ -11,7 +11,7 @@ import Tooltip from '../ui/Tooltip.tsx'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
 import { topicById } from '../../data/assistant.ts'
-import { copyText, focusComposer } from '../../lib/dom.ts'
+import { copyText, focusComposer, focusHeading } from '../../lib/dom.ts'
 import { useEscape } from '../../hooks/useEscape.ts'
 import { useHideOnScroll } from '../../hooks/useHideOnScroll.ts'
 
@@ -121,8 +121,9 @@ export default function Layout() {
 
   return (
     <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}${overviewPage ? ' is-overview' : ''}`}>
-      <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
-        {t('Hoppa till skrivfältet', 'Skip to message field')}
+      {/* Sidor utan skrivfält (Agenter, Översikt, 404) hoppar till rubriken i stället (#168) */}
+      <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); if (pageTitle) focusHeading(); else focusComposer(null, { scroll: true }) }}>
+        {pageTitle ? t('Hoppa till innehållet', 'Skip to content') : t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 
       <Sidebar open={open} onClose={() => setOpen(false)} onDismiss={closeMenu} onCollapse={collapse} />

@@ -1714,11 +1714,12 @@ test('Vem är du? visar yrkesnyckeltal och VM 2023 under Kul att veta (#167)', a
 
 test('översikten visar det viktigaste på en sida utan chatten (#168)', async ({ page, isMobile }) => {
   // #168: nås från startsidan, har roll, case, kompetenser, projekt, erfarenhet och kontakt
-  await page.getByRole('link', { name: 'Hellre en snabb översikt? Se allt på en sida' }).click()
+  await page.getByRole('link', { name: 'Hellre en snabb översikt? Se allt om mig på en sida' }).click()
   await expect(page).toHaveURL(/#\/oversikt$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'My Brindesjö' })).toBeVisible()
+  // Fokus följer med till sidans rubrik
+  await expect(page.getByRole('heading', { level: 1, name: 'My Brindesjö' })).toBeFocused()
   await expect(page).toHaveTitle('Översikt – My Brindesjö')
-  for (const name of ['Utvalt case: AI för alla', 'Kompetenser', 'Projekt', 'Erfarenhet och utbildning', 'Kontakt']) {
+  for (const name of ['Utvalt case: AI för alla', 'Kompetenser', 'Projekt', 'Arbetsliv och utbildning', 'Kontakt']) {
     await expect(page.getByRole('main').getByRole('heading', { level: 2, name })).toBeVisible()
   }
   await expect(page.getByRole('link', { name: 'my.brindesjo@gmail.com' })).toBeVisible()
@@ -1726,6 +1727,10 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   // Projekten öppnas i canvasen som vanligt
   await page.locator('.overview .attachment', { hasText: 'Stalltid' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('Stalltid')
+  // och stängs tillbaka till översikten, med fokus på länken som öppnade projektet
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#\/oversikt$/)
+  await expect(page.locator('.overview .attachment', { hasText: 'Stalltid' })).toBeFocused()
   // Sidopanelen (desktop) och kommandopaletten leder också hit
   if (!isMobile) {
     await page.goto('/')
@@ -1740,12 +1745,25 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   }
   await expect(page.getByRole('link', { name: 'Hellre chatta? Fråga min AI-assistent på startsidan' })).toBeHidden()
   await expect(page.getByRole('main').getByRole('heading', { level: 2, name: 'Kontakt' })).toBeVisible()
+  // Svart text på vitt även i mörkt tema
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' })
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+  expect(await page.locator('.overview h1').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(0, 0, 0)')
   await page.emulateMedia({ media: 'screen' })
   // Engelska
   await page.evaluate(() => localStorage.setItem('language', 'en'))
   await page.reload()
   await expect(page.getByRole('heading', { level: 2, name: 'Featured case: AI for everyone' })).toBeVisible()
   await expect(page).toHaveTitle('Overview – My Brindesjö')
+})
+
+test('hoppa-länken leder till rubriken på sidor utan skrivfält (#168)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Tangentbordstester körs på desktop')
+  await page.goto('/#/oversikt')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Hoppa till innehållet' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'My Brindesjö' })).toBeFocused()
 })
 
 test('översikten på smal skärm (#168)', async ({ page }) => {
