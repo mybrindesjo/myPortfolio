@@ -22,6 +22,8 @@ export const profile = {
 
 export const stats = [
   { value: { sv: 'Hela Jordbruksverket', en: 'The whole Swedish Board of Agriculture' }, label: { sv: 'har tillgång till Ragnar', en: 'has access to Ragnar' } },
+  // Jordbruksverkets egen siffra, ett halvår efter lanseringen (#195). Bara text, ingen logotyp (#157)
+  { value: { sv: 'Över 100 000', en: 'Over 100,000' }, label: { sv: 'promptar har Ragnar besvarat sedan lanseringen i oktober 2025, enligt Jordbruksverket', en: 'prompts answered by Ragnar since its launch in October 2025, according to the Swedish Board of Agriculture' } },
   { value: 'WCAG', label: { sv: 'granskade, planerade och rättade jag själv', en: 'audited, planned and fixed by me' } },
   { value: { sv: '6 veckor', en: '6 weeks' }, label: { sv: 'examensarbete där jag gjorde Ragnar mer begriplig och trygg för medarbetare utan teknisk bakgrund', en: 'a degree project in which I made Ragnar more understandable and safe for employees without a technical background' } },
 ]
