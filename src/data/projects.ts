@@ -126,8 +126,8 @@ export const projects: Project[] = [
       en: 'My work on the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to.',
     },
     intro: {
-      sv: 'Jag har varit på Jordbruksverkets AI-labb i Jönköping (hybrid) sedan november 2025 – först på LIA och med examensarbetet, sedan på ett vikariat. Där ansvarar jag för frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till.',
-      en: 'I have been at the Swedish Board of Agriculture’s AI lab in Jönköping (hybrid) since November 2025 – first as an intern doing my degree project, then in a fixed-term position. There I own the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to.',
+      sv: 'Jag har varit på Jordbruksverkets AI-labb i Jönköping (hybrid) sedan november 2025 – först på LIA och med examensarbetet, sedan på ett vikariat. Där ansvarar jag för frontenden i Ragnar, Jordbruksverkets AI-assistent som alla medarbetare har tillgång till. Den lanserades i oktober 2025 och körs på myndighetens egna servrar, så att även känsliga uppgifter kan hanteras säkert.',
+      en: 'I have been at the Swedish Board of Agriculture’s AI lab in Jönköping (hybrid) since November 2025 – first as an intern doing my degree project, then in a fixed-term position. There I own the frontend of Ragnar, the agency’s AI assistant, which every employee has access to. It launched in October 2025 and runs on the agency’s own servers, so even sensitive information can be handled securely.',
     },
     tools: ['React', 'TypeScript', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
     sections: [
