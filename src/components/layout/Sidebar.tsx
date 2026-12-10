@@ -93,6 +93,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
       <Link to="/agenter" className="side-action" data-tour="agents" onClick={() => { onClose(); focusHeading(50) }} draggable={false} aria-current={pathname === '/agenter' ? 'page' : undefined}>
         <Icon name="users" /> {t('Agenter', 'Agents')}
       </Link>
+      {/* Allt på en sida, utan chatten (#168) */}
+      <Link to="/oversikt" className="side-action" onClick={() => { onClose(); focusHeading(50) }} draggable={false} aria-current={pathname === '/oversikt' ? 'page' : undefined}>
+        <Icon name="file" /> {t('Översikt', 'Overview')}
+      </Link>
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
         <Icon name="search" size={17} />

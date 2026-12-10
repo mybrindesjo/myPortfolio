@@ -1,0 +1,15 @@
+/* ---------- Översikt för rekryterare (#168) ---------- */
+.overview-role { margin-bottom: var(--s-3); font-weight: 600; }
+.overview section { margin-top: var(--s-6); }
+.overview-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.welcome-overview { margin: var(--s-3) 0 0; font-size: var(--fs-sm); }
+.welcome-overview a { color: var(--accent); text-underline-offset: 3px; }
+
+@media print {
+  .is-overview .sidebar, .is-overview .topbar, .is-overview .tabbar, .is-overview .skip-link,
+  .is-overview .backdrop, .is-overview .no-print { display: none !important; }
+  .is-overview .app { display: block; }
+  .is-overview .app-main, .is-overview main { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; }
+  .is-overview .page { width: auto; padding: 0; }
+  .is-overview .overview section { break-inside: avoid-page; }
+}

@@ -1,5 +1,5 @@
 import CodeBlock from '../ui/CodeBlock.tsx'
-import { skillGroups } from '../../data/profile.ts'
+import { skillGroups, languages } from '../../data/profile.ts'
 import { useSettings } from '../../context/settings.tsx'
 
 export default function Skills() {
@@ -10,7 +10,7 @@ export default function Skills() {
       {skillGroups.map((g, i) => (
         <li key={i}><strong>{t(g.title)}:</strong> {g.items.map((s) => t(s)).join(', ')}</li>
       ))}
-      <li><strong>{t('Språk', 'Languages')}:</strong> {t('svenska (modersmål), engelska (goda kunskaper)', 'Swedish (native), English (proficient)')}</li>
+      <li><strong>{t('Språk', 'Languages')}:</strong> {t(languages)}</li>
     </ul>
     <h3>{t('Exempel: en tillgänglig ikonknapp', 'Example: an accessible icon button')}</h3>
     <p>{t('Ikonen döljs för skärmläsare och knappen får i stället ett tydligt namn och ett läge:', 'The icon is hidden from screen readers, and the button gets a clear name and state instead:')}</p>

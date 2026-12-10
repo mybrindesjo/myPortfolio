@@ -273,6 +273,8 @@ export const story = {
   ],
 }
 
+export const languages = { sv: 'svenska (modersmål), engelska (goda kunskaper)', en: 'Swedish (native), English (proficient)' }
+
 export const skillGroups = [
   {
     title: { sv: 'UX & design', en: 'UX & design' },

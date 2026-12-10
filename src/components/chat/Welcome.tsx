@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
 import Icon from '../ui/Icon.tsx'
@@ -20,6 +21,8 @@ export default function Welcome() {
         <span className={a.short ? 'intro-long' : undefined}>{t(a.intro)}</span>
         {a.short && <span className="intro-short">{t(a.short)}</span>}
       </p>
+      {/* För den som hellre skummar än chattar (#168) */}
+      <p className="welcome-overview"><Link to="/oversikt">{t('Hellre en snabb översikt? Se allt på en sida', 'Prefer a quick overview? See it all on one page')}</Link></p>
     </div>
   )
 }

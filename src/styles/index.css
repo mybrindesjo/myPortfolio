@@ -15,6 +15,7 @@
 @import '../features/xray/xray.css';
 @import '../components/chat/sources.css';
 @import '../pages/agents.css';
+@import '../pages/overview.css';
 @import './responsive.css';
 @import './motion.css';
 @import '../components/ui/tooltip.css';
