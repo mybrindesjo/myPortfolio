@@ -2,7 +2,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* scroll-padding-bottom: fokus ska inte hamna dolt bakom det klistriga skrivfältet (WCAG 2.4.11).
    --composer-h mäts i Composer.tsx och följer skrivfältets höjd (#95) */
-html { scroll-padding-top: calc(var(--topbar) + env(safe-area-inset-top) + 12px); scroll-padding-bottom: calc(var(--composer-h, 11.5rem) + var(--tabbar, 0px) + 1rem); -webkit-text-size-adjust: 100%; }
+/* Bakgrund även på html: statusfältet och överscroll på mobil får samma färg som toppraden (#192) */
+html { background: var(--bg); scroll-padding-top: calc(var(--topbar) + env(safe-area-inset-top) + 12px); scroll-padding-bottom: calc(var(--composer-h, 11.5rem) + var(--tabbar, 0px) + 1rem); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: var(--font); font-size: var(--fs-base); line-height: var(--lh);

@@ -17,7 +17,7 @@
         var t = localStorage.getItem('theme');
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
-        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1a1a19' : '#ffffff';
+        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#161616' : '#ffffff';
         document.documentElement.dataset.accent = localStorage.getItem('accent') || 'moss';
       } catch (e) {}
     </script>
