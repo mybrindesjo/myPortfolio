@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Chat, ChatFile, Message, Mode, Reply, Translate } from '../types.ts'
 import { attachmentTopic, fallback, findTopic, matchTopic } from '../data/assistant.ts'
 import { analyzeJobAd, isJobAd } from '../features/match/match.ts'
@@ -16,11 +16,8 @@ type ChatState = {
   deleteChat: (id: string) => void
   regenerate: () => void
   busy: boolean
-  // Hur mycket av kontextfönstret samtalet använder (#180)
   used: number
-  nearlyFull: boolean
   full: boolean
-  // Sant när senaste frågan startade en ny chatt för att den förra var full
   restarted: boolean
   finish: (id: number) => void
   mode: Mode
@@ -37,8 +34,6 @@ export const reducedMotion = () =>
 // Ungefärligt antal tokens: cirka fyra tecken per token
 export const tokens = (text = '') => Math.ceil(text.length / 4)
 export const CONTEXT_LIMIT = 4000
-// Från den här andelen varnar tokenbaren att chatten snart är full
-export const WARN_AT = 0.8
 
 // Texten som ska visas för ett svar, beroende på modell
 export function answerText(t: Translate, m: Message) {
@@ -60,12 +55,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const current = messages[messages.length - 1]
   const busy = !!current && current.status !== 'done'
 
-  // Frågor och färdiga svar räknas, som i en riktig chatt. När kontextfönstret är fullt går
-  // det inte att fortsätta samtalet – nästa fråga börjar en ny chatt (#180)
-  const used = useMemo(() => messages.reduce(
-    (n, m) => n + tokens(m.question) + (m.status === 'done' ? tokens(answerText(t, m)) : 0), 0), [messages, t])
+  const used = messages.reduce((n, m) => n + tokens(m.question) + (m.status === 'done' ? tokens(answerText(t, m)) : 0), 0)
   const full = used >= CONTEXT_LIMIT
-  const nearlyFull = !full && used >= CONTEXT_LIMIT * WARN_AT
 
   // Preferenserna är borttagna (#118); rensa det som sparades tidigare
   useEffect(() => { localStorage.removeItem('prefs') }, [])
@@ -82,18 +73,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [update])
 
   // Lägg undan det aktuella samtalet i historiken
-  const stash = useCallback((list: Message[]) => {
-    if (!list.length) return
-    const done = list.map((m): Message => ({ ...m, status: 'done' }))
-    const title = done[0].question || done[0].files?.[0]?.name || '…'
-    setArchive((a) => [{ id: `c${done[0].id}`, title, at: done[done.length - 1].at, messages: done }, ...a])
-  }, [])
-
   const leave = useCallback(() => {
     clearTimeout(timer.current)
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    stash(messages)
-  }, [messages, stash])
+    if (!messages.length) return
+    const done = messages.map((m): Message => ({ ...m, status: 'done' }))
+    const title = done[0].question || done[0].files?.[0]?.name || '…'
+    setArchive((a) => [{ id: `c${done[0].id}`, title, at: done[done.length - 1].at, messages: done }, ...a])
+  }, [messages])
 
   // files: [{ name, size }] – bara namn och storlek, filen läses aldrig
   const ask = useCallback((question: string, topic?: Reply | null, files: ChatFile[] = []) => {
@@ -108,13 +95,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     } else {
       msg.topic = topic ?? (q ? findTopic(q) : null) ?? (files.length ? attachmentTopic : null)
     }
-    // En full chatt läggs i historiken och frågan börjar en ny, t.ex. ett ämne ur sidopanelen
-    if (full) {
-      leave()
-      setMessages([msg])
-    } else {
-      setMessages((m) => [...m, msg])
-    }
+    if (full) leave()
+    setMessages((m) => (full ? [msg] : [...m, msg]))
     setRestarted(full)
     startAnswer(id)
   }, [busy, mode, agent, startAnswer, full, leave])
@@ -152,7 +134,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   return (
     <ChatContext.Provider
       value={{
-        messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy, used, nearlyFull, full, restarted, finish,
+        messages, archive, ask, stop, newChat, openChat, deleteChat, regenerate, busy, used, full, restarted, finish,
         mode, setMode, agent, setAgent,
       }}
     >
