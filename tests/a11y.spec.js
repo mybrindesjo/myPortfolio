@@ -437,18 +437,10 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
   })
 }
 
-test('beta-märkningen syns bara i toppraden', async ({ page, isMobile }) => {
-  const badge = page.locator('.topbar .beta-badge')
-  await expect(badge).toBeVisible()
-  await expect(badge).toHaveText(/Beta/)
-  // Bara på ett ställe: ingen förklaring i välkomstvyn (#184)
-  await expect(page.locator('.beta-note')).toHaveCount(0)
-  // Märkningen ligger kvar när en chatt är igång, och knapparna i toppraden får plats
+test('ingen betamärkning, och knapparna i toppraden får plats (#167)', async ({ page }) => {
+  await expect(page.locator('.beta-badge, .beta-note')).toHaveCount(0)
+  await expect(page.getByText('Beta', { exact: true })).toHaveCount(0)
   await ask(page, 'Vem är du?')
-  // På smal mobil göms märkningen visuellt i en chatt (titeln behöver platsen), men finns kvar för skärmläsare
-  await expect(badge).toHaveCount(1)
-  if (!isMobile) await expect(badge).toBeVisible()
-  else expect((await badge.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
   const width = page.viewportSize().width
   for (const b of await page.locator('.topbar button:visible').all()) {
     const box = await b.boundingBox()
