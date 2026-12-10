@@ -20,12 +20,13 @@ Byggd med [React](https://react.dev), [Vite](https://vite.dev), [React Router](h
 Kräver Node 24 (se `.nvmrc`, till exempel `nvm use`).
 
 ```bash
-npm install     # installera beroenden (första gången)
-npm run dev     # starta utvecklingsserver på http://localhost:5173
-npm run lint    # kontrollera koden med ESLint
-npm test        # bygg och kör tillgänglighets- och tangentbordstesterna (Playwright + axe)
-npm run build   # bygg sidan till dist/
-npm run preview # förhandsgranska den byggda sidan
+npm install       # installera beroenden (första gången)
+npm run dev       # starta utvecklingsserver på http://localhost:5173
+npm run lint      # kontrollera koden med ESLint
+npm run typecheck # kontrollera typerna med TypeScript (strikt läge)
+npm test          # bygg och kör tillgänglighets- och tangentbordstesterna (Playwright + axe)
+npm run build     # bygg sidan till dist/
+npm run preview   # förhandsgranska den byggda sidan
 ```
 
 Första gången testerna körs behöver Playwright en webbläsare: `npx playwright install chromium`.
@@ -35,35 +36,36 @@ Första gången testerna körs behöver Playwright en webbläsare: `npx playwrig
 ```
 public/img/                bilder (webp), nås med img('Mapp/fil.webp')
 src/
-  main.jsx, App.jsx        start och routes (HashRouter)
+  main.tsx, App.tsx        start och routes (HashRouter)
+  types.ts                 gemensamma typer (Text, Project, Topic, Agent …)
   pages/
-    Home.jsx               chatten: startvy eller samtal + skrivfält
-    Agents.jsx             alla agenter
-    NotFound.jsx           sidan finns inte
+    Home.tsx               chatten: startvy eller samtal + skrivfält
+    Agents.tsx             alla agenter
+    NotFound.tsx           sidan finns inte
   components/
-    Layout.jsx             appskal: sidopanel, toppfält, projektpanel, röntgenläge
-    Sidebar.jsx            sidopanel med chatthistorik, sökning, Utforska, projekt och inställningar
-    ProjectPanel.jsx       projektet bredvid chatten
-    Views.jsx              vyerna under svaren (profil, case, projekt, erfarenhet …)
-    CommandPalette.jsx     ⌘K / Ctrl+K
-    Tour.jsx               guidad tur för nya besökare
-    XRay.jsx               röntgenläget
-    Icon.jsx, Logo.jsx     ikoner (Lucide) och logotyp
+    Layout.tsx             appskal: sidopanel, toppfält, projektpanel, röntgenläge
+    Sidebar.tsx            sidopanel med chatthistorik, sökning, Utforska, projekt och inställningar
+    ProjectPanel.tsx       projektet bredvid chatten
+    Views.tsx              vyerna under svaren (profil, case, projekt, erfarenhet …)
+    CommandPalette.tsx     ⌘K / Ctrl+K
+    Tour.tsx               guidad tur för nya besökare
+    XRay.tsx               röntgenläget
+    Icon.tsx, Logo.tsx     ikoner (Lucide) och logotyp
     Choice, Table, CodeBlock, Gallery   små återanvändbara komponenter
     chat/                  delarna i chatten: Composer, Message, Actions, Sources,
                            Welcome, Conversation, TokenBar, Bubble
   context/
-    chat.jsx               samtalet: frågor, svar, historik och agent
-    settings.jsx           tema, språk, röntgenläge, tur – och t() för översättning
+    chat.tsx               samtalet: frågor, svar, historik och agent
+    settings.tsx           tema, språk, röntgenläge, tur – och t() för översättning
   data/
-    assistant.js           frågorna (topics), nyckelord och svar
-    profile.js             om mig, erfarenhet, utbildning, kompetenser
-    projects.js            projekten
-    agents.js              agenterna och deras perspektiv
-    match.js               matchning mot jobbannonser
-    sources.js             källorna som visas under svaren
+    assistant.ts           frågorna (topics), nyckelord och svar
+    profile.ts             om mig, erfarenhet, utbildning, kompetenser
+    projects.ts            projekten
+    agents.ts              agenterna och deras perspektiv
+    match.ts               matchning mot jobbannonser
+    sources.ts             källorna som visas under svaren
   hooks/                   useEscape, useDismiss, useGoHome
-  lib/                     dom.js (fokus, urklipp …), format.js, reader.js (skärmläsarvyn)
+  lib/                     dom.ts (fokus, urklipp …), format.ts, reader.ts (skärmläsarvyn)
   styles.css               all CSS (färgerna ligger överst)
 tests/a11y.spec.js         Playwright-tester med axe, desktop och mobil
 ```
@@ -74,11 +76,11 @@ All text skrivs på både svenska och engelska, antingen som `{ sv: 'Hej', en: '
 
 **Ändra en text:** innehållet (svar, profil, projekt) ligger i `src/data/`. Texter i gränssnittet, som knappar och etiketter, ligger i `src/components/` och `src/pages/`.
 
-**Lägga till en fråga:** lägg till ett objekt i `topics` i `src/data/assistant.js` med `id`, `icon`, `question`, `keywords`, `answer` och gärna en `view` och `followUps`. Frågan blir då sökbar i chatten, sidopanelen och kommandopaletten.
+**Lägga till en fråga:** lägg till ett objekt i `topics` i `src/data/assistant.ts` med `id`, `icon`, `question`, `keywords`, `answer` och gärna en `view` och `followUps`. Frågan blir då sökbar i chatten, sidopanelen och kommandopaletten.
 
 **Lägga till ett projekt:**
 1. Lägg bilderna i `public/img/MittProjekt/` (`.webp`, högst cirka 1600 px breda).
-2. Lägg till ett objekt i `src/data/projects.js` (kopiera ett befintligt).
+2. Lägg till ett objekt i `src/data/projects.ts` (kopiera ett befintligt).
 3. Klart. Projektet syns i sidopanelen, i svaret om projekt, i kommandopaletten och som egen projektpanel.
 
 ## Tillgänglighet

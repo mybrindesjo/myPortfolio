@@ -1,0 +1,318 @@
+import type { Entry } from '../types.ts'
+
+// Allt innehåll om mig. Texter skrivs som { sv, en }.
+
+export const profile = {
+  name: 'My Brindesjö',
+  email: 'my.brindesjo@gmail.com',
+  role: { sv: 'UX/UI-designer & frontendutvecklare', en: 'UX/UI designer & frontend developer' },
+  tagline: {
+    sv: 'Jag gillar när saker blir enkla – för alla.',
+    en: 'I like it when things get simple – for everyone.',
+  },
+  intro: {
+    sv: 'Jag designar och bygger digitala tjänster som alla kan använda. Jag är specialiserad på digital tillgänglighet (WCAG) och UX för AI och arbetar hela vägen från användarbehov och Figma till React och TypeScript.',
+    en: 'I design and build digital services that everyone can use. I specialise in digital accessibility (WCAG) and UX for AI, and work all the way from user needs and Figma to React and TypeScript.',
+  },
+  now: {
+    sv: 'Just nu: frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb',
+    en: 'Right now: frontend for the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab',
+  },
+}
+
+export const stats = [
+  { value: { sv: 'Hela Jordbruksverket', en: 'The whole Swedish Board of Agriculture' }, label: { sv: 'har tillgång till Ragnar', en: 'has access to Ragnar' } },
+  { value: 'WCAG', label: { sv: 'granskade, planerade och rättade jag själv', en: 'audited, planned and fixed by me' } },
+  { value: 'VM 2023', label: { sv: 'med svenska sportkörningslandslaget', en: 'with the Swedish carriage driving team' } },
+]
+
+export const principles = [
+  {
+    title: { sv: 'Tillgängligt först', en: 'Accessible first' },
+    text: {
+      sv: 'Tangentbord, fokus, skärmläsare och kontrast är inte extra – det är grunden. Jag granskar mot WCAG och rättar det jag hittar.',
+      en: 'Keyboard, focus, screen readers and contrast are not extras – they are the foundation. I audit against WCAG and fix what I find.',
+    },
+  },
+  {
+    title: { sv: 'Sedan enkelt', en: 'Then simple' },
+    text: {
+      sv: 'Ett komplext flöde ska kännas självklart. Jag utgår från användarnas behov och skalar bort allt som inte hjälper dem.',
+      en: 'A complex flow should feel obvious. I start from user needs and strip away everything that does not help them.',
+    },
+  },
+  {
+    title: { sv: 'Sedan effektivt', en: 'Then efficient' },
+    text: {
+      sv: 'Jag använder återanvändbara komponenter och AI-verktyg för snabba prototyper – men granskar alltid resultatet kritiskt.',
+      en: 'I use reusable components and AI tools for fast prototypes – but always review the result critically.',
+    },
+  },
+]
+
+// Utvalt case från Jordbruksverket (text, inga skärmdumpar)
+export const featured = {
+  eyebrow: { sv: 'Utvalt case · Examensarbete & vikariat', en: 'Featured case · Degree project & position' },
+  title: { sv: 'AI för alla', en: 'AI for everyone' },
+  subtitle: {
+    sv: 'Jag gjorde Jordbruksverkets AI-assistent Ragnar begriplig och trygg för medarbetare utan teknisk bakgrund.',
+    en: 'I made the Swedish Board of Agriculture’s AI assistant Ragnar understandable and safe for employees without a technical background.',
+  },
+  steps: [
+    { sv: 'Expertgranskning', en: 'Expert review' },
+    { sv: 'Design i Figma', en: 'Design in Figma' },
+    { sv: 'React + TypeScript', en: 'React + TypeScript' },
+    { sv: 'WCAG-åtgärdsplan', en: 'WCAG action plan' },
+  ],
+  points: [
+    {
+      sv: 'Nytt gränssnitt där svaren blev lättare att förstå och tjänsten enklare att navigera.',
+      en: 'A new interface where answers became easier to understand and the service easier to navigate.',
+    },
+    {
+      sv: 'UX för AI: användare förstår vad assistenten kan – och inte kan.',
+      en: 'UX for AI: users understand what the assistant can – and cannot – do.',
+    },
+    {
+      sv: 'Tokenbar i realtid, inkognitoläge och integrerad canvas med diff mellan versioner.',
+      en: 'Real-time token bar, incognito mode and an integrated canvas with diffs between versions.',
+    },
+    {
+      sv: 'Promptbibliotek, promptbyggare för promptkedjor och agentvy med tydliga roller.',
+      en: 'Prompt library, prompt builder for prompt chains and an agent view with clear roles.',
+    },
+    {
+      sv: 'Tangentbordsnavigering, fokushantering och skärmläsarstöd – plus en omstrukturerad kodbas.',
+      en: 'Keyboard navigation, focus management and screen reader support – plus a restructured codebase.',
+    },
+    {
+      sv: 'Dashboard för en generativ AI-lösning som gör fältkontroller till begripliga rådgivningsbrev.',
+      en: 'A dashboard for a generative AI solution that turns field inspections into clear advisory letters.',
+    },
+  ],
+  // Från examensarbetet "AI för alla" (Chas Academy 2026)
+  question: {
+    sv: 'Hur kan gränssnittet i en intern AI-assistent göra AI begriplig, trygg och användbar för medarbetare utan teknisk bakgrund?',
+    en: 'How can the interface of an internal AI assistant make AI understandable, safe and useful for employees without a technical background?',
+  },
+  insights: [
+    {
+      title: { sv: 'Visa och vägled – dölj inte', en: 'Show and guide – don’t hide' },
+      text: { sv: 'Jag tog inte bort några funktioner. I stället gjorde jag det synligt vad assistenten gör, kan och inte kan.', en: 'I didn’t remove any features. Instead I made it visible what the assistant does, can and cannot do.' },
+    },
+    {
+      title: { sv: 'Gör det osynliga synligt', en: 'Make the invisible visible' },
+      text: { sv: 'Tokenbaren visar hur mycket av kontextfönstret samtalet använder – så att AI:n inte blir en svart låda.', en: 'The token bar shows how much of the context window a conversation uses – so the AI is not a black box.' },
+    },
+    {
+      title: { sv: 'Tillgänglighet från början', en: 'Accessibility from the start' },
+      text: { sv: 'Jag byggde tangentbordsnavigering, fokushantering och skärmläsarstöd som en egen återanvändbar modul.', en: 'I built keyboard navigation, focus management and screen reader support as a reusable module of its own.' },
+    },
+  ],
+  quote: {
+    text: { sv: 'My kombinerar känsla för design med förmågan att faktiskt bygga.', en: 'My combines a feel for design with the ability to actually build.' },
+    by: { sv: 'AI-strateg, Jordbruksverket', en: 'AI strategist, Swedish Board of Agriculture' },
+  },
+  tags: ['React', 'TypeScript', 'Figma', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
+}
+
+export const socials = [
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/mybrindesjo/' },
+  { name: 'GitHub', href: 'https://github.com/mybrindesjo' },
+  { name: 'E-post', nameEn: 'Email', href: 'mailto:my.brindesjo@gmail.com' },
+]
+
+export const work: Entry[] = [
+  {
+    name: 'Jordbruksverket, AI-labbet',
+    role: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
+    date: { sv: 'nov 2025 – nu', en: 'Nov 2025 – present' },
+    details: {
+      sv: 'LIA och examensarbete, därefter vikariat. Jönköping (hybrid). Jag handledde praktikanter och bidrog till en öppen källkodsversion av AI-assistenten.',
+      en: 'Internship and degree project, then a fixed-term position. Jönköping (hybrid). I supervised interns and contributed to an open-source version of the AI assistant.',
+    },
+  },
+  {
+    logo: 'CompanyLogo/skansen.webp',
+    name: 'Skansen',
+    role: { sv: 'Lokalvårdare', en: 'Cleaner' },
+    date: { sv: 'okt 2023 – sep 2025', en: 'Oct 2023 – Sep 2025' },
+  },
+  {
+    logo: 'CompanyLogo/strangnaskommun.webp',
+    name: 'Strängnäs kommun',
+    role: { sv: 'Vårdbiträde', en: 'Care assistant' },
+    date: { sv: 'apr 2024 – aug 2024', en: 'Apr 2024 – Aug 2024' },
+  },
+  {
+    initials: 'SE',
+    name: { sv: 'Svenska sportkörningslandslaget', en: 'Swedish carriage driving team' },
+    role: { sv: 'Hästskötare, internationella tävlingar och VM 2023', en: 'Groom, international competitions and World Championships 2023' },
+    date: { sv: 'apr 2023 – okt 2023', en: 'Apr 2023 – Oct 2023' },
+  },
+  {
+    initials: 'HS',
+    name: { sv: 'Hovstallet, Bollerups naturbruksgymnasium, Häståkeriet m.fl.', en: 'Royal Stables, Bollerup agricultural school, Häståkeriet and more' },
+    role: { sv: 'Hästskötare och praktik', en: 'Groom and internships' },
+    date: { sv: '2020 – 2023', en: '2020 – 2023' },
+  },
+]
+
+export const education: Entry[] = [
+  {
+    initials: 'NBI',
+    name: 'NBI/Handelsakademin',
+    role: { sv: 'DevSecOps med säkerhetsinriktning, halvfart', en: 'DevSecOps with a security focus, part-time' },
+    date: { sv: 'nov 2026 – maj 2027', en: 'Nov 2026 – May 2027' },
+  },
+  {
+    logo: 'CompanyLogo/chasacademy.webp',
+    name: 'Chas Academy',
+    role: { sv: 'UX/UI-designer med frontendkompetens, YH-examen (420 YH-poäng)', en: 'UX/UI designer with frontend skills, higher vocational degree (420 higher vocational education credits)' },
+    date: { sv: 'sep 2024 – jun 2026', en: 'Sep 2024 – Jun 2026' },
+    details: {
+      sv: 'Specialisering inom digital tillgänglighet och WCAG. UI-design och grafisk formgivning · Frontendprogrammering · React · Interaktionsdesign · IT Tech and Operations',
+      en: 'Specialisation in digital accessibility and WCAG. UI and graphic design · Frontend programming · React · Interaction design · IT Tech and Operations',
+    },
+  },
+  {
+    logo: 'CompanyLogo/axesslab.webp',
+    name: 'Axess Lab',
+    role: { sv: 'Inkluderande design och digital tillgänglighet', en: 'Inclusive design and digital accessibility' },
+    date: { sv: 'okt 2025', en: 'Oct 2025' },
+  },
+  {
+    logo: 'CompanyLogo/sodra.webp',
+    name: 'Södra Stockholms folkhögskola',
+    role: { sv: 'Folkhögskolestudier', en: 'Folk high school studies' },
+    date: { sv: 'aug 2023 – maj 2024', en: 'Aug 2023 – May 2024' },
+  },
+  {
+    logo: 'CompanyLogo/bollerup.webp',
+    name: 'Bollerups naturbruksgymnasium',
+    role: { sv: 'Gymnasieutbildning, inriktning häst', en: 'Upper secondary, equine programme' },
+    date: { sv: 'aug 2021 – jun 2023', en: 'Aug 2021 – Jun 2023' },
+  },
+]
+
+export const story = {
+  // Fyra lärdomar från stallet och hur de syns i UX-arbetet i dag (bygger på CV:t)
+  lessons: [
+    {
+      title: { sv: 'Planera in i minsta detalj', en: 'Plan down to the smallest detail' },
+      stable: {
+        sv: 'Inför varje tävling skulle hästar, utrustning och vagnar vara klara för transport. Det som glöms hemma är svårt att ordna på plats.',
+        en: 'Before every competition, horses, equipment and carriages had to be ready for transport. Whatever is left behind is hard to sort out on site.',
+      },
+      ux: {
+        sv: 'Jag delar upp arbetet i tydliga steg och checklistor, till exempel en åtgärdsplan efter en tillgänglighetsgranskning, så att inget missas före lansering.',
+        en: 'I break the work into clear steps and checklists, such as an action plan after an accessibility audit, so that nothing is missed before launch.',
+      },
+    },
+    {
+      title: { sv: 'Se det som inte sägs', en: 'Notice what goes unsaid' },
+      stable: {
+        sv: 'En häst berättar inte vad som är fel. Man ser det i hur den rör sig, äter och beter sig – och veterinärbesiktningen på tävling kräver att man märker det i tid.',
+        en: 'A horse does not tell you what is wrong. You see it in how it moves, eats and behaves – and the vet inspection at a competition means you have to notice in time.',
+      },
+      ux: {
+        sv: 'Jag tittar på hur människor faktiskt använder ett gränssnitt, inte bara på vad de säger. Och jag testar själv med skärmläsare och bara tangentbord, så att ingen faller bort.',
+        en: 'I look at how people actually use an interface, not just what they say. And I do my own testing with a screen reader and keyboard only, so that no one is left out.',
+      },
+    },
+    {
+      title: { sv: 'Lugn under press', en: 'Calm under pressure' },
+      stable: {
+        sv: 'På internationella tävlingar i Europa och VM 2023 fanns inga omtag. Tidsschemat skulle hålla och hästen skulle vara trygg, hur stressigt det än var runt omkring.',
+        en: 'At international competitions in Europe and the 2023 World Championships there were no second chances. The schedule had to hold and the horse had to feel safe, however hectic things got around it.',
+      },
+      ux: {
+        sv: 'När en deadline närmar sig prioriterar jag det viktigaste och håller huvudet kallt – tillgängligt först, sedan enkelt, sedan effektivt.',
+        en: 'When a deadline approaches, I prioritise what matters most and keep a cool head – accessible first, then simple, then efficient.',
+      },
+    },
+    {
+      title: { sv: 'Ett litet steg i taget', en: 'One small step at a time' },
+      stable: {
+        sv: 'Jag omskolar en av mina egna hästar från travet till ridning och körning. Det går inte att skynda på – man testar, ser hur hästen svarar och justerar.',
+        en: 'I am retraining one of my own horses from harness racing to riding and driving. It cannot be rushed – you try something, see how the horse responds and adjust.',
+      },
+      ux: {
+        sv: 'På samma sätt itererar jag en design: skissa, testa, lyssna och förbättra, i stället för att försöka få allt rätt på en gång.',
+        en: 'In the same way, I iterate on a design: sketch, test, listen and improve, instead of trying to get everything right at once.',
+      },
+    },
+  ],
+  extras: [
+    {
+      title: { sv: 'Ledare', en: 'Leader' },
+      text: {
+        sv: 'Jag är ledare i Scouterna och i Mariefreds Ridklubbs ungdomssektion.',
+        en: 'I’m a leader in the Scouts and in Mariefred Riding Club’s youth section.',
+      },
+    },
+    {
+      title: { sv: 'Styrelseledamot', en: 'Board member' },
+      text: {
+        sv: 'Jag ansvarar för webbplatsen i en sommarstugeförening.',
+        en: 'I’m in charge of the website for a summer cottage association.',
+      },
+    },
+    {
+      title: { sv: 'Tävlingsinriktad', en: 'Competitive' },
+      text: {
+        sv: 'Jag tävlar inom hästsport och har också förarbevis för traktor och terränghjuling.',
+        en: 'I compete in equestrian sports and also hold licences for tractor and ATV.',
+      },
+    },
+  ],
+}
+
+export const skillGroups = [
+  {
+    title: { sv: 'UX & design', en: 'UX & design' },
+    items: [
+      'UX research',
+      { sv: 'Användarbehov', en: 'User needs' },
+      { sv: 'Användbarhetstester', en: 'Usability testing' },
+      { sv: 'Interaktionsdesign', en: 'Interaction design' },
+      'Wireframing',
+      { sv: 'Prototyper', en: 'Prototyping' },
+      { sv: 'Designsystem', en: 'Design systems' },
+      { sv: 'UI & visuell design', en: 'UI & visual design' },
+    ],
+  },
+  {
+    title: { sv: 'Tillgänglighet', en: 'Accessibility' },
+    items: [
+      'WCAG',
+      { sv: 'Inkluderande design', en: 'Inclusive design' },
+      { sv: 'Tillgänglighetsgranskning', en: 'Accessibility audits' },
+      { sv: 'Skärmläsartester', en: 'Screen reader testing' },
+      { sv: 'DOS-lagen', en: 'Swedish DOS Act' },
+    ],
+  },
+  {
+    title: { sv: 'Frontend', en: 'Frontend' },
+    items: [
+      'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'React Native', 'Tailwind', 'Vite', 'Node.js',
+      { sv: 'Python (grund)', en: 'Python (basic)' },
+      { sv: 'Responsiv design', en: 'Responsive design' },
+      { sv: 'API-integration', en: 'API integration' },
+    ],
+  },
+  {
+    title: { sv: 'Verktyg & AI', en: 'Tools & AI' },
+    items: ['Figma', 'Figma Make', 'VS Code', 'Git', 'GitLab', 'GitHub', 'Copilot', 'Claude Code', 'ChatGPT'],
+  },
+  {
+    title: { sv: 'Arbetssätt', en: 'Ways of working' },
+    items: [
+      { sv: 'Agilt arbete', en: 'Agile' },
+      { sv: 'Kravställning', en: 'Requirements' },
+      { sv: 'Dokumentation', en: 'Documentation' },
+      { sv: 'Tvärfunktionellt samarbete', en: 'Cross-functional teamwork' },
+      { sv: 'Handledning', en: 'Mentoring' },
+    ],
+  },
+]

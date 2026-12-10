@@ -1,5 +1,5 @@
 # Kvalitetskontroll vid varje push och pull request:
-# lint, tillgänglighet (axe, WCAG 2.2 AA), tangentbord och Lighthouse.
+# lint, typkontroll, tillgänglighet (axe, WCAG 2.2 AA), tangentbord och Lighthouse.
 name: Kvalitet
 
 on:
@@ -23,6 +23,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # TypeScript i strikt läge (#177)
+      - run: npm run typecheck
       # Webbläsaren sparas mellan körningar, så att den inte laddas ner varje gång (#142)
       - uses: actions/cache@v6
         with:
