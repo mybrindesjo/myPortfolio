@@ -35,6 +35,3 @@
 .send:active:not(:disabled) { transform: scale(0.96); }
 .send:disabled { background: var(--hover); color: var(--muted); }
 .stop-icon { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
-
-/* Tom chatt på desktop: skrivfältet ligger mitt i startvyn, under förslagen (#184) */
-@media (width > 600px) { .chat.is-empty .composer-wrap { position: static; margin-top: var(--s-5); padding: 0; background: none; } }
