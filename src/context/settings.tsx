@@ -72,8 +72,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    // Webbläsarens verktygsfält i samma färg som sidan, även när ett eget tema går emot enheten
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1a1a19' : '#ffffff')
+    // Webbläsarens verktygsfält i samma färg som sidan (--bg i tokens.css, #192), även när ett eget tema går emot enheten
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#161616' : '#ffffff')
   }, [theme])
   useEffect(() => { localStorage.setItem('theme', themeChoice) }, [themeChoice])
 

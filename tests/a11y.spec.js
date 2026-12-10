@@ -1617,6 +1617,23 @@ test('temat kan följa systemet, även medan sidan är öppen', async ({ page, i
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
+test('statusfältet har samma färg som toppraden i ljust och mörkt läge (#192)', async ({ page, isMobile }) => {
+  const hex = (rgb) => '#' + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('')
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
+    const { meta, topbar, html } = await page.evaluate(() => ({
+      meta: document.querySelector('meta[name="theme-color"]').content,
+      topbar: getComputedStyle(document.querySelector('.topbar')).backgroundColor,
+      html: getComputedStyle(document.documentElement).backgroundColor,
+    }))
+    expect(hex(html)).toBe(meta)
+    // På mobil är toppraden tät och når upp under statusfältet (på skrivbord är den 96 % tät)
+    if (isMobile) expect(hex(topbar)).toBe(meta)
+  }
+})
+
 test('en full chatt går inte att skicka i och ber om en ny chatt', async ({ page }) => {
   // #180: gränsen i tokenbaren gäller – en full chatt kan inte fortsätta
   const long = 'hej '.repeat(2000)
