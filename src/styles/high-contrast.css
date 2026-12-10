@@ -1,6 +1,8 @@
 /* ---------- Högkontrast ---------- */
 @media (forced-colors: active) {
   .composer, .card, .btn, .send, .token-track { border: 1px solid CanvasText; }
+  /* Gradienten tas bort i tvingade färger: en hel bakgrund, så att chatten inte syns genom statusraden (#189) */
+  .composer-wrap { background: Canvas; }
   .token-seg { forced-color-adjust: none; background: Highlight; }
   .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */

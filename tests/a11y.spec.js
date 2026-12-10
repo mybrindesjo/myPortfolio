@@ -1634,33 +1634,32 @@ test('statusfältet har samma färg som toppraden i ljust och mörkt läge (#192
   }
 })
 
-test('en full chatt går inte att skicka i och ber om en ny chatt', async ({ page }) => {
-  // #180: gränsen i tokenbaren gäller – en full chatt kan inte fortsätta
+test('en full chatt säger det på tokenraden, och nästa fråga startar en ny chatt (#180, #189)', async ({ page, isMobile }) => {
   const long = 'hej '.repeat(2000)
   await ask(page, long)
   const status = page.locator('#token-status')
   await expect(status).toHaveText('')
   // Från 80 % varnar den först
   await ask(page, 'hej '.repeat(1200))
-  await expect(status).toHaveText('Chatten är snart full. När den är det behöver du starta en ny chatt.')
-  await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
+  await expect(status).toHaveText('Chatten är snart full. När den är full startar nästa fråga en ny chatt.')
   await ask(page, long)
-  await expect(status).toHaveText('Chatten är full. Starta en ny chatt för att fortsätta – den här finns kvar i chatthistoriken.')
+  await expect(status).toHaveText('Chatten är full. Nästa fråga startar en ny chatt. Den här finns kvar i chatthistoriken.')
+  // Ingen knapp för att starta om – skrivfältet räcker
+  await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
+  // Statusen står på samma rad som siffrorna (på desktop, där siffrorna syns)
+  if (!isMobile) {
+    const [s, total] = await Promise.all([status.boundingBox(), page.locator('.token-total').boundingBox()])
+    expect(Math.abs(s.y - total.y)).toBeLessThan(total.height)
+    expect(s.x).toBeLessThan(total.x)
+  }
   const input = page.locator('#ask-input')
-  await expect(input).toHaveAttribute('placeholder', 'Chatten är full – starta en ny chatt')
-  await input.fill('En fråga till')
-  await expect(page.getByRole('button', { name: 'Skicka', exact: true })).toBeDisabled()
-  await input.press('Enter')
-  await expect(page.locator('.bubble')).toHaveCount(3)
+  await expect(input).toHaveAttribute('placeholder', 'Ställ en fråga för att starta en ny chatt')
   await audit(page, 'full chatt')
 
-  const restart = page.getByRole('button', { name: 'Starta ny chatt' })
-  await restart.click()
-  await expect(status).toHaveText('')
-  await expect(restart).toHaveCount(0)
-  await expect(input).toBeFocused()
+  await ask(page, 'Vem är du?')
+  await expect(status).toHaveText('Chatten var full, så frågan startade en ny chatt. Den förra finns kvar i chatthistoriken.')
+  await expect(page.locator('.bubble')).toHaveCount(1)
   await expect(input).toHaveAttribute('placeholder', 'Fråga mig vad som helst')
-  await expect(page.locator('.bubble')).toHaveCount(0)
 })
 
 test('ett ämne ur sidopanelen i en full chatt startar en ny chatt och säger det', async ({ page, isMobile }) => {
@@ -1668,11 +1667,10 @@ test('ett ämne ur sidopanelen i en full chatt startar en ny chatt och säger de
   const long = 'hej '.repeat(2000)
   await ask(page, long)
   await ask(page, long)
-  await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toBeVisible()
+  await expect(page.locator('#token-status')).toHaveText(/^Chatten är full/)
   await page.getByRole('complementary').getByRole('button', { name: 'Vem är du?' }).click()
   await expect(page.locator('#token-status')).toHaveText('Chatten var full, så frågan startade en ny chatt. Den förra finns kvar i chatthistoriken.')
   await expect(page.locator('.bubble')).toHaveCount(1)
-  await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
 })
 
 
@@ -1702,4 +1700,14 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
   await expect(side.getByRole('link', { name: 'BuildBoard' })).toBeVisible()
   await expect(side.getByRole('button', { name: 'Projekt', exact: true })).toHaveCount(0)
   await expect(side.getByRole('heading', { name: 'Projekt' })).toBeVisible()
+})
+
+test('Vem är du? visar yrkesnyckeltal och VM 2023 under Kul att veta (#167)', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const answer = page.locator('.bot-body').last()
+  const numbers = answer.getByRole('heading', { name: 'I siffror' }).locator('xpath=following-sibling::ul[1]')
+  await expect(numbers).toContainText('6 veckor')
+  await expect(numbers).not.toContainText('VM 2023')
+  const fun = answer.getByRole('heading', { name: 'Kul att veta' }).locator('xpath=following-sibling::ul[1]')
+  await expect(fun).toContainText('VM 2023')
 })

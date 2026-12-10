@@ -17,7 +17,7 @@ export const sources: Record<string, Source> = {
   },
   story: {
     label: { sv: 'Min berättelse', en: 'My story' },
-    detail: { sv: 'Från hästskötare till UX', en: 'From groom to UX' },
+    detail: { sv: 'Från hästskötare till UX', en: 'From horse handler to UX' },
     to: { topic: 'background' },
   },
   linkedin: {
