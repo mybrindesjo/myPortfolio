@@ -4,7 +4,7 @@
   background: linear-gradient(to bottom, transparent, var(--bg) var(--s-4));
 }
 .composer {
-  /* En rad i alla storlekar: + till vänster, textfältet, tokenringen, mikrofon och skicka till höger (#123, #184).
+  /* En rad i alla storlekar: + till vänster, textfältet, mikrofon och skicka till höger (#123).
      Ikonerna stannar i nederkant när texten växer. */
   position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; min-height: 52px; padding: var(--s-1);
   border: 1px solid var(--line-strong); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow);

@@ -1683,7 +1683,14 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
   await audit(page, 'hopfällda avsnitt')
   await page.reload()
   await expect(side.getByRole('button', { name: 'Utforska', exact: true })).toHaveAttribute('aria-expanded', 'false')
-  // En sökning visar träffarna även i ett hopfällt avsnitt
+  // Tangentbord: Enter fäller ut avsnittet igen
+  const explore = side.getByRole('button', { name: 'Utforska', exact: true })
+  await explore.focus()
+  await page.keyboard.press('Enter')
+  await expect(explore).toHaveAttribute('aria-expanded', 'true')
+  // En sökning visar träffarna även i ett hopfällt avsnitt, och rubriken är då bara text
   await side.getByRole('searchbox').fill('build')
   await expect(side.getByRole('link', { name: 'BuildBoard' })).toBeVisible()
+  await expect(side.getByRole('button', { name: 'Projekt', exact: true })).toHaveCount(0)
+  await expect(side.getByRole('heading', { name: 'Projekt' })).toBeVisible()
 })

@@ -61,9 +61,7 @@
 }
 .section-toggle svg { transition: transform var(--dur-fast) var(--ease); }
 .section-toggle[aria-expanded='false'] svg { transform: rotate(-90deg); }
-.section-toggle:disabled { cursor: default; }
-.section-toggle:disabled svg { visibility: hidden; }
-@media (hover: hover) { .section-toggle:hover:not(:disabled) { background: var(--hover); color: var(--text); } }
+@media (hover: hover) { .section-toggle:hover { background: var(--hover); color: var(--text); } }
 .side-empty { margin: var(--s-3); font-size: var(--fs-md); color: var(--muted); }
 .side-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .side-list[hidden] { display: none; } /* hopfällt avsnitt (#184) */

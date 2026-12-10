@@ -1,15 +1,27 @@
 /* ---------- Agenter ---------- */
-.page { width: min(100% - 2rem, var(--thread)); margin-inline: auto; padding: 2rem 0 4rem; }
-.page h1 { margin-bottom: 0.4rem; }
-.page-intro { max-width: 60ch; margin-bottom: 1.5rem; color: var(--muted); }
-.agent-list { display: grid; gap: 0.6rem; }
-.agent-card { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: start; }
-.agent-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.agent-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
-.agent-body h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0.1rem 0 0.2rem; font-size: 1rem; }
-.agent-body p { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--muted); }
-.agent-body .tags { margin: 0; }
-.agent-status { padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 650; }
+.page { width: min(100% - 2rem, var(--thread)); margin-inline: auto; padding: var(--s-6) 0 var(--s-8); }
+.page h1 { margin-bottom: var(--s-2); }
+.page-intro { max-width: 60ch; margin-bottom: var(--s-5); color: var(--muted); }
+
+/* Agentkorten: avskalade. Det aktiva kortet visas med texten Aktiv och accent på ikonen, utan ram som liknar fokus (#184) */
+.agent-list { display: grid; gap: var(--s-2); }
+.agent-card { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); }
+.agent-icon {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm);
+  background: var(--soft); color: var(--muted);
+}
+.agent-card.is-active .agent-icon { background: var(--accent-soft); color: var(--accent); }
+.agent-body { min-width: 0; }
+.agent-body h2 { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 2px; font-size: var(--fs-base); line-height: var(--lh-snug); }
+.agent-body p { margin: 0 0 var(--s-1); font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--muted); }
+/* Fokus som stillsam text med punkter emellan i stället för chips */
+.agent-body .tags { gap: 0; margin: 0; font-size: var(--fs-xs); color: var(--muted); }
+.agent-body .tags li { padding: 0; border-radius: 0; background: none; font-size: inherit; }
+.agent-body .tags li + li::before { content: '·'; margin-inline: var(--s-2); }
+.agent-status {
+  padding: 0 var(--s-2); border: 1px solid var(--accent); border-radius: var(--r-full); color: var(--accent);
+  font-size: var(--fs-xs); font-weight: 500; line-height: 1.6;
+}
 .welcome-agent { display: inline-flex; margin-bottom: 0.6rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.8rem; font-weight: 600; }
 .lens { display: flex; gap: 0.55rem; margin: -0.25rem 0 0.9rem; padding: 0.6rem 0.8rem; border-left: 2px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--side); font-size: 0.93rem; }
 .lens svg { margin-top: 4px; color: var(--accent); }
@@ -22,6 +34,6 @@
 a.side-action { text-decoration: none; }
 a.side-action[aria-current] { background: var(--hover); }
 @media (max-width: 600px) {
-  .agent-card { grid-template-columns: auto 1fr; }
+  .agent-card { grid-template-columns: auto 1fr; align-items: start; padding: var(--s-4); }
   .agent-card .btn { grid-column: 2; justify-self: start; }
 }
