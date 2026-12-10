@@ -1,4 +1,4 @@
-import { profile, stats } from '../../data/profile.ts'
+import { profile, stats, funFacts } from '../../data/profile.ts'
 import { useSettings } from '../../context/settings.tsx'
 
 export default function ProfileView() {
@@ -15,6 +15,10 @@ export default function ProfileView() {
       <h3>{t('I siffror', 'In numbers')}</h3>
       <ul>
         {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
+      </ul>
+      <h3>{t('Kul att veta', 'Fun fact')}</h3>
+      <ul>
+        {funFacts.map((f, i) => <li key={i}>{t(f)}</li>)}
       </ul>
     </>
   )
