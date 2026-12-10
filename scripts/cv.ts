@@ -11,6 +11,7 @@ import type { Lang, Text } from '../src/types.ts'
 const SITE = 'https://mybrindesjo.se'
 const OUT = 'public/cv'
 const featuredSlugs = ['ai-for-alla', 'ai-labbet']
+const GREEN = '#2e6150' // samma gröna som i Mys CV, 7,4:1 mot vitt
 const file = (lang: Lang) => `My-Brindesjo-CV-${lang}.pdf`
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -45,34 +46,40 @@ function html(lang: Lang) {
 <style>
   @font-face { font-family: Inter; src: url(${font('inter-latin-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; }
   @font-face { font-family: Inter; src: url(${font('inter-latin-ext-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; unicode-range: U+0100-024F; }
-  @page { size: A4; margin: 16mm 18mm; }
+  /* Samma uttryck som Mys eget CV: grönt band upptill, rubriker i versaler med grön linje (#169) */
+  @page { size: A4; margin: 16mm 0 18mm; }
+  @page :first { margin-top: 0; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 9.5pt/1.45 Inter, system-ui, sans-serif; color: #1a1a19; }
   a { color: inherit; }
-  header { margin: 0 0 14pt; padding: 0 0 12pt; border-bottom: 2pt solid #3d5c4e; }
-  h1 { margin: 0; font-size: 24pt; line-height: 1.1; letter-spacing: -0.02em; color: #3d5c4e; }
-  .role { margin: 3pt 0 6pt; font-size: 11pt; font-weight: 600; }
-  .contact { display: flex; flex-wrap: wrap; gap: 2pt 12pt; margin: 0; padding: 0; list-style: none; }
-  h2 { margin: 14pt 0 6pt; padding-bottom: 2pt; border-bottom: 0.75pt solid #c9c9c4; font-size: 11pt; letter-spacing: 0.01em; color: #3d5c4e; break-after: avoid; }
+  header { margin: 0 0 16pt; padding: 16mm 18mm 12pt; background: ${GREEN}; color: #fff; }
+  main, footer { padding-inline: 18mm; }
+  h1 { margin: 0; font-size: 28pt; line-height: 1.05; letter-spacing: -0.02em; }
+  .role { margin: 4pt 0 8pt; font-size: 11.5pt; font-weight: 600; }
+  .contact { display: flex; flex-wrap: wrap; gap: 2pt 0; margin: 0; padding: 0; list-style: none; }
+  .contact li + li { margin-left: 6pt; padding-left: 6pt; border-left: 0.75pt solid rgba(255, 255, 255, 0.7); }
+  .contact a { text-decoration: none; }
+  h2 { margin: 14pt 0 7pt; padding-bottom: 3pt; border-bottom: 1.25pt solid ${GREEN}; font-size: 10pt; letter-spacing: 0.1em; text-transform: uppercase; color: ${GREEN}; break-after: avoid; }
   h3 { margin: 0; font-size: 10pt; }
   p { margin: 0 0 4pt; }
   ul.list { margin: 0; padding: 0; list-style: none; }
-  .entry { margin-bottom: 7pt; break-inside: avoid; }
+  .entry { margin-bottom: 8pt; break-inside: avoid; }
   .entry-head { display: flex; justify-content: space-between; gap: 12pt; align-items: baseline; }
   .date { flex: none; color: #5f5f5b; }
-  .where { color: #5f5f5b; font-weight: 500; }
-  .bullets { margin: 2pt 0 0; padding-left: 12pt; }
+  .where { margin-bottom: 2pt; color: #5f5f5b; font-weight: 600; }
+  .bullets { margin: 2pt 0 4pt; padding-left: 12pt; }
   .bullets li { margin-bottom: 1.5pt; }
   .now { font-weight: 600; }
-  .project-link { color: #3d5c4e; }
-  .skills li { margin-bottom: 2pt; }
-  footer { margin-top: 14pt; padding-top: 6pt; border-top: 0.75pt solid #c9c9c4; color: #5f5f5b; }
+  .project-link { color: ${GREEN}; }
+  .skills li { margin-bottom: 3pt; }
+  footer { margin-top: 14pt; color: #5f5f5b; }
+  footer p { padding-top: 6pt; border-top: 0.75pt solid #c9c9c4; }
 </style>
 </head>
 <body>
 <header>
   <h1>${esc(profile.name)}</h1>
-  <p class="role">${t(profile.role)} · ${L('Digital tillgänglighet (WCAG)', 'Digital accessibility (WCAG)')} · ${L('UX för AI', 'UX for AI')}</p>
+  <p class="role">${t(profile.role)} | ${L('Digital tillgänglighet (WCAG)', 'Digital accessibility (WCAG)')} | ${L('UX för AI', 'UX for AI')}</p>
   <ul class="contact" aria-label="${L('Kontakt', 'Contact')}">
     ${contact.map((c) => `<li><a href="${esc(c.href)}">${esc(c.label)}</a></li>`).join('')}
   </ul>
@@ -143,7 +150,15 @@ for (const lang of ['sv', 'en'] as const) {
   await page.setContent(html(lang), { waitUntil: 'load' })
   const path = `${OUT}/${file(lang)}`
   // tagged: PDF med struktur (rubriker, listor, länkar) för skärmläsare; outline: bokmärken från rubrikerna
-  await page.pdf({ path, format: 'A4', printBackground: true, tagged: true, outline: true, preferCSSPageSize: true })
+  // Sidnummer längst ner, som i Mys CV
+  const pageOf = lang === 'sv' ? 'av' : 'of'
+  const pageWord = lang === 'sv' ? 'Sida' : 'Page'
+  await page.pdf({
+    path, format: 'A4', printBackground: true, tagged: true, outline: true, preferCSSPageSize: true,
+    displayHeaderFooter: true,
+    headerTemplate: '<span></span>',
+    footerTemplate: `<div style="width:100%;padding:0 18mm;font:8pt Inter,system-ui,sans-serif;color:#5f5f5b;text-align:right">${pageWord} <span class="pageNumber"></span> ${pageOf} <span class="totalPages"></span></div>`,
+  })
   sizes[lang] = Math.round(statSync(path).size / 1000) // kB = 1000 byte
   await page.close()
 }
