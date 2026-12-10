@@ -14,7 +14,6 @@ import { topicById } from '../../data/assistant.ts'
 import { copyText, focusComposer } from '../../lib/dom.ts'
 import { useEscape } from '../../hooks/useEscape.ts'
 import { useHideOnScroll } from '../../hooks/useHideOnScroll.ts'
-import { beta } from '../../data/site.ts'
 
 // Mac använder ⌘, övriga Ctrl. På Mac är Ctrl+K "radera till radslut" i textfält.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -140,11 +139,6 @@ export default function Layout() {
             </button>
           )}
           <p className="chat-title" title={chatTitle}>{chatTitle}</p>
-          {beta && (
-            <span className="beta-badge">
-              Beta<span className="sr-only">{t(' – jag arbetar fortfarande på portfolion', ' – I’m still working on this portfolio')}</span>
-            </span>
-          )}
           <button
             className="icon-btn palette-btn"
             onClick={() => setPalette(true)}
