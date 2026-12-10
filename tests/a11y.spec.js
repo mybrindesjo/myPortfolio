@@ -729,6 +729,24 @@ test('knapparna under svaret ligger till höger och står still', async ({ page 
   expect((await copy.boundingBox()).x).toBeCloseTo(before.x, 0)
 })
 
+test('kopieringsknappen under svaret säger till om det lyckas eller misslyckas', async ({ page, context }) => {
+  // #162: meddelandet visas också när urklippet är spärrat, och ett nytt klick annonseras igen
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await ask(page, 'Vem är My?')
+  const row = page.locator('.actions-row').last()
+  const status = row.getByRole('status')
+  await row.getByRole('button', { name: 'Kopiera' }).click()
+  await expect(status).toHaveText('Svaret är kopierat')
+  await row.getByRole('button', { name: 'Kopierat' }).click()
+  await expect(status).toHaveText('')
+  await expect(status).toHaveText('Svaret är kopierat')
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('nekad')) })
+  await row.getByRole('button', { name: 'Kopierat' }).click()
+  await expect(status).toHaveText('Det gick inte att kopiera. Markera texten och kopiera själv.')
+  await expect(row.getByRole('button', { name: 'Kopiera' })).toBeVisible()
+  await audit(page, 'kopiering misslyckades')
+})
+
 test('knapparna står still på smal skärm på engelska', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.evaluate(() => localStorage.setItem('language', 'en'))
