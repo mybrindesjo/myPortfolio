@@ -221,19 +221,22 @@ function Match({ data }) {
   const ref = useRef(null)
   const [status, setStatus] = useState('')
   const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const mounted = useRef(true)
+  useEffect(() => () => { mounted.current = false; clearTimeout(timer.current) }, [])
   if (!data?.found.length) return null
   const rows = data.found.length + data.missing.length
   const ok = data.found.filter((c) => !c.partial).length
 
   const copy = async () => {
     const done = await copyText(matchSummary(data, t, contact))
+    if (!mounted.current) return
     // Töm först så att ett nytt klick annonseras igen av skärmläsare
     clearTimeout(timer.current)
     setStatus('')
     timer.current = setTimeout(() => {
       setStatus(done ? 'copied' : 'failed')
-      timer.current = setTimeout(() => setStatus(''), done ? 4000 : 8000)
+      // Felet står kvar tills nästa klick, så att man hinner läsa instruktionen
+      if (done) timer.current = setTimeout(() => setStatus(''), 4000)
     }, 50)
   }
 
