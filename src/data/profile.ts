@@ -23,12 +23,12 @@ export const profile = {
 export const stats = [
   { value: { sv: 'Hela Jordbruksverket', en: 'The whole Swedish Board of Agriculture' }, label: { sv: 'har tillgång till Ragnar', en: 'has access to Ragnar' } },
   { value: 'WCAG', label: { sv: 'granskade, planerade och rättade jag själv', en: 'audited, planned and fixed by me' } },
-  { value: { sv: '6 veckor', en: '6 weeks' }, label: { sv: 'examensarbete där jag gjorde Ragnar begriplig och trygg för medarbetare utan teknisk bakgrund', en: 'degree project where I made Ragnar understandable and safe for employees without a technical background' } },
+  { value: { sv: '6 veckor', en: '6 weeks' }, label: { sv: 'examensarbete där jag gjorde Ragnar mer begriplig och trygg för medarbetare utan teknisk bakgrund', en: 'a degree project in which I made Ragnar more understandable and safe for employees without a technical background' } },
 ]
 
 // Kul att veta: personligt, utanför yrket (#167). VM 2023 flyttades hit från nyckeltalen
 export const funFacts = [
-  { sv: 'Jag har varit tävlande och hästskötare i svenska sportkörningslandslaget, bland annat på VM 2023.', en: 'I have been a competitor and horse handler in the Swedish carriage driving team, including at the 2023 World Championships.' },
+  { sv: 'Jag har varit tävlande och hästskötare i svenska sportkörningslandslaget, bland annat på VM 2023.', en: 'I have been a competitor and horse handler with the Swedish carriage driving team, including at the 2023 World Championships.' },
 ]
 
 export const principles = [
@@ -152,7 +152,7 @@ export const work: Entry[] = [
   {
     initials: 'SE',
     name: { sv: 'Svenska sportkörningslandslaget', en: 'Swedish carriage driving team' },
-    role: { sv: 'Hästskötare, internationella tävlingar och VM 2023', en: 'Horse handler, international competitions and World Championships 2023' },
+    role: { sv: 'Tävlande och hästskötare, internationella tävlingar och VM 2023', en: 'Competitor and horse handler, international competitions and the 2023 World Championships' },
     date: { sv: 'apr 2023 – okt 2023', en: 'Apr 2023 – Oct 2023' },
   },
   {
