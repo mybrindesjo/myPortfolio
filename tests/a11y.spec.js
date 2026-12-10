@@ -1666,12 +1666,24 @@ test('ett ämne ur sidopanelen i en full chatt startar en ny chatt och säger de
   await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
 })
 
-test('fokus i förslagen följer med när startsidan byter mellan desktop och mobil (#184)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'fönsterstorleken sätts i testet')
-  // Förslagen ligger under skrivfältet på desktop och ovanför på mobil, så listan monteras om vid bytet
-  await page.locator('.prompt-card').nth(2).focus()
-  await page.setViewportSize({ width: 500, height: 900 })
-  await expect(page.locator('.prompt-card').nth(2)).toBeFocused()
-  await page.setViewportSize({ width: 1200, height: 900 })
-  await expect(page.locator('.prompt-card').nth(2)).toBeFocused()
+
+test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas (#184)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sidopanelen ligger i menyn på mobil')
+  const side = page.locator('#sidebar')
+  for (const [name, item] of [['Utforska', side.getByRole('button', { name: 'Vem är du?' })], ['Projekt', side.getByRole('link', { name: 'BuildBoard' })]]) {
+    const toggle = side.getByRole('button', { name, exact: true })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(item).toBeVisible()
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(item).toBeHidden()
+    // Rubriken finns kvar, så avsnittet hittas fortfarande via rubriker
+    await expect(side.getByRole('heading', { name })).toBeVisible()
+  }
+  await audit(page, 'hopfällda avsnitt')
+  await page.reload()
+  await expect(side.getByRole('button', { name: 'Utforska', exact: true })).toHaveAttribute('aria-expanded', 'false')
+  // En sökning visar träffarna även i ett hopfällt avsnitt
+  await side.getByRole('searchbox').fill('build')
+  await expect(side.getByRole('link', { name: 'BuildBoard' })).toBeVisible()
 })

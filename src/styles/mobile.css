@@ -75,12 +75,11 @@
 /* Kompakt skrivfält i en rad: på mobil och i låga fönster, t.ex. mobilen på tvären (#82).
    Flikraden finns bara på smal, hög mobil; i låga fönster skulle den ta för mycket av höjden. */
 @media (max-width: 600px), (max-height: 500px) {
-  .kbd-hint { display: none; }
   .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
   /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
   .composer textarea { max-height: 25dvh; }
-  .token-track { display: none; }
-  .disclaimer { margin-top: 0.35rem; }
+  .token-track, .token-legend { display: none; }
+  .tokenbar { margin-top: 0; }
 }
 /* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt */
 @media (max-height: 500px) {

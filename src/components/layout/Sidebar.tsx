@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Bilingual, Topic } from '../../types.ts'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../../context/settings.tsx'
@@ -54,11 +54,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
   const groups = (Object.keys(groupNames) as Group[])
     .map((g) => ({ g, items: chats.filter((c) => groupOf(c.at) === g) }))
     .filter((x) => x.items.length)
+  // Utforska och Projekt går att fälla ihop; valet sparas. En sökning visar alltid träffarna (#184)
+  const [exploreOpen, setExploreOpen] = useStoredOpen('sidebar-explore')
+  const [projectsOpen, setProjectsOpen] = useStoredOpen('sidebar-projects')
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
-  // Utforska visar sex ämnen, resten bakom Visa fler. En sökning visar alla träffar (#184)
-  const [allTopics, setAllTopics] = useState(false)
-  const EXPLORE = 6
-  const shownTopics = q || allTopics ? found : found.slice(0, EXPLORE)
   const foundProjects = projects.filter((p) => match(t(p.name)))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
 
@@ -72,7 +71,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
         {/* Namnet leder till startsidan (länk, eftersom det är navigering); fokus till skrivfältet som efter Ny chatt */}
-        <Link to="/" className="sidebar-brand" onClick={startNew} draggable={false}>
+        <Link to="/" className="sidebar-brand uppercase" onClick={startNew} draggable={false}>
           <span>{t('My AI-assistent', 'My’s AI assistant')}</span>
         </Link>
         <button className="icon-btn desktop-only" onClick={onCollapse} data-tip={t('Dölj sidopanelen', 'Hide sidebar')}>
@@ -143,9 +142,11 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
 
         {found.length > 0 && (
           <nav aria-labelledby="side-explore">
-            <h2 id="side-explore" className="sidebar-label">{t('Utforska', 'Explore')}</h2>
-            <ul className="side-list" id="side-explore-list">
-              {shownTopics.map((tp) => (
+            <SectionToggle id="side-explore" open={exploreOpen || !!q} onToggle={() => setExploreOpen(!exploreOpen)} disabled={!!q}>
+              {t('Utforska', 'Explore')}
+            </SectionToggle>
+            <ul className="side-list" id="side-explore-list" hidden={!exploreOpen && !q}>
+              {found.map((tp) => (
                 <li key={tp.id}>
                   <button onClick={() => askTopic(tp)} disabled={busy}>
                     <Icon name={tp.icon} size={17} />
@@ -154,19 +155,15 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
                 </li>
               ))}
             </ul>
-            {!q && found.length > EXPLORE && (
-              <button className="side-more" aria-expanded={allTopics} aria-controls="side-explore-list" onClick={() => setAllTopics(!allTopics)}>
-                <Icon name="chevron" size={16} />
-                {t(`Fler ämnen (${found.length - EXPLORE})`, `More topics (${found.length - EXPLORE})`)}
-              </button>
-            )}
           </nav>
         )}
 
         {foundProjects.length > 0 && (
           <nav aria-labelledby="side-projects">
-            <h2 id="side-projects" className="sidebar-label">{t('Projekt', 'Projects')}</h2>
-            <ul className="side-list">
+            <SectionToggle id="side-projects" open={projectsOpen || !!q} onToggle={() => setProjectsOpen(!projectsOpen)} disabled={!!q}>
+              {t('Projekt', 'Projects')}
+            </SectionToggle>
+            <ul className="side-list" id="side-projects-list" hidden={!projectsOpen && !q}>
               {foundProjects.map((p) => (
                 <li key={p.slug}>
                   <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
@@ -248,5 +245,25 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
         </div>
       )}
     </div>
+  )
+}
+
+// Öppet eller hopfällt avsnitt i sidopanelen, sparat i localStorage
+function useStoredOpen(key: string) {
+  const [open, setOpen] = useState(() => localStorage.getItem(key) !== 'closed')
+  useEffect(() => { localStorage.setItem(key, open ? 'open' : 'closed') }, [key, open])
+  return [open, setOpen] as const
+}
+
+// Rubrik som fäller ihop eller fäller ut listan under sig. Knappen ligger i rubriken,
+// så att avsnittet fortfarande går att hitta via rubriker och landmärken (#184)
+function SectionToggle({ id, open, onToggle, disabled, children }: { id: string; open: boolean; onToggle: () => void; disabled: boolean; children: ReactNode }) {
+  return (
+    <h2 id={id} className="sidebar-label">
+      <button type="button" className="section-toggle" aria-expanded={open} aria-controls={`${id}-list`} onClick={onToggle} disabled={disabled}>
+        {children}
+        <Icon name="chevron" size={14} />
+      </button>
+    </h2>
   )
 }

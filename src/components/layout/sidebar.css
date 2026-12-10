@@ -15,6 +15,8 @@
   min-height: 36px; border-radius: var(--r-sm); color: var(--text); text-decoration: none;
 }
 @media (hover: hover) { .sidebar-brand:hover { color: var(--accent); } }
+/* Versaler bara visuellt – texten i koden är vanlig, så skärmläsare läser ord och inte bokstäver */
+.uppercase { text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--fs-sm); }
 /* Stor text: namnet bryts i stället för att klippas (1.4.4) */
 .sidebar-brand span { min-width: 0; overflow-wrap: anywhere; }
 .sidebar-top > .icon-btn { flex: none; }
@@ -49,8 +51,21 @@
 .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 0.35rem; scrollbar-width: thin; }
 .sidebar-label { margin: var(--s-5) 0 var(--s-1); padding-inline: var(--s-3); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .sidebar-scroll nav:first-child .sidebar-label, .sidebar-scroll [role='group']:first-child .sidebar-label { margin-top: 0.5rem; }
+/* Hopfällbara avsnitt: rubriken är en knapp, pilen pekar åt sidan när avsnittet är hopfällt (#184) */
+.sidebar-label:has(.section-toggle) { padding-inline: 0; }
+.section-toggle {
+  display: flex; align-items: center; gap: var(--s-1); width: 100%; min-height: 28px; padding-inline: var(--s-3);
+  border-radius: var(--r-sm); font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.section-toggle svg { transition: transform var(--dur-fast) var(--ease); }
+.section-toggle[aria-expanded='false'] svg { transform: rotate(-90deg); }
+.section-toggle:disabled { cursor: default; }
+.section-toggle:disabled svg { visibility: hidden; }
+@media (hover: hover) { .section-toggle:hover:not(:disabled) { background: var(--hover); color: var(--text); } }
 .side-empty { margin: var(--s-3); font-size: var(--fs-md); color: var(--muted); }
 .side-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.side-list[hidden] { display: none; } /* hopfällt avsnitt (#184) */
 .side-list a, .side-list button {
   display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 34px; padding: 0 var(--s-3);
   border-radius: var(--r-sm); font-size: var(--fs-md); text-align: left; text-decoration: none; color: var(--text);
@@ -61,13 +76,6 @@
 .side-list a:active, .side-list button:active:not(:disabled) { background: var(--line); }
 .side-list button:disabled { opacity: 0.5; }
 .side-list [aria-current] { background: var(--hover); font-weight: 500; }
-/* Visa fler under Utforska (#184) */
-.side-more {
-  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 34px; padding: 0 var(--s-3);
-  border-radius: var(--r-sm); font-size: var(--fs-md); color: var(--muted); text-align: left;
-}
-@media (hover: hover) { .side-more:hover { background: var(--hover); color: var(--text); } }
-.side-more[aria-expanded='true'] svg { transform: rotate(180deg); }
 .side-list .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-thumb { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-xs); overflow: hidden; }
 .side-thumb img { width: 80%; height: 80%; object-fit: contain; }

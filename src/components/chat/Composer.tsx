@@ -4,7 +4,7 @@ import { useChat } from '../../context/chat.tsx'
 import Icon from '../ui/Icon.tsx'
 import { agentById } from '../../data/agents.ts'
 import { fileSize } from '../../lib/format.ts'
-import TokenBar, { TokenNotice } from './TokenBar.tsx'
+import TokenBar from './TokenBar.tsx'
 
 const MAX_FILES = 5
 
@@ -145,7 +145,7 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
             if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
           placeholder={full ? t('Chatten är full – starta en ny chatt', 'This chat is full – start a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
-          aria-describedby="token-status composer-hint"
+          aria-describedby="token-status"
           maxLength={8000}
         />
         <div className="composer-bar">
@@ -158,8 +158,6 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
           />
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
-          {/* Tokenmätaren som en liten ring i skrivfältet (#184) */}
-          <TokenBar />
           {Recognition && (
             <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} data-tip={listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (the browser’s speech recognition)')}>
               <Icon name="mic" />
@@ -177,18 +175,9 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
               <Icon name="arrowUp" size={18} />
             </button>
           )}
-          <TokenNotice />
         </div>
       </form>
-      <p className="disclaimer" id="composer-hint">
-        <span className="kbd-hint">
-          {sendKey === 'enter'
-            ? <><kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Shift</kbd> + <kbd>Enter</kbd> {t('ny rad', 'new line')}</>
-            : <><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Enter</kbd> {t('ny rad', 'new line')}</>}
-          {' · '}
-        </span>
-        {t('Inget du skriver eller bifogar lämnar din webbläsare.', 'Nothing you type or attach leaves your browser.')}
-      </p>
+      <TokenBar />
     </div>
   )
 }

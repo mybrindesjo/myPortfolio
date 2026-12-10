@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
 import Icon from '../ui/Icon.tsx'
@@ -25,34 +24,17 @@ export default function Welcome() {
   )
 }
 
-// Förslagen ligger under skrivfältet på desktop och ovanför det på mobil (#184).
-// Home.tsx väljer plats, så att tabbordningen följer den visuella ordningen.
-// Vid bytet (fönsterbredd eller zoom) monteras listan om; fokus flyttas då med till samma förslag.
-let focusedIndex: number | null = null
-
+// Förslagen ligger mellan ingressen och skrivfältet på startsidan (#184)
 export function Suggestions({ onAsk }: { onAsk: (id: string) => void }) {
   const { t } = useSettings()
   const { agent } = useChat()
-  const listRef = useRef<HTMLUListElement>(null)
-
-  useLayoutEffect(() => {
-    const lost = !document.activeElement || document.activeElement === document.body
-    if (focusedIndex !== null && lost) listRef.current?.querySelectorAll('button')[focusedIndex]?.focus({ preventScroll: true })
-  }, [])
-
   return (
     <div className="suggestions">
       <h2 className="sr-only">{t('Förslag', 'Suggestions')}</h2>
-      <ul className="prompt-grid" ref={listRef}>
-        {agentById[agent].starters.map((id, i) => (
+      <ul className="prompt-grid">
+        {agentById[agent].starters.map((id) => (
           <li key={id}>
-            <button
-              className="card prompt-card"
-              onClick={() => { focusedIndex = null; onAsk(id) }}
-              onFocus={() => { focusedIndex = i }}
-              // Fokus till något annat: glöm förslaget. Utan mottagare (listan tas bort) sparas det
-              onBlur={(e) => { if (e.relatedTarget) focusedIndex = null }}
-            >
+            <button className="card prompt-card" onClick={() => onAsk(id)}>
               <Icon name={topicById[id].icon} />
               <span className="prompt-title">{t(topicById[id].question)}</span>
               <span className="prompt-blurb">{t(blurbs[id])}</span>

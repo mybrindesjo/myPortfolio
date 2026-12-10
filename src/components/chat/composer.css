@@ -36,11 +36,5 @@
 .send:disabled { background: var(--hover); color: var(--muted); }
 .stop-icon { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
 
-/* En enda diskret rad under fältet. Tangenttipsen syns bara när fältet har fokus och är tomt (#184) */
-.disclaimer { margin: var(--s-2) 0 0; text-align: center; font-size: var(--fs-xs); color: var(--muted); }
-.kbd-hint kbd { margin-inline: 1px; }
-/* Döljs bara visuellt, så att skärmläsare alltid får tipsen via aria-describedby */
-.composer-wrap:not(:has(textarea:focus:placeholder-shown)) .kbd-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* Tom chatt på desktop: skrivfältet ligger mitt i startvyn, under ingressen (#184) */
-@media (width > 600px) { .chat.is-empty .composer-wrap { position: static; padding: 0; background: none; } }
+/* Tom chatt på desktop: skrivfältet ligger mitt i startvyn, under förslagen (#184) */
+@media (width > 600px) { .chat.is-empty .composer-wrap { position: static; margin-top: var(--s-5); padding: 0; background: none; } }

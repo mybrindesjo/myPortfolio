@@ -1,25 +1,21 @@
 /* ---------- Inspirerat av Ragnar ---------- */
-/* Tid och tokens per fråga: en diskret centrerad rad, luften skiljer frågorna åt (#184) */
-.msg-meta { margin: 0 0 var(--s-4); text-align: center; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-
-/* Tokenmätaren: en ring i skrivfältet som fylls (#184). Siffrorna finns i title och för skärmläsare i meter-rollen */
-.tokenbar { display: contents; }
-.token-track {
-  --size: 20px;
-  align-self: center; flex: none; width: var(--size); height: var(--size); margin-inline: var(--s-2) var(--s-1); border-radius: 50%;
-  background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), var(--line-focus) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+/* Tid och tokens per fråga, med ett streck på var sida */
+.msg-meta {
+  display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-4); font-size: var(--fs-xs); color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-.is-warn .token-track { background: conic-gradient(var(--seg-partial) calc(var(--pct, 0) * 1%), var(--line-focus) 0); }
-.token-pct { display: none; align-self: center; margin-right: var(--s-1); font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.is-warn .token-pct { display: inline; }
-.token-seg { display: none; }
-.token-legend { display: none; } /* siffrorna visas i ringens title och läses av meter-rollen */
-.token-total { font-variant-numeric: tabular-nums; }
-.token-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); width: 100%; padding-inline: var(--s-2); }
-.token-notice p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
-.token-notice > :not(:empty) { margin-block: var(--s-1); }
+.msg-meta::before, .msg-meta::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Tokenbar */
+.tokenbar { margin: var(--s-2) var(--s-1) 0; }
+.token-track { display: flex; height: 4px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
+.token-seg { height: 100%; background: var(--accent); transition: width var(--dur-slow) var(--ease); }
+.token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem var(--s-3); margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); }
+.token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
+.is-warn .token-seg { background: var(--seg-partial); }
+.token-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
+.token-notice p { margin: 0; font-size: var(--fs-sm); }
+.token-notice > :not(:empty) { margin-top: 6px; }
 
 /* Tips i svar */
 .prose .tip {

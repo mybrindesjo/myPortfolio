@@ -1,8 +1,7 @@
 /* ---------- Högkontrast ---------- */
 @media (forced-colors: active) {
-  .composer, .card, .btn, .send { border: 1px solid CanvasText; }
-  /* Ringen ritas med egna systemfärger, så att andelen syns */
-  .token-track { forced-color-adjust: none; border: 0; background: conic-gradient(Highlight calc(var(--pct, 0) * 1%), GrayText 0); }
+  .composer, .card, .btn, .send, .token-track { border: 1px solid CanvasText; }
+  .token-seg { forced-color-adjust: none; background: Highlight; }
   .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */
   .composer:has(textarea:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
