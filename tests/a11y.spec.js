@@ -1686,3 +1686,13 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
   await expect(side.getByRole('button', { name: 'Projekt', exact: true })).toHaveCount(0)
   await expect(side.getByRole('heading', { name: 'Projekt' })).toBeVisible()
 })
+
+test('Vem är du? visar yrkesnyckeltal och VM 2023 under Kul att veta (#167)', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const answer = page.locator('.bot-body').last()
+  const numbers = answer.getByRole('heading', { name: 'I siffror' }).locator('xpath=following-sibling::ul[1]')
+  await expect(numbers).toContainText('6 veckor')
+  await expect(numbers).not.toContainText('VM 2023')
+  const fun = answer.getByRole('heading', { name: 'Kul att veta' }).locator('xpath=following-sibling::ul[1]')
+  await expect(fun).toContainText('VM 2023')
+})
