@@ -757,6 +757,53 @@ test('matchning mot jobbannons', async ({ page }) => {
   await audit(page, 'matchning')
 })
 
+test('matchningen kan kopieras som sammanfattning och skrivas ut', async ({ page, context }) => {
+  // Kopiera sammanfattning: matchande krav, luckor och kontakt som ren text (#4)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.locator('.prompt-card', { hasText: 'Matcha' }).click()
+  await page.getByRole('button', { name: 'Prova med en exempelannons' }).click()
+  const match = page.locator('.match')
+  await match.getByRole('button', { name: 'Kopiera sammanfattning' }).click()
+  await expect(match.getByRole('status')).toHaveText('Sammanfattningen är kopierad')
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toMatch(/^Matchning mot jobbannons – My Brindesjö/)
+  expect(text).toMatch(/\d+ av \d+ kompetenser matchar helt\./)
+  expect(text).toContain('Matchar helt:\n- ')
+  expect(text).toContain('Kontakt:\nMejl: my.brindesjo@gmail.com\nLinkedIn: https://www.linkedin.com/in/mybrindesjo/\nGitHub: https://github.com/mybrindesjo')
+  // Rubriken och kontaktlistan för utskriften syns inte på skärmen
+  await expect(match.locator('.match-head')).toBeHidden()
+  await expect(match.locator('.match-contact')).toBeHidden()
+  await audit(page, 'matchning med knappar')
+
+  // Utskrift: bara matchningen, i ljust tema, även när sidan är mörk
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; window.print = () => {} })
+  await match.getByRole('button', { name: 'Skriv ut eller spara som PDF' }).click()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(match.locator('table')).toBeVisible()
+  await expect(match.locator('.match-head')).toBeVisible()
+  await expect(match.locator('.match-contact')).toContainText('my.brindesjo@gmail.com')
+  await expect(match.getByRole('button', { name: 'Kopiera sammanfattning' })).toBeHidden()
+  for (const sel of ['.composer', '.sidebar', '.follow-ups', '.actions-row', '.bubble']) {
+    for (const el of await page.locator(sel).all()) await expect(el).toBeHidden()
+  }
+  // När utskriftsdialogen stängs blir allt som förut
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  await page.emulateMedia({ media: 'screen' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).not.toHaveClass(/print-match/)
+  await expect(match.locator('.match-head')).toBeHidden()
+})
+
+test('matchningen säger till när kopieringen misslyckas', async ({ page }) => {
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('nekad')) })
+  await page.locator('.prompt-card', { hasText: 'Matcha' }).click()
+  await page.getByRole('button', { name: 'Prova med en exempelannons' }).click()
+  const match = page.locator('.match')
+  await match.getByRole('button', { name: 'Kopiera sammanfattning' }).click()
+  await expect(match.getByRole('status')).toHaveText('Det gick inte att kopiera. Markera texten och kopiera själv.')
+})
+
 test('mobilmeny', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Menyknappen finns bara på mobil')
   await page.getByRole('button', { name: 'Öppna meny' }).click()
