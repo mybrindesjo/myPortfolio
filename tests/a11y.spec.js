@@ -1624,9 +1624,9 @@ test('en full chatt säger det på tokenraden, och nästa fråga startar en ny c
   await expect(status).toHaveText('')
   // Från 80 % varnar den först
   await ask(page, 'hej '.repeat(1200))
-  await expect(status).toHaveText('Chatten är snart full. Då startar nästa fråga en ny chatt.')
+  await expect(status).toHaveText('Chatten är snart full. När den är full startar nästa fråga en ny chatt.')
   await ask(page, long)
-  await expect(status).toHaveText('Chatten är full. Nästa fråga startar en ny chatt – den här finns kvar i chatthistoriken.')
+  await expect(status).toHaveText('Chatten är full. Nästa fråga startar en ny chatt. Den här finns kvar i chatthistoriken.')
   // Ingen knapp för att starta om – skrivfältet räcker
   await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
   // Statusen står på samma rad som siffrorna (på desktop, där siffrorna syns)
@@ -1636,7 +1636,7 @@ test('en full chatt säger det på tokenraden, och nästa fråga startar en ny c
     expect(s.x).toBeLessThan(total.x)
   }
   const input = page.locator('#ask-input')
-  await expect(input).toHaveAttribute('placeholder', 'Nästa fråga startar en ny chatt')
+  await expect(input).toHaveAttribute('placeholder', 'Ställ en fråga för att starta en ny chatt')
   await audit(page, 'full chatt')
 
   await ask(page, 'Vem är du?')

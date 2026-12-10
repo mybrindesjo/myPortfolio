@@ -145,7 +145,7 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
             const mod = e.ctrlKey || e.metaKey
             if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
-          placeholder={full ? t('Nästa fråga startar en ny chatt', 'Your next question starts a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
+          placeholder={full ? t('Ställ en fråga för att starta en ny chatt', 'Ask a question to start a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
           aria-describedby="token-status composer-hint"
           maxLength={8000}
         />

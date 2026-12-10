@@ -26,12 +26,13 @@ export default function TokenBar() {
       {/* Status och siffror på samma rad: statusen till vänster, siffrorna till höger (#189) */}
       <div className="token-legend">
         <p id="token-status" role="status">
+          {/* Omstarten sägs först, så att den inte trängs undan om den nya chatten genast blir nästan full */}
           {full
-            ? t('Chatten är full. Nästa fråga startar en ny chatt – den här finns kvar i chatthistoriken.', 'This chat is full. Your next question starts a new chat – this one stays in your chat history.')
-            : warn
-              ? t('Chatten är snart full. Då startar nästa fråga en ny chatt.', 'This chat is almost full. When it is, your next question starts a new chat.')
-              : restarted
-                ? t('Chatten var full, så frågan startade en ny chatt. Den förra finns kvar i chatthistoriken.', 'The chat was full, so your question started a new chat. The previous one stays in your chat history.')
+            ? t('Chatten är full. Nästa fråga startar en ny chatt. Den här finns kvar i chatthistoriken.', 'This chat is full. Your next question starts a new chat. This one stays in your chat history.')
+            : restarted
+              ? t('Chatten var full, så frågan startade en ny chatt. Den förra finns kvar i chatthistoriken.', 'The chat was full, so your question started a new chat. The previous one stays in your chat history.')
+              : warn
+                ? t('Chatten är snart full. När den är full startar nästa fråga en ny chatt.', 'This chat is almost full. Once it’s full, your next question will start a new chat.')
                 : ''}
         </p>
         <span className="token-total" aria-hidden="true">{fmt(shown)} / {fmt(CONTEXT_LIMIT)} tokens ({pct} %)</span>

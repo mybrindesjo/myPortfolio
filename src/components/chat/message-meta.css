@@ -11,7 +11,7 @@
 .token-track { display: flex; height: 4px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
 .token-seg { height: 100%; background: var(--accent); transition: width var(--dur-slow) var(--ease); }
 .token-legend { display: flex; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); }
-.token-legend p { flex: 1; min-width: 0; margin: 0; }
+.token-legend p { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-sm); } /* statusen lite större än siffrorna */
 .token-total { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
 .is-warn .token-seg { background: var(--seg-partial); }
 .is-warn #token-status { color: var(--text); }
