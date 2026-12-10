@@ -93,7 +93,7 @@ function Message({ m, isLast, ref, onAsk }: Props) {
           <h2 className="sr-only">{t('My svarade', 'My Brindesjö replied')}</h2>
           {m.status === 'thinking' ? (
             <p className="typing">
-              <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+              <span className="thinking" aria-hidden="true">{t('Skriver…', 'Typing…')}</span>
               <span className="sr-only">{t('My skriver…', 'My Brindesjö is typing…')}</span>
             </p>
           ) : (

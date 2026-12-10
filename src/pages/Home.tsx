@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useSettings } from '../context/settings.tsx'
 import { useChat } from '../context/chat.tsx'
 import { topicById } from '../data/assistant.ts'
-import Welcome from '../components/chat/Welcome.tsx'
+import Welcome, { Suggestions } from '../components/chat/Welcome.tsx'
 import Conversation from '../components/chat/Conversation.tsx'
 import Composer from '../components/chat/Composer.tsx'
 
@@ -43,7 +43,9 @@ export default function Home() {
 
   return (
     <div className={`chat${empty ? ' is-empty' : ''}`}>
-      {empty ? <Welcome onAsk={askTopic} /> : <Conversation onAsk={askTopic} />}
+      {empty ? <Welcome /> : <Conversation onAsk={askTopic} />}
+      {/* Förslagen ligger ovanför skrivfältet i alla storlekar */}
+      {empty && <Suggestions onAsk={askTopic} />}
       <Composer inputRef={inputRef} />
     </div>
   )

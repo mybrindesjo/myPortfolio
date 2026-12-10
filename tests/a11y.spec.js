@@ -247,12 +247,15 @@ test.describe('mobilens startsida (#80)', () => {
     await expect(tabs.getByRole('link', { name: 'Chatt' })).toHaveAttribute('aria-current', 'page')
     await expect(page.locator('.intro-short')).toBeVisible()
     await expect(page.locator('.intro-long')).toBeHidden()
-    // Frågorna ligger i en rad, ovanför skrivfältet
+    // Frågorna ligger i en lodrät lista direkt ovanför skrivfältet (#184), och alla syns utan att scrolla i sidled
     const chips = page.locator('.prompt-card')
     const first = await chips.first().boundingBox()
     const second = await chips.nth(1).boundingBox()
-    expect(Math.abs(first.y - second.y)).toBeLessThan(2)
-    expect(first.y).toBeLessThan((await page.locator('.composer').boundingBox()).y)
+    expect(second.y).toBeGreaterThan(first.y + first.height - 2)
+    expect(Math.abs(first.x - second.x)).toBeLessThan(2)
+    const last = await chips.last().boundingBox()
+    expect(last.y + last.height).toBeLessThanOrEqual((await page.locator('.composer').boundingBox()).y)
+    for (const chip of await chips.all()) await expect(chip).toBeInViewport({ ratio: 1 })
     await audit(page, 'mobil startsida')
 
     // Projekt ställer frågan i chatten, Agenter öppnar sidan
@@ -434,14 +437,14 @@ for (const [width, height] of [[740, 360], [900, 400]]) {
   })
 }
 
-test('beta-märkningen syns i toppraden och förklaras i välkomstvyn', async ({ page, isMobile }) => {
+test('beta-märkningen syns bara i toppraden', async ({ page, isMobile }) => {
   const badge = page.locator('.topbar .beta-badge')
   await expect(badge).toBeVisible()
   await expect(badge).toHaveText(/Beta/)
-  await expect(page.locator('.beta-note')).toHaveText('Portfolion är i beta – jag bygger fortfarande på den.')
+  // Bara på ett ställe: ingen förklaring i välkomstvyn (#184)
+  await expect(page.locator('.beta-note')).toHaveCount(0)
   // Märkningen ligger kvar när en chatt är igång, och knapparna i toppraden får plats
   await ask(page, 'Vem är du?')
-  await expect(page.locator('.beta-note')).toHaveCount(0)
   // På smal mobil göms märkningen visuellt i en chatt (titeln behöver platsen), men finns kvar för skärmläsare
   await expect(badge).toHaveCount(1)
   if (!isMobile) await expect(badge).toBeVisible()
@@ -1445,6 +1448,12 @@ test('ingen flikrad i låga, smala fönster; inställningarna nås via menyn', a
     addEventListener('scroll', () => requestAnimationFrame(() => done()), { once: true })
     scrollTo(0, y)
   }), fromEnd)
+  // Vänta tills chattens mjuka scroll till frågan har stannat, annars krockar den med scrollningen nedan
+  await page.evaluate(() => new Promise((done) => {
+    let last = -1, still = 0
+    const tick = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; still >= 5 ? done() : requestAnimationFrame(tick) }
+    tick()
+  }))
   await scroll(0)
   await scroll(30)
   await expect(page.locator('html')).not.toHaveAttribute('data-bars')
@@ -1655,4 +1664,33 @@ test('ett ämne ur sidopanelen i en full chatt startar en ny chatt och säger de
   await expect(page.locator('#token-status')).toHaveText('Chatten var full, så frågan startade en ny chatt. Den förra finns kvar i chatthistoriken.')
   await expect(page.locator('.bubble')).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Starta ny chatt' })).toHaveCount(0)
+})
+
+
+test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas (#184)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sidopanelen ligger i menyn på mobil')
+  const side = page.locator('#sidebar')
+  for (const [name, item] of [['Utforska', side.getByRole('button', { name: 'Vem är du?' })], ['Projekt', side.getByRole('link', { name: 'BuildBoard' })]]) {
+    const toggle = side.getByRole('button', { name, exact: true })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(item).toBeVisible()
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(item).toBeHidden()
+    // Rubriken finns kvar, så avsnittet hittas fortfarande via rubriker
+    await expect(side.getByRole('heading', { name })).toBeVisible()
+  }
+  await audit(page, 'hopfällda avsnitt')
+  await page.reload()
+  await expect(side.getByRole('button', { name: 'Utforska', exact: true })).toHaveAttribute('aria-expanded', 'false')
+  // Tangentbord: Enter fäller ut avsnittet igen
+  const explore = side.getByRole('button', { name: 'Utforska', exact: true })
+  await explore.focus()
+  await page.keyboard.press('Enter')
+  await expect(explore).toHaveAttribute('aria-expanded', 'true')
+  // En sökning visar träffarna även i ett hopfällt avsnitt, och rubriken är då bara text
+  await side.getByRole('searchbox').fill('build')
+  await expect(side.getByRole('link', { name: 'BuildBoard' })).toBeVisible()
+  await expect(side.getByRole('button', { name: 'Projekt', exact: true })).toHaveCount(0)
+  await expect(side.getByRole('heading', { name: 'Projekt' })).toBeVisible()
 })

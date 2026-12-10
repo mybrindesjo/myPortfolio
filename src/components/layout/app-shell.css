@@ -8,32 +8,39 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 .topbar {
   position: sticky; top: 0; z-index: 30; height: calc(var(--topbar) + env(safe-area-inset-top));
-  display: flex; align-items: center; gap: 0.25rem; padding-inline: 0.75rem;
+  display: flex; align-items: center; gap: var(--s-1); padding-inline: var(--s-3);
   padding-top: env(safe-area-inset-top); /* täcker statusfältet på iPhone (#115) */
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   /* Prefixet först: annars slår byggsteget ihop dem och behåller bara -webkit-, som Chrome inte använder */
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: border-color var(--dur) var(--ease);
 }
+/* Hårlinje mot innehållet först när sidan är scrollad (#184) */
+[data-scrolled] .topbar { border-bottom-color: var(--line); }
 .menu-toggle, .mobile-only { display: none; }
 .backdrop { display: none; }
 
 .share-btn { margin-left: auto; }
+/* Knapparna i toppraden har samma avskalade stil: utan ram, med bakgrund vid hover (#184) */
+.topbar .share-btn { min-height: 36px; padding-inline: var(--s-3); border-color: transparent; border-radius: var(--r-sm); color: var(--muted); }
+@media (hover: hover) { .topbar .share-btn:hover:not(:disabled) { color: var(--text); } }
+.topbar .share-btn[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
 
 /* Chattens namn i toppfältet – bara namnet ger efter, knapparna behåller sin storlek */
 .topbar > .icon-btn, .topbar > .share-btn { flex: none; }
 .chat-title {
-  flex: 0 1 auto; min-width: 0; margin: 0; padding: 0.4rem 0.6rem;
-  font-weight: 600; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 0 1 auto; min-width: 0; margin: 0; padding: var(--s-1) var(--s-2);
+  font-weight: 500; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* Beta-märkning (#91): diskret, med text – inte bara färg */
-/* Mjuk bakgrund utan ram, så att den inte ser ut som en knapp; min-height så att den växer med texten */
+/* Tunn ram utan bakgrund och i muted-färg, så att den inte ser ut som en knapp; min-height så att den växer med texten */
 .beta-badge {
-  flex: none; display: inline-flex; align-items: center; min-height: 22px; padding: 0.1em 0.5rem;
-  border: 1px solid transparent; border-radius: 999px; background: var(--soft); color: var(--muted);
-  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+  flex: none; display: inline-flex; align-items: center; min-height: 22px; padding: 0.1em var(--s-2);
+  border: 1px solid var(--line); border-radius: var(--r-full); color: var(--muted);
+  font-size: var(--fs-xs); font-weight: 500;
 }
-/* Tvingade färger: den genomskinliga ramen blir synlig */
 @media (forced-colors: active) { .beta-badge { border-color: CanvasText; } }
 /* Smal mobil med en chatt igång: chattens titel behöver platsen. Märkningen finns kvar för skärmläsare. */
 @media (max-width: 600px) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Bilingual, Topic } from '../../types.ts'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../../context/settings.tsx'
@@ -54,6 +54,11 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
   const groups = (Object.keys(groupNames) as Group[])
     .map((g) => ({ g, items: chats.filter((c) => groupOf(c.at) === g) }))
     .filter((x) => x.items.length)
+  // Utforska och Projekt går att fälla ihop; valet sparas. En sökning visar alltid träffarna (#184)
+  const [exploreOpen, setExploreOpen] = useStoredOpen('sidebar-explore')
+  const [projectsOpen, setProjectsOpen] = useStoredOpen('sidebar-projects')
+  // På en projektsida är Projekt alltid utfällt, så att den aktuella sidan syns i listan
+  const onProject = pathname.startsWith('/projekt/')
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
   const foundProjects = projects.filter((p) => match(t(p.name)))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
@@ -139,8 +144,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
 
         {found.length > 0 && (
           <nav aria-labelledby="side-explore">
-            <h2 id="side-explore" className="sidebar-label">{t('Utforska', 'Explore')}</h2>
-            <ul className="side-list">
+            <SectionToggle id="side-explore" open={exploreOpen || !!q} onToggle={() => setExploreOpen(!exploreOpen)} disabled={!!q}>
+              {t('Utforska', 'Explore')}
+            </SectionToggle>
+            <ul className="side-list" id="side-explore-list" hidden={!exploreOpen && !q}>
               {found.map((tp) => (
                 <li key={tp.id}>
                   <button onClick={() => askTopic(tp)} disabled={busy}>
@@ -155,8 +162,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
 
         {foundProjects.length > 0 && (
           <nav aria-labelledby="side-projects">
-            <h2 id="side-projects" className="sidebar-label">{t('Projekt', 'Projects')}</h2>
-            <ul className="side-list">
+            <SectionToggle id="side-projects" open={projectsOpen || onProject} onToggle={() => setProjectsOpen(!projectsOpen)} disabled={!!q}>
+              {t('Projekt', 'Projects')}
+            </SectionToggle>
+            <ul className="side-list" id="side-projects-list" hidden={!projectsOpen && !onProject && !q}>
               {foundProjects.map((p) => (
                 <li key={p.slug}>
                   <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
@@ -238,5 +247,27 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
         </div>
       )}
     </div>
+  )
+}
+
+// Öppet eller hopfällt avsnitt i sidopanelen, sparat i localStorage
+function useStoredOpen(key: string) {
+  const [open, setOpen] = useState(() => localStorage.getItem(key) !== 'closed')
+  useEffect(() => { localStorage.setItem(key, open ? 'open' : 'closed') }, [key, open])
+  return [open, setOpen] as const
+}
+
+// Rubrik som fäller ihop eller fäller ut listan under sig. Knappen ligger i rubriken,
+// så att avsnittet fortfarande går att hitta via rubriker och landmärken (#184)
+function SectionToggle({ id, open, onToggle, disabled, children }: { id: string; open: boolean; onToggle: () => void; disabled: boolean; children: ReactNode }) {
+  // Under en sökning visas alla träffar: då är rubriken bara text, utan en knapp som inte gör något
+  if (disabled) return <h2 id={id} className="sidebar-label">{children}</h2>
+  return (
+    <h2 id={id} className="sidebar-label">
+      <button type="button" className="section-toggle" aria-expanded={open} aria-controls={`${id}-list`} onClick={onToggle}>
+        {children}
+        <Icon name="chevron" size={14} />
+      </button>
+    </h2>
   )
 }

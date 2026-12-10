@@ -170,23 +170,26 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
               <span className="stop-icon" aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" className="send" disabled={!canSend} data-tip={t('Skicka', 'Send')}>
+            <button
+              type="submit"
+              className="send"
+              disabled={!canSend}
+              aria-keyshortcuts={sendKey === 'enter' ? 'Enter' : 'Control+Enter Meta+Enter'}
+              data-tip={`${t('Skicka', 'Send')} (${sendKey === 'enter' ? 'Enter' : 'Ctrl/⌘ + Enter'})`}
+            >
               <span className="sr-only">{t('Skicka', 'Send')}</span>
               <Icon name="arrowUp" size={18} />
             </button>
           )}
         </div>
       </form>
+      {/* Tangenttipset för skärmläsare: skicka-tangenten går att ställa in, så Enter kan ge en ny rad (#184) */}
+      <span id="composer-hint" className="sr-only">
+        {sendKey === 'enter'
+          ? t('Enter skickar, Shift + Enter ger ny rad.', 'Enter sends, Shift + Enter adds a new line.')
+          : t('Ctrl eller ⌘ + Enter skickar, Enter ger ny rad.', 'Ctrl or ⌘ + Enter sends, Enter adds a new line.')}
+      </span>
       <TokenBar />
-      <p className="disclaimer" id="composer-hint">
-        <span className="kbd-hint">
-          {sendKey === 'enter'
-            ? <><kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Shift</kbd> + <kbd>Enter</kbd> {t('ny rad', 'new line')}</>
-            : <><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd> {t('skickar', 'sends')} · <kbd>Enter</kbd> {t('ny rad', 'new line')}</>}
-          {' · '}
-        </span>
-        {t('Inget du skriver eller bifogar lämnar din webbläsare.', 'Nothing you type or attach leaves your browser.')}
-      </p>
     </div>
   )
 }

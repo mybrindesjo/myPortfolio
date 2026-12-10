@@ -13,13 +13,13 @@ export const agents: Agent[] = [
     desc: { sv: 'Brett om mig – erfarenhet, projekt och bakgrund.', en: 'Broadly about me – experience, projects and background.' },
     tags: [{ sv: 'Överblick', en: 'Overview' }, { sv: 'Projekt', en: 'Projects' }, { sv: 'Bakgrund', en: 'Background' }],
     intro: {
-      sv: 'Hej, jag heter My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI. Fråga mig om min erfarenhet, mina projekt och min bakgrund.',
-      en: 'Hi, I’m My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI. Ask me about my experience, projects and background.',
+      sv: 'Jag heter My Brindesjö. Jag är UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI. Fråga mig om min erfarenhet, mina projekt och min bakgrund.',
+      en: 'I’m My Brindesjö, a UX/UI designer and frontend developer focused on accessibility and UX for AI. Ask me about my experience, projects and background.',
     },
     // Kortare variant för mobilens startsida
     short: {
-      sv: 'Hej, jag heter My Brindesjö – UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
-      en: 'Hi, I’m My Brindesjö – UX/UI designer and frontend developer focused on accessibility and UX for AI.',
+      sv: 'Jag heter My Brindesjö. Jag är UX/UI-designer och frontendutvecklare med fokus på tillgänglighet och UX för AI.',
+      en: 'I’m My Brindesjö, a UX/UI designer and frontend developer focused on accessibility and UX for AI.',
     },
     starters: ['who', 'ragnar', 'match', 'projects'],
     lens: {},

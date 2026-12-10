@@ -3,73 +3,85 @@
   flex: 1; display: flex; flex-direction: column; width: min(100% - 2rem, var(--thread)); margin-inline: auto;
 }
 
-/* Startvy */
-.welcome { margin-block: auto; padding: 2rem 0 1.5rem; animation: rise 0.4s var(--ease) both; }
-.welcome-logo { display: block; margin-bottom: 1.25rem; }
+/* Startvy: rubrik, ingress och förslag centrerade i höjdled, skrivfältet längst ner (#184) */
+.chat.is-empty .welcome { margin-top: auto; }
+.chat.is-empty .suggestions { margin-bottom: auto; padding-bottom: var(--s-6); }
+.welcome { padding: var(--s-6) 0 var(--s-6); text-align: center; animation: rise var(--dur-slow) var(--ease) both; }
+.welcome-logo { display: inline-block; margin-bottom: var(--s-5); }
 .welcome-logo .duo-my-dots { fill: var(--bg); } /* prickarna i sidans bakgrundsfärg */
 @media (forced-colors: active) { .welcome-logo .duo-my-dots { fill: Canvas; } }
-.welcome h1 { margin-bottom: 0.4rem; letter-spacing: -0.025em; }
-.welcome-intro { max-width: 54ch; margin-bottom: 1.75rem; color: var(--muted); }
-.welcome-intro:has(+ .beta-note) { margin-bottom: 0.5rem; }
-.beta-note { margin: 0 0 1.5rem; font-size: 0.8rem; color: var(--muted); }
-.prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-.prompt-card { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: start; width: 100%; height: 100%; text-align: left; }
-.prompt-card svg { grid-row: span 2; margin-top: 2px; color: var(--accent); }
-.prompt-title { font-size: 0.93rem; font-weight: 550; line-height: 1.4; }
-.prompt-blurb { font-size: 0.84rem; color: var(--muted); }
+.welcome h1 { margin: 0 0 var(--s-3); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); }
+.welcome-intro { max-width: 52ch; margin: 0 auto; color: var(--muted); }
+.suggestions { animation: rise var(--dur-slow) var(--ease) both; }
+.prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.prompt-card {
+  display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-3); align-items: start; width: 100%; height: 100%;
+  padding: var(--s-3) var(--s-4); text-align: left;
+}
+.prompt-card svg { grid-row: span 2; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); transition: color var(--dur-fast) var(--ease); }
+@media (hover: hover) { .prompt-card:hover svg { color: var(--accent); } }
+.prompt-title { font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-snug); }
+.prompt-blurb { font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--muted); }
 
 /* Samtal */
-.conversation { flex: 1; padding-top: 0.5rem; }
-.exchange { padding-block: 1.25rem 1.75rem; scroll-margin-top: calc(var(--topbar) + 8px); animation: rise 0.3s var(--ease) both; }
+.conversation { flex: 1; padding-top: var(--s-2); }
+.exchange { padding-block: var(--s-5) var(--s-6); scroll-margin-top: calc(var(--topbar) + 8px); animation: rise var(--dur) var(--ease) both; }
 .exchange:last-child { min-height: calc(100vh - var(--topbar) - 190px); }
 
-.msg-user { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; margin-bottom: 1.5rem; }
+.msg-user { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2); margin-bottom: var(--s-5); }
 .bubble {
-  max-width: 80%; margin: 0; padding: 0.6rem 1rem; border-radius: var(--r-lg) var(--r-lg) 6px var(--r-lg);
+  max-width: 75%; margin: 0; padding: var(--s-2) var(--s-4); border-radius: var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
   background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* I mörkt tema syns bubblan bättre som en yta med kant */
+[data-theme='dark'] .bubble { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .bot-body { min-width: 0; }
-.answer { margin-bottom: 0.75rem; }
-.caret { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
+.answer { margin-bottom: var(--s-3); }
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--accent); vertical-align: text-bottom; }
 
-/* Laddning: tre lugna prickar */
-.typing { display: flex; align-items: center; height: 28px; margin: 0; }
-.dots { display: inline-flex; gap: 5px; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out both; }
-.dots i:nth-child(2) { animation-delay: 0.15s; }
-.dots i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+/* Laddning: "Skriver…" med ett mjukt skimmer. Står still vid minska rörelse (motion.css) */
+.typing { display: flex; align-items: center; min-height: 28px; margin: 0; }
+.thinking {
+  font-size: var(--fs-sm); color: var(--muted);
+  background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 40%, var(--text) 50%, var(--muted) 60%, var(--muted) 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (forced-colors: active) { .thinking { -webkit-text-fill-color: currentColor; background: none; } }
 
-.view { margin-bottom: 0.75rem; animation: rise 0.3s var(--ease) both; }
+.view { margin-bottom: var(--s-3); animation: rise var(--dur) var(--ease) both; }
 
 /* Knapparna under svaret ligger till höger. Statustexten står direkt till vänster
    om dem (order: -1) och tar bara utrymmet som blir över – den radbryts hellre
    själv än att trycka undan knapparna, så att de står still när den dyker upp */
-.actions-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 2px; margin: 0 -0.4rem 1rem 0; }
-.action-status { order: -1; align-self: center; flex: 1 1 0; min-width: 0; text-align: right; font-size: 0.8rem; line-height: 1.3; color: var(--muted); }
+.actions-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 2px; margin: 0 calc(-1 * var(--s-1)) var(--s-4) 0; }
+.action-status { order: -1; align-self: center; flex: 1 1 0; min-width: 0; text-align: right; font-size: var(--fs-sm); line-height: 1.3; color: var(--muted); }
 .action-status:not(:empty) { padding-right: 0.4rem; }
 
 .follow-ups { display: grid; border-top: 1px solid var(--line); }
 .follow-ups button {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.7rem 0.25rem;
-  border-bottom: 1px solid var(--line); font-size: 0.92rem; text-align: left; transition: color 0.15s;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); width: 100%; padding: var(--s-3) var(--s-1);
+  border-bottom: 1px solid var(--line); font-size: var(--fs-md); text-align: left; transition: color var(--dur-fast) var(--ease);
 }
-.follow-ups svg { color: var(--muted); transition: transform 0.15s; }
-.follow-ups button:hover { color: var(--accent); }
-.follow-ups button:hover svg { color: var(--accent); transform: translateX(2px); }
+.follow-ups svg { color: var(--muted); transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+@media (hover: hover) {
+  .follow-ups button:hover { color: var(--accent); }
+  .follow-ups button:hover svg { color: var(--accent); transform: translateX(2px); }
+}
 
 /* Filer */
 .file-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .msg-user .file-list { justify-content: flex-end; max-width: 80%; }
 .file-chip {
   display: inline-flex; align-items: center; gap: 0.45rem; max-width: 100%; padding: 0.35rem 0.4rem 0.35rem 0.6rem;
-  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 0.84rem;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm);
 }
 .msg-user .file-chip { padding-right: 0.7rem; }
 .file-chip svg { color: var(--muted); }
-.file-name { min-width: 0; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
-.file-size { color: var(--muted); font-size: 0.78rem; }
-.file-remove { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted); }
+.file-name { min-width: 0; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.file-size { color: var(--muted); font-size: var(--fs-xs); }
+.file-remove { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-xs); color: var(--muted); }
 .file-remove:hover { background: var(--hover); color: var(--text); }
 
 /* Till senaste */

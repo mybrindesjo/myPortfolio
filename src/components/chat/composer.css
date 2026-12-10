@@ -1,38 +1,37 @@
 /* ---------- Skrivfält ---------- */
 .composer-wrap {
-  position: sticky; bottom: 0; z-index: 20; padding: 0.75rem 0 0.6rem;
-  background: linear-gradient(to bottom, transparent, var(--bg) 1rem);
+  position: sticky; bottom: 0; z-index: 20; padding: var(--s-3) 0 var(--s-2);
+  background: linear-gradient(to bottom, transparent, var(--bg) var(--s-4));
 }
 .composer {
   /* En rad i alla storlekar: + till vänster, textfältet, mikrofon och skicka till höger (#123).
-     Ikonerna stannar i nederkant när texten växer; hörnen är runda för en rad och mjuka för flera. */
-  position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.1rem; padding: 0.3rem;
-  border: 1px solid var(--line-strong); border-radius: 1.6rem; background: var(--surface); box-shadow: var(--shadow);
-  transition: border-color 0.15s, box-shadow 0.15s;
+     Ikonerna stannar i nederkant när texten växer. */
+  position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; min-height: 52px; padding: var(--s-1);
+  border: 1px solid var(--line-strong); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
-.composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
-.composer.is-listening { border-color: #b4462f; box-shadow: 0 0 0 3px rgb(180 70 47 / 0.15); }
-.composer .file-list { order: -2; width: 100%; padding: 0.3rem 0.4rem 0.25rem; }
-.composer .agent-row { width: 100%; padding: 0.2rem 0.3rem 0.1rem; }
+@media (hover: hover) { .composer:hover { border-color: color-mix(in srgb, var(--line-focus) 40%, var(--line-strong)); } }
+/* Lugn, neutral fokusram på 2 px (minst 3:1) i stället för en färgad ring – fältet har fokus nästan hela tiden (#184) */
+.composer:focus-within, .composer:focus-within:hover { border-color: var(--line-focus); box-shadow: 0 0 0 1px var(--line-focus), var(--shadow); }
+.composer.is-listening { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.composer .file-list { order: -2; width: 100%; padding: var(--s-1) var(--s-1) 2px; }
+.composer .agent-row { width: 100%; padding: var(--s-1) var(--s-1) 0; }
 .composer textarea {
-  flex: 1; min-width: 6rem; min-height: 40px; max-height: 200px; resize: none; padding: 0.5rem 0.35rem; border: 0; background: transparent;
-  color: var(--text); font: inherit; line-height: 1.55;
+  flex: 1; min-width: 6rem; min-height: 42px; max-height: 200px; resize: none; padding: 10px var(--s-2); border: 0; background: transparent;
+  color: var(--text); font: inherit; font-size: var(--fs-base); line-height: 1.4;
 }
 .composer textarea:focus-visible { outline: none; }
 .composer textarea::placeholder { color: var(--muted); }
 .composer-bar { display: contents; } /* knapparna ligger i skrivfältets rad */
 .composer-bar .spacer { display: none; }
-.composer .plus-btn, .composer-bar .icon-action { width: 40px; height: 40px; flex: none; border-radius: 50%; }
-.composer.is-listening .icon-action[aria-pressed='true'] { background: #b4462f; color: #fff; }
+.composer .plus-btn, .composer-bar .icon-action { width: 42px; height: 42px; flex: none; border-radius: var(--r-full); }
+.composer.is-listening .icon-action[aria-pressed='true'] { background: var(--danger); color: var(--on-accent); }
 .spacer { flex: 1; }
 .send {
-  display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--text); color: var(--bg); transition: background-color 0.15s, transform 0.1s;
+  display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: 3px; border-radius: var(--r-full);
+  background: var(--text); color: var(--bg); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.send:hover:not(:disabled) { background: var(--accent); color: #fff; }
-[data-theme='dark'] .send:hover:not(:disabled) { color: #111; }
-.send:active:not(:disabled) { transform: scale(0.94); }
+@media (hover: hover) { .send:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); } }
+.send:active:not(:disabled) { transform: scale(0.96); }
 .send:disabled { background: var(--hover); color: var(--muted); }
-.stop-icon { width: 11px; height: 11px; border-radius: 2px; background: currentColor; }
-.disclaimer { margin: 0.5rem 0 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
-.kbd-hint kbd { margin-inline: 1px; }
+.stop-icon { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }

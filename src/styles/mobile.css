@@ -3,41 +3,34 @@
 @media (max-width: 600px) {
   html { scroll-padding-top: calc(80px + env(safe-area-inset-top)); }
 
-  /* Runda, flytande knappar upptill i stället för en list */
-  /* Toppraden behåller den blurrade bakgrunden, så att text som scrollar under inte krockar med knapparna */
-  .topbar { height: calc(68px + env(safe-area-inset-top)); padding-inline: 0.9rem; gap: 0.5rem; pointer-events: none; }
+  /* Ikonknappar utan ram upptill, med träffyta på 44 px (#184) */
+  /* Toppraden har tät bakgrund, så att text som scrollar under inte krockar med knapparna */
+  .topbar { height: calc(68px + env(safe-area-inset-top)); padding-inline: var(--s-3); gap: var(--s-1); pointer-events: none; }
   /* Fast i stället för sticky: fokus på en knapp i toppraden rullar då inte sidan till toppen (#115) */
   .topbar { position: fixed; inset: 0 0 auto; }
   main { padding-top: calc(68px + env(safe-area-inset-top)); }
   .topbar > * { pointer-events: auto; }
   .topbar .icon-btn, .topbar .share-btn {
-    width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%;
-    border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+    width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border: 0; border-radius: var(--r-full);
+    background: transparent; color: var(--text);
   }
-  .topbar .btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  /* Tryckt läge: bakgrund, färg och en inre ram, så att det inte bara syns med färg */
+  .topbar .btn[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
   /* Vänsterställd titel (#109), även "Ny chatt" i tom chatt */
   .chat-title { flex: 0 1 auto; text-align: left; }
   .topbar .palette-btn { margin-left: auto; } /* knapparna till höger, även när titeln är kort */
 
-  /* Centrerad välkomst med loggan, frågorna som chips ovanför skrivfältet */
-  .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0 0 0.75rem; text-align: center; }
-  .welcome-logo { display: block; margin: auto 0 1rem; }
-  .welcome h1 { font-size: 1.55rem; }
-  .welcome-intro { max-width: 34ch; margin: 0 0 auto; font-size: 0.95rem; }
-  .beta-note { margin: 0 0 auto; }
-  .welcome-agent { margin-top: auto; }
-  .welcome-agent + h1 { margin-top: 0; }
-  .prompt-grid {
-    display: flex; gap: 0.5rem; width: calc(100% + 2rem); margin: 1.5rem -1rem 0; padding: 0.3rem 1rem;
-    overflow-x: auto; scroll-padding-inline: 1rem; scrollbar-width: none;
-  }
-  .prompt-grid li { flex: none; }
+  /* Centrerad välkomst, förslagen som en lodrät lista direkt ovanför skrivfältet vid tummen (#184) */
+  .chat.is-empty .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: var(--s-5) 0; }
+  .welcome-logo { margin-bottom: var(--s-4); }
+  .welcome-intro { max-width: 34ch; font-size: var(--fs-md); }
+  .chat.is-empty .suggestions { margin: 0 0 var(--s-2); padding-bottom: 0; }
+  .prompt-grid { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
   .prompt-card {
-    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.95rem;
-    border-radius: 999px; white-space: nowrap;
+    display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: var(--s-2) var(--s-1);
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent;
   }
-  .prompt-card svg { width: 16px; height: 16px; margin: 0; }
-  .prompt-title { font-size: 0.88rem; }
+  .prompt-card svg { width: 18px; height: 18px; margin: 0; }
   .prompt-blurb { display: none; }
 
   /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
@@ -81,13 +74,11 @@
 /* Kompakt skrivfält i en rad: på mobil och i låga fönster, t.ex. mobilen på tvären (#82).
    Flikraden finns bara på smal, hög mobil; i låga fönster skulle den ta för mycket av höjden. */
 @media (max-width: 600px), (max-height: 500px) {
-  .kbd-hint { display: none; }
   .composer-wrap { bottom: var(--tabbar, 0px); padding-bottom: 0.4rem; }
   /* max-height: skrivfältet får inte ta större delen av en liten skärm, så att svaret och knappen ovanför syns (#95) */
   .composer textarea { max-height: 25dvh; }
   .token-track, .token-legend { display: none; }
   .tokenbar { margin-top: 0; }
-  .disclaimer { margin-top: 0.35rem; }
 }
 /* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt */
 @media (max-height: 500px) {
