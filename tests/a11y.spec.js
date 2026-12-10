@@ -747,6 +747,44 @@ test('kopieringsknappen under svaret säger till om det lyckas eller misslyckas'
   await audit(page, 'kopiering misslyckades')
 })
 
+test('tacket för feedback kommer inte tillbaka efter en kopiering', async ({ page, context }) => {
+  // #164: statusraden visar bara meddelandet från den senaste handlingen
+  await page.clock.install()
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await ask(page, 'Vem är My?')
+  const row = page.locator('.actions-row').last()
+  const status = row.getByRole('status')
+  const good = row.getByRole('button', { name: 'Bra svar' })
+  await good.click()
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('Tack för feedbacken!')
+  await page.clock.runFor(4000)
+  await expect(status).toHaveText('')
+  await expect(good).toHaveAttribute('aria-pressed', 'true')
+  await row.getByRole('button', { name: 'Kopiera' }).click()
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('Svaret är kopierat')
+  await page.clock.runFor(4000)
+  await expect(status).toHaveText('')
+  // Inget tack när man tar bort sitt betyg, och tacket försvinner då direkt
+  await good.click()
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('')
+  await expect(good).toHaveAttribute('aria-pressed', 'false')
+  await row.getByRole('button', { name: 'Dåligt svar' }).click()
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('Tack för feedbacken!')
+  await row.getByRole('button', { name: 'Dåligt svar' }).click()
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('')
+  // Ett betyg som ångras direkt ger inget tack
+  await good.click()
+  await good.click()
+  await page.clock.runFor(200)
+  await expect(good).toHaveAttribute('aria-pressed', 'false')
+  await expect(status).toHaveText('')
+})
+
 test('knapparna står still på smal skärm på engelska', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.evaluate(() => localStorage.setItem('language', 'en'))
@@ -765,6 +803,11 @@ test('knapparna står still på smal skärm på engelska', async ({ page }) => {
   const before = await positions()
   await good.click()
   await expect(row.getByRole('status')).toHaveText('Thanks for the feedback!')
+  expect(await positions()).toEqual(before)
+  // Det längsta meddelandet, kopieringsfelet, flyttar inte heller knapparna
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('nekad')) })
+  await row.getByRole('button', { name: 'Copy' }).click()
+  await expect(row.getByRole('status')).toHaveText('Couldn’t copy. Select the text and copy it yourself.')
   expect(await positions()).toEqual(before)
 })
 
