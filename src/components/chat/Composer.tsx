@@ -4,7 +4,7 @@ import { useChat } from '../../context/chat.tsx'
 import Icon from '../ui/Icon.tsx'
 import { agentById } from '../../data/agents.ts'
 import { fileSize } from '../../lib/format.ts'
-import TokenBar from './TokenBar.tsx'
+import TokenBar, { TokenNotice } from './TokenBar.tsx'
 
 const MAX_FILES = 5
 
@@ -158,6 +158,8 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
           />
           <span className="sr-only" role="status">{note}</span>
           <span className="spacer" />
+          {/* Tokenmätaren som en liten ring i skrivfältet (#184) */}
+          <TokenBar />
           {Recognition && (
             <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} data-tip={listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (the browser’s speech recognition)')}>
               <Icon name="mic" />
@@ -175,9 +177,9 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
               <Icon name="arrowUp" size={18} />
             </button>
           )}
+          <TokenNotice />
         </div>
       </form>
-      <TokenBar />
       <p className="disclaimer" id="composer-hint">
         <span className="kbd-hint">
           {sendKey === 'enter'

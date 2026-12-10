@@ -17,6 +17,13 @@ export function useHideOnScroll(disabled = false, { top = 80, step = 8 } = {}) {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
+      // Hårlinjen under toppraden syns bara när sidan är scrollad (#184).
+      // Skrivs bara när läget ändras, så att stilen inte räknas om vid varje scrollhändelse
+      const scrolled = y > 0
+      if (scrolled !== ('scrolled' in root.dataset)) {
+        if (scrolled) root.dataset.scrolled = ''
+        else delete root.dataset.scrolled
+      }
       const end = root.scrollHeight - window.innerHeight
       if (y <= top) { set(false); last = y; return }
       if (y > end) return
@@ -35,6 +42,7 @@ export function useHideOnScroll(disabled = false, { top = 80, step = 8 } = {}) {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('focusin', onFocus)
       delete root.dataset.bars
+      delete root.dataset.scrolled
     }
   }, [top, step])
 

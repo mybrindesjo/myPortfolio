@@ -55,6 +55,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
     .map((g) => ({ g, items: chats.filter((c) => groupOf(c.at) === g) }))
     .filter((x) => x.items.length)
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
+  // Utforska visar sex ämnen, resten bakom Visa fler. En sökning visar alla träffar (#184)
+  const [allTopics, setAllTopics] = useState(false)
+  const EXPLORE = 6
+  const shownTopics = q || allTopics ? found : found.slice(0, EXPLORE)
   const foundProjects = projects.filter((p) => match(t(p.name)))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
 
@@ -68,7 +72,7 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
     <aside id="sidebar" className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('Sidopanel', 'Sidebar')}>
       <div className="sidebar-top">
         {/* Namnet leder till startsidan (länk, eftersom det är navigering); fokus till skrivfältet som efter Ny chatt */}
-        <Link to="/" className="sidebar-brand uppercase" onClick={startNew} draggable={false}>
+        <Link to="/" className="sidebar-brand" onClick={startNew} draggable={false}>
           <span>{t('My AI-assistent', 'My’s AI assistant')}</span>
         </Link>
         <button className="icon-btn desktop-only" onClick={onCollapse} data-tip={t('Dölj sidopanelen', 'Hide sidebar')}>
@@ -140,8 +144,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
         {found.length > 0 && (
           <nav aria-labelledby="side-explore">
             <h2 id="side-explore" className="sidebar-label">{t('Utforska', 'Explore')}</h2>
-            <ul className="side-list">
-              {found.map((tp) => (
+            <ul className="side-list" id="side-explore-list">
+              {shownTopics.map((tp) => (
                 <li key={tp.id}>
                   <button onClick={() => askTopic(tp)} disabled={busy}>
                     <Icon name={tp.icon} size={17} />
@@ -150,6 +154,12 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
                 </li>
               ))}
             </ul>
+            {!q && found.length > EXPLORE && (
+              <button className="side-more" aria-expanded={allTopics} aria-controls="side-explore-list" onClick={() => setAllTopics(!allTopics)}>
+                <Icon name="chevron" size={16} />
+                {t(`Fler ämnen (${found.length - EXPLORE})`, `More topics (${found.length - EXPLORE})`)}
+              </button>
+            )}
           </nav>
         )}
 

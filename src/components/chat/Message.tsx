@@ -9,6 +9,7 @@ import { topicById, fallback } from '../../data/assistant.ts'
 import { agentById } from '../../data/agents.ts'
 import { fileSize } from '../../lib/format.ts'
 import { langTag } from '../../lib/dom.ts'
+import Logo from '../ui/Logo.tsx'
 import Bubble from './Bubble.tsx'
 import Sources from './Sources.tsx'
 import Actions from './Actions.tsx'
@@ -91,9 +92,11 @@ function Message({ m, isLast, ref, onAsk }: Props) {
       <div className="msg-bot">
         <div className="bot-body">
           <h2 className="sr-only">{t('My svarade', 'My Brindesjö replied')}</h2>
+          {/* Avsändaren syns för seende; skärmläsare har rubriken ovanför (#184) */}
+          <p className="bot-sender" aria-hidden="true"><Logo size={20} /> My</p>
           {m.status === 'thinking' ? (
             <p className="typing">
-              <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+              <span className="thinking" aria-hidden="true">{t('Skriver…', 'Typing…')}</span>
               <span className="sr-only">{t('My skriver…', 'My Brindesjö is typing…')}</span>
             </p>
           ) : (
