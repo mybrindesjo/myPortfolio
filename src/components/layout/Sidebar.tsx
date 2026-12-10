@@ -98,9 +98,6 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
       <Link to="/oversikt" className="side-action" onClick={() => { onClose(); focusHeading(50) }} draggable={false} aria-current={pathname === '/oversikt' ? 'page' : undefined}>
         <Icon name="file" /> {t('Översikt', 'Overview')}
       </Link>
-      {/* CV som PDF (#169) */}
-      {/* En nedladdning byter inte sida: stäng menyn och lämna fokus på menyknappen */}
-      <CvLink className="side-action" icon onClick={onDismiss} />
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
         <Icon name="search" size={17} />
@@ -187,6 +184,11 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
         )}
       </div>
 
+      {/* CV som PDF i samband med profilen (#169), eget block så att det syns även på mobil där
+          profilen är dold. En nedladdning byter inte sida: stäng menyn och lämna fokus på menyknappen */}
+      <div className="sidebar-cv">
+        <CvLink className="side-action" icon onClick={onDismiss} />
+      </div>
       <ProfileMenu onClose={onClose} />
     </aside>
   )

@@ -1781,7 +1781,7 @@ test('översikten på smal skärm (#168)', async ({ page }) => {
 
 
 test('CV:t går att ladda ner som PDF från översikten, kontaktsvaret och sidopanelen (#169)', async ({ page, isMobile, request }) => {
-  const name = /^Ladda ner CV \(PDF, \d+ kB\)$/
+  const name = 'Ladda ner CV'
   await page.goto('/#/oversikt')
   // Högst upp och i kontaktdelen
   await expect(page.getByRole('main').getByRole('link', { name })).toHaveCount(2)
@@ -1803,14 +1803,14 @@ test('CV:t går att ladda ner som PDF från översikten, kontaktsvaret och sidop
   await page.evaluate(() => localStorage.setItem('language', 'en'))
   await page.goto('/#/oversikt')
   await page.reload()
-  await expect(page.getByRole('main').getByRole('link', { name: /^Download CV \(PDF, \d+ KB\)$/ }).first()).toHaveAttribute('href', /My-Brindesjo-CV-en\.pdf$/)
+  await expect(page.getByRole('main').getByRole('link', { name: 'Download CV' }).first()).toHaveAttribute('href', /My-Brindesjo-CV-en\.pdf$/)
 })
 
 test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (#169)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobilmenyn')
   await page.locator('.menu-toggle').click()
   const download = page.waitForEvent('download')
-  await page.locator('#sidebar').getByRole('link', { name: /^Ladda ner CV/ }).click()
+  await page.locator('#sidebar').getByRole('link', { name: 'Ladda ner CV' }).click()
   await (await download).cancel()
   await expect(page.locator('.menu-toggle')).toBeFocused()
 })

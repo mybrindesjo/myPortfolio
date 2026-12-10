@@ -149,11 +149,11 @@ for (const lang of ['sv', 'en'] as const) {
 }
 await browser.close()
 
-// Storleken visas i länktexten (WCAG: tala om filtyp och storlek innan nedladdning)
+// Sökvägarna till filerna, för länken på sidan
 writeFileSync('src/data/cv.ts', `// Genereras av scripts/cv.ts (npm run cv). Ändra inte för hand.
 export const cv = {
-  sv: { href: 'cv/${file('sv')}', kb: ${sizes.sv} },
-  en: { href: 'cv/${file('en')}', kb: ${sizes.en} },
+  sv: 'cv/${file('sv')}',
+  en: 'cv/${file('en')}',
 }
 `)
 console.log(sizes)
