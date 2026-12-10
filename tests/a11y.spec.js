@@ -942,6 +942,8 @@ test('examensarbetet och arbetet på AI-labbet finns som projekt, utan skärmdum
   await audit(page, 'examensarbetet som projekt')
   await page.goto('/#/projekt/ai-labbet')
   await expect(page.locator('#canvas-title')).toHaveText('Jordbruksverkets AI-labb')
+  // Vad Ragnar är, för den som inte känner till den (#199)
+  await expect(page.locator('.canvas')).toContainText('Den lanserades i oktober 2025 och körs på myndighetens egna servrar')
   await expect(page.locator('.case-section img')).toHaveCount(0)
   await expect(page.locator('.case-cover img')).toHaveAttribute('src', /jordbruksverket\.webp$/)
   await audit(page, 'AI-labbet som projekt')
