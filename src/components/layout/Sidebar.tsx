@@ -99,7 +99,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
         <Icon name="file" /> {t('Översikt', 'Overview')}
       </Link>
       {/* CV som PDF (#169) */}
-      <CvLink className="side-action" icon onClick={onClose} />
+      {/* En nedladdning byter inte sida: stäng menyn och lämna fokus på menyknappen */}
+      <CvLink className="side-action" icon onClick={onDismiss} />
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
         <Icon name="search" size={17} />

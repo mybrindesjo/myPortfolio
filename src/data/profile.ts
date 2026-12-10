@@ -15,8 +15,8 @@ export const profile = {
     en: 'I design and build digital services that everyone can use. I specialise in digital accessibility (WCAG) and UX for AI, and work all the way from user needs and Figma to React and TypeScript.',
   },
   now: {
-    sv: 'Just nu: frontend för AI-assistenten Ragnar på Jordbruksverkets AI-labb',
-    en: 'Right now: frontend for the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab',
+    sv: 'Just nu bygger jag frontenden i AI-assistenten Ragnar på Jordbruksverkets AI-labb.',
+    en: 'Right now I’m building the frontend of the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab.',
   },
 }
 
@@ -81,8 +81,8 @@ export const featured = {
       en: 'UX for AI: users understand what the assistant can – and cannot – do.',
     },
     {
-      sv: 'Tokenbar i realtid, inkognitoläge och integrerad canvas med diff mellan versioner.',
-      en: 'Real-time token bar, incognito mode and an integrated canvas with diffs between versions.',
+      sv: 'Tokenbar i realtid, Inkognito chatt och integrerad canvas med diff mellan versioner.',
+      en: 'Real-time token bar, Incognito chat and an integrated canvas with diffs between versions.',
     },
     {
       sv: 'Promptbibliotek, promptbyggare för promptkedjor och agentvy med tydliga roller.',
@@ -131,7 +131,7 @@ export const socials = [
 
 export const work: Entry[] = [
   {
-    name: 'Jordbruksverket, AI-labbet',
+    name: { sv: 'Jordbruksverket, AI-labbet', en: 'Swedish Board of Agriculture, AI lab' },
     role: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
     date: { sv: 'nov 2025 – nu', en: 'Nov 2025 – present' },
     details: {
@@ -159,7 +159,7 @@ export const work: Entry[] = [
   },
   {
     initials: 'HS',
-    name: { sv: 'Hovstallet, Bollerups naturbruksgymnasium, Häståkeriet m.fl.', en: 'Royal Stables, Bollerup agricultural school, Häståkeriet and more' },
+    name: { sv: 'Hovstallet, Bollerups naturbruksgymnasium, Häståkeriet m.fl.', en: 'The Royal Stables, Bollerup agricultural school, Häståkeriet and more' },
     role: { sv: 'Hästskötare och praktik', en: 'Horse handler and internships' },
     date: { sv: '2020 – 2023', en: '2020 – 2023' },
   },
@@ -175,7 +175,7 @@ export const education: Entry[] = [
   {
     logo: 'CompanyLogo/chasacademy.webp',
     name: 'Chas Academy',
-    role: { sv: 'UX/UI-designer med frontendkompetens, YH-examen (420 YH-poäng)', en: 'UX/UI designer with frontend skills, higher vocational degree (420 higher vocational education credits)' },
+    role: { sv: 'UX/UI-designer med frontendkompetens, YH-examen (420 YH-poäng)', en: 'UX/UI designer with frontend skills, Higher Vocational Education diploma (420 credits)' },
     date: { sv: 'sep 2024 – jun 2026', en: 'Sep 2024 – Jun 2026' },
     details: {
       sv: 'Specialisering inom digital tillgänglighet och WCAG. UI-design och grafisk formgivning · Frontendprogrammering · React · Interaktionsdesign · IT Tech and Operations',
@@ -298,7 +298,7 @@ export const skillGroups = [
       { sv: 'Inkluderande design', en: 'Inclusive design' },
       { sv: 'Tillgänglighetsgranskning', en: 'Accessibility audits' },
       { sv: 'Skärmläsartester', en: 'Screen reader testing' },
-      { sv: 'DOS-lagen', en: 'Swedish DOS Act' },
+      { sv: 'DOS-lagen', en: 'DOS Act (Swedish web accessibility law)' },
     ],
   },
   {
@@ -317,8 +317,8 @@ export const skillGroups = [
   {
     title: { sv: 'Arbetssätt', en: 'Ways of working' },
     items: [
-      { sv: 'Agilt arbete', en: 'Agile' },
-      { sv: 'Kravställning', en: 'Requirements' },
+      { sv: 'Agilt arbete', en: 'Agile ways of working' },
+      { sv: 'Kravställning', en: 'Requirements specification' },
       { sv: 'Dokumentation', en: 'Documentation' },
       { sv: 'Tvärfunktionellt samarbete', en: 'Cross-functional teamwork' },
       { sv: 'Handledning', en: 'Mentoring' },

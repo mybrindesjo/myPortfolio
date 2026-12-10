@@ -1805,3 +1805,12 @@ test('CV:t går att ladda ner som PDF från översikten, kontaktsvaret och sidop
   await page.reload()
   await expect(page.getByRole('main').getByRole('link', { name: /^Download CV \(PDF, \d+ KB\)$/ }).first()).toHaveAttribute('href', /My-Brindesjo-CV-en\.pdf$/)
 })
+
+test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (#169)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobilmenyn')
+  await page.locator('.menu-toggle').click()
+  const download = page.waitForEvent('download')
+  await page.locator('#sidebar').getByRole('link', { name: /^Ladda ner CV/ }).click()
+  await (await download).cancel()
+  await expect(page.locator('.menu-toggle')).toBeFocused()
+})

@@ -10,6 +10,7 @@ import type { Lang, Text } from '../src/types.ts'
 
 const SITE = 'https://mybrindesjo.se'
 const OUT = 'public/cv'
+const featuredSlugs = ['ai-for-alla', 'ai-labbet']
 const file = (lang: Lang) => `My-Brindesjo-CV-${lang}.pdf`
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -30,6 +31,12 @@ function html(lang: Lang) {
       ${e.details ? `<p>${t(e.details)}</p>` : ''}
     </li>`
 
+  // Examensarbetet och jobbet beskrivs i det utvalda caset, med länkar till båda casen
+  const caseLinks = featuredSlugs.map((slug) => {
+    const p = projects.find((x) => x.slug === slug)!
+    return `<a class="project-link" href="${SITE}/#/projekt/${slug}">${L(`Läs caset: ${t(p.name)}`, `Read the case: ${t(p.name)}`)}</a>`
+  }).join(' · ')
+
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -46,7 +53,7 @@ function html(lang: Lang) {
   h1 { margin: 0; font-size: 24pt; line-height: 1.1; letter-spacing: -0.02em; color: #3d5c4e; }
   .role { margin: 3pt 0 6pt; font-size: 11pt; font-weight: 600; }
   .contact { display: flex; flex-wrap: wrap; gap: 2pt 12pt; margin: 0; padding: 0; list-style: none; }
-  h2 { margin: 14pt 0 6pt; padding-bottom: 2pt; border-bottom: 0.75pt solid #c9c9c4; font-size: 10pt; letter-spacing: 0.08em; text-transform: uppercase; color: #3d5c4e; break-after: avoid; }
+  h2 { margin: 14pt 0 6pt; padding-bottom: 2pt; border-bottom: 0.75pt solid #c9c9c4; font-size: 11pt; letter-spacing: 0.01em; color: #3d5c4e; break-after: avoid; }
   h3 { margin: 0; font-size: 10pt; }
   p { margin: 0 0 4pt; }
   ul.list { margin: 0; padding: 0; list-style: none; }
@@ -80,19 +87,10 @@ function html(lang: Lang) {
 
 <section>
   <h2>${L('Utvalt case', 'Featured case')}: ${t(featured.title)}</h2>
+  <p class="where">${L('Examensarbete och vikariat på Jordbruksverkets AI-labb', 'Degree project and position at the Swedish Board of Agriculture’s AI lab')}</p>
   <p>${t(featured.subtitle)}</p>
   <ul class="bullets">${featured.points.map((p) => `<li>${t(p)}</li>`).join('')}</ul>
-</section>
-
-<section>
-  <h2>${L('Projekt i portfolion', 'Projects in my portfolio')}</h2>
-  <ul class="list">
-    ${projects.map((p) => `
-    <li class="entry">
-      <div class="entry-head"><h3>${t(p.name)}</h3><span class="date">${t(p.type)}</span></div>
-      <p>${t(p.summary)} <a class="project-link" href="${SITE}/#/projekt/${p.slug}">${L(`Läs caset: ${t(p.name)}`, `Read the case: ${t(p.name)}`)}</a></p>
-    </li>`).join('')}
-  </ul>
+  <p>${caseLinks}</p>
 </section>
 
 <section>
@@ -114,13 +112,24 @@ function html(lang: Lang) {
 </section>
 
 <section>
+  <h2>${L('Fler projekt', 'More projects')}</h2>
+  <ul class="list">
+    ${projects.filter((p) => !featuredSlugs.includes(p.slug)).map((p) => `
+    <li class="entry">
+      <div class="entry-head"><h3>${t(p.name)}</h3><span class="date">${t(p.type)}</span></div>
+      <p>${t(p.summary)} <a class="project-link" href="${SITE}/#/projekt/${p.slug}">${L(`Läs mer om ${t(p.name)}`, `Read more about ${t(p.name)}`)}</a></p>
+    </li>`).join('')}
+  </ul>
+</section>
+
+<section>
   <h2>${L('Referenser', 'References')}</h2>
   <p>${L('Lämnas på begäran.', 'Available on request.')}</p>
 </section>
 </main>
 
 <footer>
-  <p>${L('Hela portfolion, med case och en AI-assistent du kan fråga om mig:', 'My full portfolio, with case studies and an AI assistant you can ask about me:')} <a href="${SITE}">mybrindesjo.se</a></p>
+  <p>${L('Hela portfolion – med case och en AI-assistent som du kan fråga om mig:', 'My full portfolio, with case studies and an AI assistant you can ask about me:')} <a href="${SITE}">mybrindesjo.se</a></p>
 </footer>
 </body>
 </html>`
@@ -135,7 +144,7 @@ for (const lang of ['sv', 'en'] as const) {
   const path = `${OUT}/${file(lang)}`
   // tagged: PDF med struktur (rubriker, listor, länkar) för skärmläsare; outline: bokmärken från rubrikerna
   await page.pdf({ path, format: 'A4', printBackground: true, tagged: true, outline: true, preferCSSPageSize: true })
-  sizes[lang] = Math.round(statSync(path).size / 1024)
+  sizes[lang] = Math.round(statSync(path).size / 1000) // kB = 1000 byte
   await page.close()
 }
 await browser.close()
