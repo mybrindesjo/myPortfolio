@@ -1,6 +1,6 @@
 /* ---------- Inspirerat av Ragnar ---------- */
 /* Varm ockra – används för "delvis" i matchningen mot en jobbannons */
-:root { --seg-partial: #b07d3a; }
+:root { --seg-partial: #a87332; }
 [data-theme='dark'] { --seg-partial: #d4a866; }
 
 /* Tid och tokens per fråga */
@@ -16,6 +16,17 @@
 .token-seg { height: 100%; background: var(--accent); transition: width 0.3s var(--ease); }
 .token-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
 .token-total { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* Varning nära gränsen och full chatt (#180). Statusraden är tom och tar ingen plats tills den behövs */
+.tokenbar.is-warn .token-seg, .tokenbar.is-full .token-seg { background: var(--seg-partial); }
+/* Högkontrast: bakgrundsfärger tvingas bort, så stapeln får en ram och systemets markeringsfärg */
+@media (forced-colors: active) {
+  .token-track { border: 1px solid CanvasText; }
+  .token-seg { forced-color-adjust: none; background: Highlight; }
+}
+.token-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.token-notice p { margin: 0; font-size: 0.8125rem; color: var(--text); }
+.token-notice p:not(:empty) { margin-top: 0.4rem; }
+.token-notice .btn-secondary { margin-top: 0.4rem; }
 
 /* Tips i svar */
 .prose .tip {
