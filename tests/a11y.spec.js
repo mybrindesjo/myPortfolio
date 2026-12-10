@@ -1779,3 +1779,29 @@ test('översikten på smal skärm (#168)', async ({ page }) => {
   await audit(page, 'översikten 320 px')
 })
 
+
+test('CV:t går att ladda ner som PDF från översikten, kontaktsvaret och sidopanelen (#169)', async ({ page, isMobile, request }) => {
+  const name = /^Ladda ner CV \(PDF, \d+ kB\)$/
+  await page.goto('/#/oversikt')
+  // Högst upp och i kontaktdelen
+  await expect(page.getByRole('main').getByRole('link', { name })).toHaveCount(2)
+  const link = page.getByRole('main').getByRole('link', { name }).first()
+  await expect(link).toBeVisible()
+  const href = await link.getAttribute('href')
+  expect(href).toMatch(/cv\/My-Brindesjo-CV-sv\.pdf$/)
+  await expect(link).toHaveAttribute('download', '')
+  const res = await request.get(href)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('application/pdf')
+  // Kontaktsvaret
+  await page.goto('/')
+  await ask(page, 'Hur kontaktar jag dig?')
+  await expect(page.locator('.bot-body').last().getByRole('link', { name })).toBeVisible()
+  // Sidopanelen
+  if (!isMobile) await expect(page.locator('#sidebar').getByRole('link', { name })).toBeVisible()
+  // Engelska ger den engelska filen
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.goto('/#/oversikt')
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('link', { name: /^Download CV \(PDF, \d+ KB\)$/ }).first()).toHaveAttribute('href', /My-Brindesjo-CV-en\.pdf$/)
+})

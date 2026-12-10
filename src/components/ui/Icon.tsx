@@ -1,6 +1,6 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
-  CircleStop, ClipboardCheck, Code, Copy, Cpu, ExternalLink, Eye, File, Folder, Globe, GraduationCap, Info, Leaf, Mail, MessageCircle, Mic,
+  CircleStop, ClipboardCheck, Code, Copy, Cpu, Download, ExternalLink, Eye, File, Folder, Globe, GraduationCap, Info, Leaf, Mail, MessageCircle, Mic,
   Minus, Monitor, Moon, Palette, PanelLeft, Paperclip, Pause, PenLine, Play, Plus, Printer, RotateCw, ScanLine, Search, Send, Settings,
   Share, SkipBack, Smartphone, SkipForward, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
   Volume2, X,
@@ -38,6 +38,7 @@ const icons: Record<string, LucideIcon> = {
   trash: Trash2,
   clip: Paperclip,
   file: File,
+  download: Download,
   arrowUp: ArrowUp,
   arrowDown: ArrowDown,
   arrowRight: ArrowRight,

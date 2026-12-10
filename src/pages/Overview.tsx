@@ -5,6 +5,7 @@ import { profile, featured, skillGroups, languages } from '../data/profile.ts'
 import Projects from '../components/views/Projects.tsx'
 import Experience from '../components/views/Experience.tsx'
 import Contact from '../components/views/Contact.tsx'
+import CvLink from '../components/ui/CvLink.tsx'
 
 // Översikt för rekryterare (#168): det viktigaste på en sida som går att skumma och skriva ut,
 // utan att använda chatten. Innehållet hämtas från samma data som chattsvaren.
@@ -17,7 +18,8 @@ export default function Overview() {
       <p className="overview-role">{t(profile.role)}</p>
       <p className="page-intro">{t(profile.intro)}</p>
       <p><strong>{t(profile.now)}</strong></p>
-      <p className="no-print">
+      <p className="overview-links no-print">
+        <CvLink />
         <Link to="/" onClick={() => focusComposer(50, { scroll: true })}>{t('Hellre chatta? Fråga min AI-assistent på startsidan', 'Prefer to chat? Ask my AI assistant on the home page')}</Link>
       </p>
 

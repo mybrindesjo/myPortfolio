@@ -1,5 +1,6 @@
 import { socials } from '../../data/profile.ts'
 import { useSettings } from '../../context/settings.tsx'
+import CvLink from '../ui/CvLink.tsx'
 
 export default function Contact() {
   const { t } = useSettings()
@@ -13,6 +14,7 @@ export default function Contact() {
           </a>
         </li>
       ))}
+      <li><strong>CV:</strong> <CvLink /></li>
     </ul>
   )
 }

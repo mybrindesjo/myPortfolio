@@ -7,6 +7,7 @@ import { projects } from '../../data/projects.ts'
 import { topics } from '../../data/assistant.ts'
 import Icon from '../ui/Icon.tsx'
 import ProjectMark from '../project/ProjectMark.tsx'
+import CvLink from '../ui/CvLink.tsx'
 import SettingsFields from './SettingsFields.tsx'
 import { focusComposer, focusHeading, tabsQuery } from '../../lib/dom.ts'
 import { useDismiss } from '../../hooks/useDismiss.ts'
@@ -97,6 +98,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
       <Link to="/oversikt" className="side-action" onClick={() => { onClose(); focusHeading(50) }} draggable={false} aria-current={pathname === '/oversikt' ? 'page' : undefined}>
         <Icon name="file" /> {t('Översikt', 'Overview')}
       </Link>
+      {/* CV som PDF (#169) */}
+      <CvLink className="side-action" icon onClick={onClose} />
       <div className="side-search">
         <label htmlFor="side-search" className="sr-only">{t('Sök i chattar', 'Search chats')}</label>
         <Icon name="search" size={17} />
