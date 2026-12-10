@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ProjectLink } from '../../types.ts'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useSettings } from '../../context/settings.tsx'
 import { projects } from '../../data/projects.ts'
 import Gallery from '../ui/Gallery.tsx'
@@ -8,21 +8,28 @@ import Palette from './Palette.tsx'
 import Preview from './Preview.tsx'
 import Icon from '../ui/Icon.tsx'
 import ProjectMark from './ProjectMark.tsx'
-import { focusComposer } from '../../lib/dom.ts'
+import { focusComposer, later } from '../../lib/dom.ts'
 import { useEscape } from '../../hooks/useEscape.ts'
 
 // Projektet öppnas i en "canvas" bredvid chatten, som i många AI-verktyg
 export default function ProjectPanel({ slug }: { slug: string }) {
   const { t } = useSettings()
   const navigate = useNavigate()
+  // Öppnat från översikten: stäng tillbaka dit, med fokus på projektets länk (#168)
+  const from = (useLocation().state as { from?: string } | null)?.from
   const headingRef = useRef<HTMLHeadingElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const index = projects.findIndex((p) => p.slug === slug)
   const project = projects[index]
 
   const close = () => {
-    navigate('/')
-    focusComposer(0)
+    if (from) {
+      navigate(from)
+      later(() => document.querySelector<HTMLElement>(`main a[href="#/projekt/${slug}"]`)?.focus(), 50)
+    } else {
+      navigate('/')
+      focusComposer(0)
+    }
   }
 
   // Nytt projekt: flytta fokus till rubriken och scrolla upp
@@ -81,7 +88,7 @@ export default function ProjectPanel({ slug }: { slug: string }) {
               </section>
             ))}
 
-            <ProjectNav index={index} />
+            <ProjectNav index={index} from={from} />
           </>
         )}
       </div>
@@ -102,13 +109,13 @@ function LinkRow({ links }: { links: ProjectLink[] }) {
   )
 }
 
-function ProjectNav({ index }: { index: number }) {
+function ProjectNav({ index, from }: { index: number; from?: string }) {
   const { t } = useSettings()
   const next = projects[(index + 1) % projects.length]
   return (
     <nav className="next-project" aria-label={t('Nästa projekt', 'Next project')}>
       {/* draggable={false}: annars avbryter Chrome klicket om musen rör sig några pixlar */}
-      <Link to={`/projekt/${next.slug}`} className="card project-item" draggable={false}>
+      <Link to={`/projekt/${next.slug}`} state={from ? { from } : undefined} className="card project-item" draggable={false}>
         <ProjectMark project={next} className="project-thumb" size={24} />
         <span className="project-info">
           <span className="muted small">{t('Nästa projekt', 'Next project')}</span>

@@ -64,6 +64,7 @@ export default function CommandPalette({ open, onClose, sidebar }: Props) {
       run: () => { newChat(); setAgent(a.id); navigate('/') },
     })),
     { id: 'page-new', group: 'pages', icon: 'edit', label: t('Ny chatt', 'New chat'), keywords: 'ny chatt new chat', focus: 'input' as const, run: () => { newChat(); navigate('/') } },
+    { id: 'page-overview', group: 'pages', icon: 'file', label: t('Visa översikten', 'Show overview'), keywords: 'översikt overview cv rekryterare recruiter sammanfattning summary', focus: 'heading' as const, run: () => navigate('/oversikt') },
     { id: 'page-agents', group: 'pages', icon: 'users', label: t('Visa alla agenter', 'Show all agents'), keywords: 'agenter agents', focus: 'heading' as const, run: () => navigate('/agenter') },
     // Turen öppnas först när paletten har stängt och lämnat tillbaka fokus
     { id: 'page-tour', group: 'pages', icon: 'help', label: t('Visa introduktionen', 'Show introduction'), keywords: 'tur guide introduktion intro tour hjälp help', focus: 'none' as const, run: () => { goHome(); setTimeout(() => setTour(true), 60) } },

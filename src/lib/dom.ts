@@ -4,7 +4,7 @@ import type { Lang } from '../types.ts'
 // Samlade här så att samma tillgänglighetsbeteende används överallt.
 
 // Kör direkt, eller efter `delay` ms om en fördröjning anges
-const later = (fn: () => void, delay?: number | null) => (delay == null ? fn() : setTimeout(fn, delay))
+export const later = (fn: () => void, delay?: number | null) => (delay == null ? fn() : setTimeout(fn, delay))
 
 // Fokus till skrivfältet. scroll: false (standard) = sidan rullar inte dit.
 export function focusComposer(delay?: number | null, { scroll = false } = {}) {

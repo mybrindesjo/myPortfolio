@@ -5,6 +5,7 @@ import Layout from './components/layout/Layout.tsx'
 import Home from './pages/Home.tsx'
 import NotFound from './pages/NotFound.tsx'
 import Agents from './pages/Agents.tsx'
+import Overview from './pages/Overview.tsx'
 
 // HashRouter (#/projekt/stalltid) fungerar på GitHub Pages utan serverinställningar.
 // Projekt öppnas i en canvas bredvid chatten (se Layout.tsx).
@@ -18,6 +19,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="projekt/:slug" element={<Home />} />
             <Route path="agenter" element={<Agents />} />
+            <Route path="oversikt" element={<Overview />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

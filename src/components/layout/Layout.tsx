@@ -11,7 +11,7 @@ import Tooltip from '../ui/Tooltip.tsx'
 import { useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
 import { topicById } from '../../data/assistant.ts'
-import { copyText, focusComposer } from '../../lib/dom.ts'
+import { copyText, focusComposer, focusHeading } from '../../lib/dom.ts'
 import { useEscape } from '../../hooks/useEscape.ts'
 import { useHideOnScroll } from '../../hooks/useHideOnScroll.ts'
 
@@ -96,8 +96,10 @@ export default function Layout() {
   // Toppradens titel följer sidan (#109): "Agenter" på sidan Agenter, annars chattens namn
   // (samma som i sidopanelens lista). Dela och klassen has-messages gäller bara där chatten visas.
   const agentsPage = pathname === '/agenter'
-  const notFound = !agentsPage && pathname !== '/' && !projectMatch
-  const pageTitle = agentsPage ? t('Agenter', 'Agents') : notFound ? t('Sidan finns inte', 'Page not found') : null
+  const overviewPage = pathname === '/oversikt' // Översikt för rekryterare (#168)
+  const notFound = !agentsPage && !overviewPage && pathname !== '/' && !projectMatch
+  const pageTitle = agentsPage ? t('Agenter', 'Agents') : overviewPage ? t('Översikt', 'Overview')
+    : notFound ? t('Sidan finns inte', 'Page not found') : null
   const chatShown = messages.length > 0 && !pageTitle
   // Startsidan är en enda skärm med toppraden och flikraden: dölj dem aldrig där, annars blir
   // det tomma band upptill och nedtill (#132)
@@ -118,9 +120,10 @@ export default function Layout() {
   const expand = () => { setCollapsed(false); setTimeout(() => document.querySelector<HTMLElement>('.sidebar .desktop-only')?.focus(), 0) }
 
   return (
-    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}`}>
-      <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); focusComposer(null, { scroll: true }) }}>
-        {t('Hoppa till skrivfältet', 'Skip to message field')}
+    <div className={`app${open ? ' menu-open' : ''}${collapsed ? ' is-collapsed' : ''}${projectMatch ? ' has-canvas' : ''}${chatShown ? ' has-messages' : ''}${overviewPage ? ' is-overview' : ''}`}>
+      {/* Sidor utan skrivfält (Agenter, Översikt, 404) hoppar till rubriken i stället (#168) */}
+      <a className="skip-link" href="#main" inert={modal} onClick={(e) => { e.preventDefault(); if (pageTitle) focusHeading(); else focusComposer(null, { scroll: true }) }}>
+        {pageTitle ? t('Hoppa till innehållet', 'Skip to content') : t('Hoppa till skrivfältet', 'Skip to message field')}
       </a>
 
       <Sidebar open={open} onClose={() => setOpen(false)} onDismiss={closeMenu} onCollapse={collapse} />
