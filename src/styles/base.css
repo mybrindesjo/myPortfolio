@@ -54,7 +54,7 @@ kbd {
   display: block; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--r);
   background: var(--surface); text-decoration: none; transition: background-color 0.15s;
 }
-.card:is(a, button):hover { background: var(--soft); }
+@media (hover: hover) { .card:is(a, button):hover { background: var(--soft); } }
 
 /* Ikonknappar */
 .icon-btn, .icon-action {

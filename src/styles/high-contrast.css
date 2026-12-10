@@ -5,5 +5,5 @@
   .tooltip { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   /* Fokus i skrivfältet och mikrofonens på-läge syns utan färg och skugga (#123) */
   .composer:has(textarea:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
-  .icon-action[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .icon-action[aria-pressed='true'], .btn[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

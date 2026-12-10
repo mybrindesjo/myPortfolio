@@ -34,7 +34,3 @@
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
 }
-
-/* Hover bara på enheter med pekare */
-@media (hover: none) {
-}

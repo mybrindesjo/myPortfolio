@@ -14,8 +14,7 @@
 .tour-body { margin: 0 0 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 .tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .tour-spacer { flex: 1; }
-.tour-skip { min-height: 36px; padding: 0 0.5rem; font-size: 0.88rem; font-weight: 550; }
-.tour-skip { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tour-skip { min-height: 36px; padding: 0 0.5rem; font-size: 0.88rem; font-weight: 550; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .tour-skip:hover { color: var(--text); }
 [data-tour-target] { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Hålet runt målet: en ruta med målets rundade hörn och en skugga som dimmar resten (#145) */
