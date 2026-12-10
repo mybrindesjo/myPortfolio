@@ -18,7 +18,8 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const Recognition = typeof window !== 'undefined' ? (window.SpeechRecognition ?? window.webkitSpeechRecognition) : undefined
-  const canSend = !busy && !full && (value.trim() || files.length)
+  // En full chatt går också att skicka i: frågan startar då en ny chatt (#189)
+  const canSend = !busy && (value.trim() || files.length)
 
   // Väx med texten, max ~6 rader
   useEffect(() => {
@@ -144,7 +145,7 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
             const mod = e.ctrlKey || e.metaKey
             if (sendKey === 'enter' ? !e.shiftKey : mod) { e.preventDefault(); send() }
           }}
-          placeholder={full ? t('Chatten är full – starta en ny chatt', 'This chat is full – start a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
+          placeholder={full ? t('Nästa fråga startar en ny chatt', 'Your next question starts a new chat') : listening ? t('Lyssnar…', 'Listening…') : t('Fråga mig vad som helst', 'Ask me anything')}
           aria-describedby="token-status composer-hint"
           maxLength={8000}
         />
