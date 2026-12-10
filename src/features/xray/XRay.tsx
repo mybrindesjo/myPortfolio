@@ -242,7 +242,7 @@ export default function XRay({ inert }: { inert: boolean }) {
               <span className="sr-only">{t('Föregående', 'Previous')}</span>
               <Icon name="skipBack" size={15} />
             </button>
-            <button className="btn-secondary reader-play" onClick={reader.toggle} aria-pressed={reader.playing}>
+            <button className="btn reader-play" onClick={reader.toggle} aria-pressed={reader.playing}>
               <Icon name={reader.playing ? 'pause' : 'play'} size={15} />
               {reader.playing ? t('Pausa', 'Pause') : reader.index >= 0 ? t('Fortsätt', 'Resume') : t('Läs upp sidan', 'Read the page')}
             </button>

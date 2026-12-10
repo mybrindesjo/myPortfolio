@@ -35,8 +35,8 @@ export default function Case() {
       </blockquote>
       {/* Hela caset finns som två projekt (#125) */}
       <div className="link-row">
-        <Link to="/projekt/ai-for-alla" className="pill-link">{t('Läs om mitt examensarbete', 'Read about my degree project')}</Link>
-        <Link to="/projekt/ai-labbet" className="pill-link">{t('Läs om mitt arbete på AI-labbet', 'Read about my work at the AI lab')}</Link>
+        <Link to="/projekt/ai-for-alla" className="btn">{t('Läs om mitt examensarbete', 'Read about my degree project')}</Link>
+        <Link to="/projekt/ai-labbet" className="btn">{t('Läs om mitt arbete på AI-labbet', 'Read about my work at the AI lab')}</Link>
       </div>
     </>
   )

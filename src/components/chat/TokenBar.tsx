@@ -39,7 +39,7 @@ export default function TokenBar() {
                 : ''}
         </p>
         {full && (
-          <button type="button" className="btn-secondary" onClick={() => { newChat(); focusComposer() }}>
+          <button type="button" className="btn" onClick={() => { newChat(); focusComposer() }}>
             <Icon name="edit" size={16} /> {t('Starta ny chatt', 'Start new chat')}
           </button>
         )}

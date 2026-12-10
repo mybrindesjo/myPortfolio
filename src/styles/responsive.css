@@ -27,15 +27,10 @@
 }
 
 @media (max-width: 600px) {
-  .share-btn { width: 36px; padding: 0; justify-content: center; border-color: transparent; }
+  .share-btn { padding: 0; border-color: transparent; }
   .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prompt-grid, .prose .attachments { grid-template-columns: 1fr; }
   .welcome { padding-top: 1rem; }
   .bubble, .msg-user .file-list { max-width: 90%; }
   .canvas-body { padding: 1.25rem 1.1rem 3rem; }
-}
-
-/* Hover bara på enheter med pekare */
-@media (hover: none) {
-  .prompt-card:hover, .attachment:hover, .project-item:hover { box-shadow: none; }
 }

@@ -25,16 +25,9 @@
 .case-section p { color: var(--muted); }
 .case-step { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem; font-weight: 650; }
 .link-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
-.pill-link {
-  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 999px;
-  font-size: 0.88rem; font-weight: 550; text-decoration: none; transition: background-color 0.15s;
-}
-.pill-link:hover { background: var(--soft); }
 .next-project { margin-top: 2.5rem; }
-.card { display: block; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .card-title { display: block; font-weight: 600; }
-.project-item { display: flex; align-items: center; gap: 1rem; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
-.project-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.project-item { display: flex; align-items: center; gap: 1rem; }
 .project-thumb { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; }
 .project-thumb img { width: 76%; height: 76%; object-fit: contain; }
 .project-info { display: grid; min-width: 0; }
@@ -92,8 +85,3 @@
 .lightbox figure { margin: 0; display: flex; flex-direction: column; max-height: 94vh; }
 .lightbox img { max-height: calc(94vh - 64px); width: auto; margin-inline: auto; object-fit: contain; }
 .lightbox figcaption { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.75rem; }
-.pill-btn {
-  display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 0.75rem;
-  border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.85rem; font-weight: 550;
-}
-.pill-btn:hover { background: var(--soft); }

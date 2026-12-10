@@ -94,7 +94,7 @@ function LinkRow({ links }: { links: ProjectLink[] }) {
   return (
     <div className="link-row">
       {links.map((l) => (
-        <a key={l.href} className="pill-link" href={l.href} target="_blank" rel="noreferrer">
+        <a key={l.href} className="btn" href={l.href} target="_blank" rel="noreferrer">
           {t(l.label)} <Icon name="external" size={14} />
         </a>
       ))}

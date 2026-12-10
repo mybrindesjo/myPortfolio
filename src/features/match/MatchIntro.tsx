@@ -7,7 +7,7 @@ export default function MatchIntro() {
   const { t } = useSettings()
   const { ask, busy } = useChat()
   return (
-    <button className="btn-secondary" onClick={() => ask(t(sampleAd))} disabled={busy}>
+    <button className="btn" onClick={() => ask(t(sampleAd))} disabled={busy}>
       <Icon name="match" size={16} /> {t('Prova med en exempelannons', 'Try with a sample job ad')}
     </button>
   )

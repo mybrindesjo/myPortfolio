@@ -3,7 +3,6 @@
 .xray-btn + .share-btn { margin-left: 0.35rem; }
 .palette-btn { margin-left: auto; }
 .palette-btn + .xray-btn { margin-left: 0.25rem; }
-.xray-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .xray { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
 /* Öppen mobilmeny: panelen och markeringarna göms så att de inte täcker menyn.
    Sidan bakom är inert, så dess markeringar och tabbnummer stämmer inte medan menyn är öppen. */

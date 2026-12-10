@@ -32,7 +32,7 @@ export default function Agents() {
         {agents.map((a) => {
           const active = agent === a.id
           return (
-            <li key={a.id} className={`agent-card${active ? ' is-active' : ''}`}>
+            <li key={a.id} className={`card agent-card${active ? ' is-active' : ''}`}>
               <span className="agent-icon" aria-hidden="true"><Icon name={a.icon} /></span>
               <div className="agent-body">
                 <h2 id={`agent-${a.id}`}>
@@ -45,7 +45,7 @@ export default function Agents() {
                 </ul>
               </div>
               <button
-                className="btn-secondary"
+                className="btn"
                 onClick={() => use(a.id)}
                 aria-describedby={`agent-${a.id}`}
               >

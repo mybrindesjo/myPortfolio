@@ -14,6 +14,7 @@
     width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%;
     border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   }
+  .topbar .btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   /* Vänsterställd titel (#109), även "Ny chatt" i tom chatt */
   .chat-title { flex: 0 1 auto; text-align: left; }
   .topbar .palette-btn { margin-left: auto; } /* knapparna till höger, även när titeln är kort */

@@ -118,10 +118,10 @@ export default function Match({ data }: { data?: MatchResult }) {
         {contact.links.map(({ label, value }) => <li key={value}><strong>{t(label)}:</strong> {value}</li>)}
       </ul>
       <div className="match-actions no-print">
-        <button type="button" className="btn-secondary" onClick={copy}>
+        <button type="button" className="btn" onClick={copy}>
           <Icon name={status === 'copied' ? 'check' : 'copy'} size={16} /> {t('Kopiera sammanfattning', 'Copy summary')}
         </button>
-        <button type="button" className="btn-secondary" onClick={print}>
+        <button type="button" className="btn" onClick={print}>
           <Icon name="print" size={16} /> {t('Skriv ut eller spara som PDF', 'Print or save as PDF')}
         </button>
         <span className="action-status" role="status">{status === 'copied' && t('Sammanfattningen är kopierad', 'Summary copied')}
