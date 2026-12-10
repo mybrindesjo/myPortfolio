@@ -8,7 +8,8 @@ import { copyText, langTag } from '../../lib/dom.js'
 export default function Actions({ text, isLast }) {
   const { t, lang } = useSettings()
   const { regenerate } = useChat()
-  const [copyStatus, setCopyStatus] = useState('') // '', 'copied' eller 'failed'
+  // Statusraden visar bara meddelandet från den senaste handlingen (#164): '', 'copied', 'failed' eller 'thanks'
+  const [message, setMessage] = useState('')
   const timer = useRef(null)
   const [speaking, setSpeaking] = useState(false)
   const [rating, setRating] = useState(null)
@@ -18,17 +19,32 @@ export default function Actions({ text, isLast }) {
   const mounted = useRef(true)
   useEffect(() => () => { mounted.current = false; clearTimeout(timer.current) }, [])
 
+  // Visa ett meddelande. Töm först så att det annonseras igen av skärmläsare (#162);
+  // utan tid står det kvar tills nästa handling
+  const last = useRef('') // senast begärda meddelandet, även medan det väntar
+  const show = (next, ms) => {
+    last.current = next
+    clearTimeout(timer.current)
+    setMessage('')
+    timer.current = setTimeout(() => {
+      setMessage(next)
+      if (ms) timer.current = setTimeout(() => { last.current = ''; setMessage('') }, ms)
+    }, 50)
+  }
+
   const copy = async () => {
     const done = await copyText(text)
     if (!mounted.current) return
-    // Töm först så att ett nytt klick annonseras igen av skärmläsare (#162)
-    clearTimeout(timer.current)
-    setCopyStatus('')
-    timer.current = setTimeout(() => {
-      setCopyStatus(done ? 'copied' : 'failed')
-      // Felet står kvar tills nästa klick, så att man hinner läsa instruktionen
-      if (done) timer.current = setTimeout(() => setCopyStatus(''), 4000)
-    }, 50)
+    // Felet står kvar tills nästa klick, så att man hinner läsa instruktionen
+    show(done ? 'copied' : 'failed', done ? 4000 : 0)
+  }
+
+  // Tacket visas en gång när man ger betyg, inte när man tar bort det
+  const rate = (value) => {
+    const next = rating === value ? null : value
+    setRating(next)
+    if (next) show('thanks', 4000)
+    else if (last.current === 'thanks') show('')
   }
 
   const speak = () => {
@@ -42,11 +58,12 @@ export default function Actions({ text, isLast }) {
     setSpeaking(true)
   }
 
-  const copied = copyStatus === 'copied'
-  const status = copied ? t('Svaret är kopierat', 'Answer copied')
-    : copyStatus === 'failed' ? t('Det gick inte att kopiera. Markera texten och kopiera själv.', 'Couldn’t copy. Select the text and copy it yourself.')
-    : rating ? t('Tack för feedbacken!', 'Thanks for the feedback!')
-    : ''
+  const copied = message === 'copied'
+  const status = {
+    copied: t('Svaret är kopierat', 'Answer copied'),
+    failed: t('Det gick inte att kopiera. Markera texten och kopiera själv.', 'Couldn’t copy. Select the text and copy it yourself.'),
+    thanks: t('Tack för feedbacken!', 'Thanks for the feedback!'),
+  }[message] ?? ''
 
   return (
     <div className="actions-row">
@@ -54,8 +71,8 @@ export default function Actions({ text, isLast }) {
       {canSpeak && (
         <ActionButton label={speaking ? t('Sluta läsa upp', 'Stop reading') : t('Läs upp', 'Read aloud')} onClick={speak} pressed={speaking} icon={speaking ? 'stop' : 'speaker'} />
       )}
-      <ActionButton label={t('Bra svar', 'Good answer')} onClick={() => setRating(rating === 'up' ? null : 'up')} pressed={rating === 'up'} icon="thumb" />
-      <ActionButton label={t('Dåligt svar', 'Bad answer')} onClick={() => setRating(rating === 'down' ? null : 'down')} pressed={rating === 'down'} icon="thumbDown" />
+      <ActionButton label={t('Bra svar', 'Good answer')} onClick={() => rate('up')} pressed={rating === 'up'} icon="thumb" />
+      <ActionButton label={t('Dåligt svar', 'Bad answer')} onClick={() => rate('down')} pressed={rating === 'down'} icon="thumbDown" />
       {isLast && <ActionButton label={t('Generera om', 'Regenerate')} onClick={regenerate} icon="retry" />}
       <span className="action-status" role="status">{status}</span>
     </div>
