@@ -25,7 +25,7 @@ export default function Overview() {
       <h1>{profile.name}</h1>
       <p className="overview-role">{t(profile.role)}</p>
       <p className="page-intro">{t(profile.intro)}</p>
-      <p><strong>{t(profile.now)}</strong></p>
+      <p className="overview-now">{t(profile.now)}</p>
       <p className="overview-links no-print">
         <CvLink />
         <Link to="/" onClick={() => focusComposer(50, { scroll: true })}>{t('Hellre chatta? Fråga min AI-assistent på startsidan', 'Prefer to chat? Ask my AI assistant on the home page')}</Link>

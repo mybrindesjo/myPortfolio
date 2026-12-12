@@ -1,12 +1,20 @@
 /* ---------- Översikt för rekryterare (#168) ---------- */
-.overview-role { margin-bottom: var(--s-3); font-weight: 600; }
-.overview section { margin-top: var(--s-6); }
-.overview-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.overview-role { margin-bottom: var(--s-4); font-weight: 600; }
+/* Enkel, tydlig och luftig att skumma (#208) */
+.overview .page-intro { max-width: 62ch; margin-bottom: var(--s-5); font-size: var(--fs-lg); line-height: 1.6; color: var(--text); }
+.overview-now { margin: 0 0 var(--s-5); padding: var(--s-4) var(--s-5); border: 1px solid transparent; border-radius: var(--r); background: var(--accent-soft); font-weight: 600; line-height: 1.5; }
+.overview section { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.overview.prose h2 { margin-bottom: var(--s-4); }
+.overview.prose h3 { margin: var(--s-6) 0 var(--s-3); }
+.overview.prose section > ul:not(.attachments) { gap: var(--s-2); line-height: 1.6; }
+.overview.prose th, .overview.prose td { padding-block: 0.75rem; }
+.overview-links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); margin-top: var(--s-4); }
 .welcome-overview { margin: var(--s-3) 0 0; font-size: var(--fs-sm); }
 .welcome-overview a { color: var(--accent); text-underline-offset: 3px; }
 
 @media print {
   .is-overview .earlier summary svg { display: none; }
+  .is-overview .overview-now { padding: 0; }
   .is-overview .sidebar, .is-overview .topbar, .is-overview .tabbar, .is-overview .skip-link,
   .is-overview .backdrop, .is-overview .no-print { display: none !important; }
   .is-overview .app { display: block; }
@@ -14,7 +22,7 @@
   .is-overview .page { width: auto; padding: 0; }
   .is-overview .overview section { break-inside: avoid-page; }
   /* Svart på vitt papper även i mörkt tema och med andra accentfärger */
-  :root:has(.is-overview) { --bg: #fff; --surface: #fff; --soft: #fff; --text: #000; --muted: #444; --accent: #000; --line: #999; --line-strong: #666; }
+  :root:has(.is-overview) { --bg: #fff; --surface: #fff; --soft: #fff; --accent-soft: #fff; --text: #000; --muted: #444; --accent: #000; --line: #999; --line-strong: #666; }
   body:has(.is-overview) { background: #fff; color: #000; }
   /* Tabellerna bryts över sidor i stället för att klippas */
   .is-overview .table-wrap { overflow: visible; }
