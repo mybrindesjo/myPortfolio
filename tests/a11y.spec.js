@@ -1772,7 +1772,7 @@ test('Vem är du? visar yrkesnyckeltal och VM 2023 under Fun fact (#167, #210)',
   const numbers = answer.getByRole('heading', { name: 'I siffror' }).locator('xpath=following-sibling::ul[1]')
   await expect(numbers).toContainText('6 veckor')
   // Ragnars användning, bara som text (#195)
-  await expect(numbers).toContainText(/Över 100\s000 – promptar har Ragnar besvarat sedan lanseringen i oktober 2025, enligt Jordbruksverket/)
+  await expect(numbers).toContainText(/Över 100\s000 – promptar har Ragnar besvarat sedan lanseringen i oktober 2025, enligt Jordbruksverket i april 2026/)
   await expect(numbers).not.toContainText('VM 2023')
   const fun = answer.getByRole('heading', { name: 'Fun fact' }).locator('xpath=following-sibling::ul[1]')
   await expect(fun).toContainText('VM 2023')
