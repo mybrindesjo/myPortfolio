@@ -7,6 +7,7 @@ import { projects } from '../../data/projects.ts'
 import { topics } from '../../data/assistant.ts'
 import Icon from '../ui/Icon.tsx'
 import ProjectMark from '../project/ProjectMark.tsx'
+import CvLink from '../ui/CvLink.tsx'
 import SettingsFields from './SettingsFields.tsx'
 import { focusComposer, focusHeading, tabsQuery } from '../../lib/dom.ts'
 import { useDismiss } from '../../hooks/useDismiss.ts'
@@ -183,6 +184,11 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
         )}
       </div>
 
+      {/* CV som PDF i samband med profilen (#169), eget block så att det syns även på mobil där
+          profilen är dold. En nedladdning byter inte sida: stäng menyn och lämna fokus på menyknappen */}
+      <div className="sidebar-cv">
+        <CvLink className="side-action" icon onClick={onDismiss} />
+      </div>
       <ProfileMenu onClose={onClose} />
     </aside>
   )

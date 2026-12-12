@@ -1750,6 +1750,11 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   }
   await expect(page.getByRole('link', { name: 'Hellre chatta? Fråga min AI-assistent på startsidan' })).toBeHidden()
   await expect(page.getByRole('main').getByRole('heading', { level: 2, name: 'Kontakt' })).toBeVisible()
+  // Kontaktuppgifterna som tabell med radrubriker; CV-raden skrivs inte ut
+  const contactTable = page.getByRole('region', { name: 'Kontaktuppgifter' }).getByRole('table')
+  for (const name of ['LinkedIn', 'GitHub', 'E-post']) await expect(contactTable.getByRole('rowheader', { name })).toBeVisible()
+  await expect(contactTable.getByRole('rowheader', { name: 'CV' })).toBeHidden()
+  await expect(contactTable.getByRole('row', { name: /E-post/ }).getByRole('link')).toHaveAttribute('href', /^mailto:/)
   // Svart text på vitt även i mörkt tema
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' })
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
@@ -1779,3 +1784,38 @@ test('översikten på smal skärm (#168)', async ({ page }) => {
   await audit(page, 'översikten 320 px')
 })
 
+
+test('CV:t går att ladda ner som PDF från översikten, kontaktsvaret och sidopanelen (#169)', async ({ page, isMobile, request }) => {
+  const name = 'Ladda ner CV'
+  await page.goto('/#/oversikt')
+  // Högst upp och i kontaktdelen
+  await expect(page.getByRole('main').getByRole('link', { name })).toHaveCount(2)
+  const link = page.getByRole('main').getByRole('link', { name }).first()
+  await expect(link).toBeVisible()
+  const href = await link.getAttribute('href')
+  expect(href).toMatch(/cv\/My-Brindesjo-CV-sv\.pdf$/)
+  await expect(link).toHaveAttribute('download', '')
+  const res = await request.get(href)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('application/pdf')
+  // Kontaktsvaret
+  await page.goto('/')
+  await ask(page, 'Hur kontaktar jag dig?')
+  await expect(page.locator('.bot-body').last().getByRole('link', { name })).toBeVisible()
+  // Sidopanelen
+  if (!isMobile) await expect(page.locator('#sidebar').getByRole('link', { name })).toBeVisible()
+  // Engelska ger den engelska filen
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.goto('/#/oversikt')
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Download CV' }).first()).toHaveAttribute('href', /My-Brindesjo-CV-en\.pdf$/)
+})
+
+test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (#169)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobilmenyn')
+  await page.locator('.menu-toggle').click()
+  const download = page.waitForEvent('download')
+  await page.locator('#sidebar').getByRole('link', { name: 'Ladda ner CV' }).click()
+  await (await download).cancel()
+  await expect(page.locator('.menu-toggle')).toBeFocused()
+})
