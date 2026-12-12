@@ -1750,6 +1750,11 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   }
   await expect(page.getByRole('link', { name: 'Hellre chatta? Fråga min AI-assistent på startsidan' })).toBeHidden()
   await expect(page.getByRole('main').getByRole('heading', { level: 2, name: 'Kontakt' })).toBeVisible()
+  // Kontaktuppgifterna som tabell med radrubriker; CV-raden skrivs inte ut
+  const contactTable = page.getByRole('region', { name: 'Kontaktuppgifter' }).getByRole('table')
+  for (const name of ['LinkedIn', 'GitHub', 'E-post']) await expect(contactTable.getByRole('rowheader', { name })).toBeVisible()
+  await expect(contactTable.getByRole('rowheader', { name: 'CV' })).toBeHidden()
+  await expect(contactTable.getByRole('row', { name: /E-post/ }).getByRole('link')).toHaveAttribute('href', /^mailto:/)
   // Svart text på vitt även i mörkt tema
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' })
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
