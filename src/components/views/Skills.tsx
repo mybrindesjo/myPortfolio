@@ -11,14 +11,6 @@ export function SkillList() {
   // Från översikten stängs projektet tillbaka dit (#168), med fokus på länken i samma rad
   const overview = useLocation().pathname === '/oversikt'
   const proof = (slug: string, row: string) => {
-    if (slug === 'portfolio') {
-      return (
-        <a href="https://github.com/mybrindesjo/myPortfolio" target="_blank" rel="noreferrer">
-          {t('den här sidans kod', 'this site’s code')}
-          <span className="sr-only"> {t('(öppnas i ny flik)', '(opens in a new tab)')}</span>
-        </a>
-      )
-    }
     const p = projects.find((x) => x.slug === slug)
     return p && <Link to={`/projekt/${p.slug}`} state={overview ? { from: '/oversikt', in: `[data-row="${row}"]` } : undefined}>{t(p.name)}</Link>
   }
