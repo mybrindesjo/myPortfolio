@@ -47,7 +47,7 @@ const cv = {
         en: 'Swedish Board of Agriculture, AI lab | Jönköping (hybrid) | Internship/degree project, then fixed-term position',
       },
       bullets: [
-        { sv: 'Designade och byggde ett nytt gränssnitt för AI-assistenten Ragnar, som cirka 1 800 medarbetare har tillgång till. Svaren blev lättare att förstå och tjänsten enklare att navigera.', en: 'Designed and built a new interface for the AI assistant Ragnar, which around 1,800 employees have access to. The answers became easier to understand and the service easier to navigate.' },
+        { sv: 'Designade och byggde ett nytt gränssnitt för Jordbruksverkets interna AI-assistent Ragnar. Svaren blev lättare att förstå och tjänsten enklare att navigera.', en: 'Designed and built a new interface for Ragnar, the Swedish Board of Agriculture’s internal AI assistant. The answers became easier to understand and the service easier to navigate.' },
         { sv: 'Analyserade tillgängligheten enligt WCAG, tog fram en åtgärdsplan och åtgärdade bristerna själv.', en: 'Audited accessibility against WCAG, drew up an action plan and fixed the issues myself.' },
         { sv: 'Granskade gränssnittet utifrån användbarhetsprinciper och arbetade med UX för AI, så att användare förstår vad assistenten kan och inte kan.', en: 'Reviewed the interface against usability principles and worked with UX for AI, so that users understand what the assistant can and cannot do.' },
         { sv: 'Byggde återanvändbara komponenter, bland annat en diff-canvas mellan versioner, ett promptbibliotek och en promptbyggare, och visualiserade data via API:er.', en: 'Built reusable components, including a diff canvas for comparing versions, a prompt library and a prompt builder, and visualised data via APIs.' },
@@ -72,7 +72,7 @@ const cv = {
       title: { sv: 'Hästskötare', en: 'Horse handler' },
       date: { sv: 'apr 2023 – okt 2023', en: 'Apr 2023 – Oct 2023' },
       where: { sv: 'Svenska sportkörningslandslaget | Europa', en: 'Swedish carriage driving team | Europe' },
-      bullets: [{ sv: 'Hästskötare åt landslagskusken på internationella tävlingar och VM 2023.', en: 'Horse handler for the national team driver at international competitions and the 2023 World Championships.' }],
+      bullets: [{ sv: 'Hästskötare åt landslagskusken på internationella tävlingar och VM 2023. Har även tävlat själv i sportkörning.', en: 'Horse handler for the national team driver at international competitions and the 2023 World Championships. Has also competed in carriage driving.' }],
     },
   ] as Job[],
   earlier: [
