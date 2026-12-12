@@ -52,6 +52,14 @@
 .code-block pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; }
 .code-block pre:focus-visible { outline-offset: -2px; }
 
+/* Kompetenser med bevis (#171): luftig tabell, grupperna som rubrikrader */
+.prose .skill-list th, .prose .skill-list td { padding: 0.7rem 0.9rem; }
+.prose .skill-list th[scope='row'] { width: 45%; font-weight: 500; }
+/* Ett bevis per rad, så att projektnamnen inte bryts mitt i */
+.prose .skill-list td a { display: block; width: fit-content; }
+.prose .skill-list td a + a { margin-top: 0.3rem; }
+.prose .skill-list .skill-group th { padding-block: 0.5rem; background: var(--side); font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
 /* Bilagor (projekt) */
 .prose .attachments { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .attachment { display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0.5rem 0.75rem 0.5rem 0.5rem; }

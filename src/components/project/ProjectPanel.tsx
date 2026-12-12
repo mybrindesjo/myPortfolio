@@ -15,8 +15,9 @@ import { useEscape } from '../../hooks/useEscape.ts'
 export default function ProjectPanel({ slug }: { slug: string }) {
   const { t } = useSettings()
   const navigate = useNavigate()
-  // Öppnat från översikten: stäng tillbaka dit, med fokus på projektets länk (#168)
-  const from = (useLocation().state as { from?: string } | null)?.from
+  // Öppnat från översikten: stäng tillbaka dit, med fokus på projektets länk (#168) i samma del
+  // av sidan som länken som öppnade det (in), t.ex. projektkorten eller kompetenserna (#171)
+  const { from, in: area = '' } = (useLocation().state as { from?: string; in?: string } | null) ?? {}
   const headingRef = useRef<HTMLHeadingElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const index = projects.findIndex((p) => p.slug === slug)
@@ -27,7 +28,7 @@ export default function ProjectPanel({ slug }: { slug: string }) {
       navigate(from)
       // Ligger länken under Tidigare projekt fälls rutan ut först, så att fokus kan hamna där (#170)
       later(() => {
-        const link = document.querySelector<HTMLElement>(`main a[href="#/projekt/${slug}"]`)
+        const link = document.querySelector<HTMLElement>(`main ${area} a[href="#/projekt/${slug}"]`)
         link?.closest('details')?.setAttribute('open', '')
         link?.focus()
       }, 50)
@@ -120,7 +121,7 @@ function ProjectNav({ index, from }: { index: number; from?: string }) {
   return (
     <nav className="next-project" aria-label={t('Nästa projekt', 'Next project')}>
       {/* draggable={false}: annars avbryter Chrome klicket om musen rör sig några pixlar */}
-      <Link to={`/projekt/${next.slug}`} state={from ? { from } : undefined} className="card project-item" draggable={false}>
+      <Link to={`/projekt/${next.slug}`} state={from ? { from, in: '.attachments' } : undefined} className="card project-item" draggable={false}>
         <ProjectMark project={next} className="project-thumb" size={24} />
         <span className="project-info">
           <span className="muted small">{t('Nästa projekt', 'Next project')}</span>
