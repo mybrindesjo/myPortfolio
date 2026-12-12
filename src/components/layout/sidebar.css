@@ -49,7 +49,7 @@
 .side-search input::-webkit-search-cancel-button { cursor: pointer; }
 
 /* Streck mellan sökfältet och listorna, som ovanför profilen längst ner (#184) */
-.sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: var(--s-2); padding-top: var(--s-1); border-top: 1px solid var(--line); scrollbar-width: thin; }
+.sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-block: var(--s-2); padding-top: var(--s-1); border-top: 1px solid var(--line); scrollbar-width: thin; }
 .sidebar-label { margin: var(--s-5) 0 var(--s-1); padding-inline: var(--s-3); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .sidebar-scroll nav:first-child .sidebar-label, .sidebar-scroll [role='group']:first-child .sidebar-label { margin-top: 0.5rem; }
 /* Hopfällbara avsnitt: rubriken är en knapp, pilen pekar åt sidan när avsnittet är hopfällt (#184) */
@@ -94,7 +94,6 @@
 .sidebar-bottom { position: relative; padding-top: 0.45rem; border-top: 1px solid var(--line); }
 /* CV-länken hör ihop med profilen: samma linje ovanför, samma inzug och ikonen i bildens kolumn (#169) */
 .sidebar-cv { padding-top: 0.45rem; border-top: 1px solid var(--line); }
-.sidebar-cv + .sidebar-bottom { padding-top: 0; border-top: 0; }
 .sidebar-cv .side-action { gap: 0.65rem; padding-inline: 0.55rem; }
 .sidebar-cv .side-action svg { margin-inline: 7px; } /* 18 px ikon centrerad i profilbildens 32 px */
 /* Inställningsmenyn öppnas ovanpå länken: dölj den då, så att ingen halvt täckt länk går att nå (target-size) */
