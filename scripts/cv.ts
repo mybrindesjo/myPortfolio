@@ -2,7 +2,7 @@
 //   npm run cv
 // Texten följer Mys eget CV ordagrant, med tre ändringar för webben: inget telefonnummer,
 // inga namn på andra personer (landslagskusk, referens) och referenser lämnas på begäran.
-import { mkdirSync, statSync, writeFileSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync, writeFileSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import type { Lang } from '../src/types.ts'
 
@@ -128,6 +128,19 @@ const cv = {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const font = (name: string) => `data:font/woff2;base64,${readFileSync(`node_modules/@fontsource-variable/inter/files/${name}`).toString('base64')}`
+// Rubrikerna i Mys CV är satta i Space Grotesk. Finns typsnittet installerat
+// (npm i -D @fontsource/space-grotesk) bäddas det in, annars används Inter.
+const groteskDir = 'node_modules/@fontsource/space-grotesk/files'
+const grotesk = existsSync(groteskDir)
+  ? [500, 700]
+      .flatMap((w) =>
+        ['latin', 'latin-ext'].map(
+          (set) =>
+            `@font-face { font-family: 'Space Grotesk'; src: url(data:font/woff2;base64,${readFileSync(`${groteskDir}/space-grotesk-${set}-${w}-normal.woff2`).toString('base64')}) format('woff2'); font-weight: ${w};${set === 'latin-ext' ? ' unicode-range: U+0100-024F;' : ''} }`,
+        ),
+      )
+      .join('\n  ')
+  : ''
 
 function html(lang: Lang) {
   const t = (x: T) => esc(x[lang])
@@ -148,38 +161,39 @@ function html(lang: Lang) {
 <style>
   @font-face { font-family: Inter; src: url(${font('inter-latin-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; }
   @font-face { font-family: Inter; src: url(${font('inter-latin-ext-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; unicode-range: U+0100-024F; }
+  ${grotesk}
   /* Samma uttryck som Mys eget CV: grönt band upptill, rubriker i versaler med grön linje */
   @page { size: A4; margin: 0 0 14mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 9.5pt/1.45 Inter, system-ui, sans-serif; color: #1a1a19; }
+  body { margin: 0; font: 10pt/1.5 Inter, system-ui, sans-serif; color: #1a1a19; }
+  h1, h2, .page-head strong { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
   a { color: inherit; }
-  /* Engelskan är längre: något mindre text, så att den också ryms på två sidor */
-  html[lang='en'] main { font-size: 9.2pt; line-height: 1.4; }
-  html[lang='en'] h2 { margin: 10pt 0 6pt; }
-  html[lang='en'] .entry { margin-bottom: 5pt; }
-  header { min-height: 56mm; margin: 0 0 14pt; padding: 13mm 17mm 10mm; background: ${GREEN}; color: #fff; }
+  /* Engelskan är längre: något tätare, så att den också ryms på två sidor */
+  html[lang='en'] main { font-size: 9.6pt; line-height: 1.45; }
+  header { min-height: 56mm; margin: 0 0 16pt; padding: 13mm 17mm 10mm; background: ${GREEN}; color: #fff; }
   main { padding-inline: 17mm; }
   /* Sida 2 börjar som i originalet: Arbetslivserfarenhet (forts.) */
   .page-2 { break-before: page; }
   /* Sidhuvud på sida 2, som i originalet: grön kant upptill, namn och mejl */
   .page-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 -17mm 10pt; padding: 7mm 17mm 0; border-top: 2.5mm solid ${GREEN}; }
-  .page-head strong { font-size: 15pt; font-weight: 800; color: ${GREEN}; }
+  .page-head strong { font-size: 16pt; font-weight: 700; color: ${GREEN}; }
   .page-2 h2:first-of-type { margin-top: 0; }
-  h1 { margin: 0; font-size: 36pt; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
-  .role { margin: 6pt 0 12pt; font-size: 12.5pt; font-weight: 500; }
-  .contact { display: flex; flex-wrap: wrap; gap: 3pt 0; margin: 0; padding: 0; list-style: none; font-size: 9.5pt; }
-  .contact li + li { margin-left: 5pt; padding-left: 5pt; border-left: 0.75pt solid #fff; }
+  h1 { margin: 0; font-size: 36pt; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+  .role { margin: 4pt 0 12pt; font-size: 12.5pt; font-weight: 500; letter-spacing: -0.005em; }
+  .contact { display: flex; flex-wrap: wrap; gap: 3pt 0; margin: 0; padding: 0; list-style: none; font-size: 10pt; }
+  /* Avgränsare som i originalet, dold för skärmläsare */
+  .contact li + li::before { content: '|' / ''; margin: 0 4pt; }
   .contact a { text-decoration: none; }
-  h2 { margin: 12pt 0 7pt; padding-bottom: 4pt; border-bottom: 1.5pt solid ${GREEN}; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: ${GREEN}; break-after: avoid; }
-  h3 { margin: 0; font-size: 10pt; }
-  p { margin: 0 0 5pt; }
+  h2 { margin: 11pt 0 5pt; padding-bottom: 3pt; border-bottom: 1.25pt solid ${GREEN}; font-size: 11pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: ${GREEN}; break-after: avoid; }
+  h3 { margin: 0; font-size: 1em; }
+  p { margin: 0 0 6pt; }
   ul.list { margin: 0; padding: 0; list-style: none; }
   .entry { margin-bottom: 6pt; break-inside: avoid; }
   .entry-head { display: flex; justify-content: space-between; gap: 12pt; align-items: baseline; }
   .date { flex: none; color: #5f5f5b; }
   .org, .where { color: #5f5f5b; font-weight: 600; }
   .where { margin: 1pt 0 2pt; }
-  .bullets { margin: 2pt 0 0; padding-left: 12pt; list-style: disc; }
+  .bullets { margin: 3pt 0 0; padding-left: 14pt; list-style: disc; }
   .bullets li { margin-bottom: 1.5pt; }
   .rows li { margin-bottom: 2pt; }
 </style>
