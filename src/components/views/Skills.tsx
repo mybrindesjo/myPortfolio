@@ -23,23 +23,31 @@ export function SkillList() {
     return p && <Link to={`/projekt/${p.slug}`} state={overview ? { from: '/oversikt', in: `[data-row="${row}"]` } : undefined}>{t(p.name)}</Link>
   }
   return (
-    <ul className="skill-list">
-      {skillGroups.map((g, gi) => (
-        <li key={g.title.sv}>
-          <strong>{t(g.title)}</strong>
-          <ul>
-            {g.rows.map((r, i) => (
-              <li key={i} data-row={`${gi}-${i}`}>
-                {r.skills.map((s) => t(s)).join(', ')}{t(' – används i ', ' – used in ')}
-                {r.proof.map((slug, j) => <Fragment key={slug}>{j > 0 && ', '}{proof(slug, `${gi}-${i}`)}</Fragment>)}
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-      <li><strong>{t('Fler kompetenser i mitt CV', 'More skills from my CV')}:</strong> {otherSkills.map((s) => t(s)).join(', ')}</li>
-      <li><strong>{t('Språk', 'Languages')}:</strong> {t(languages)}</li>
-    </ul>
+    <>
+      <div className="table-wrap skill-list" tabIndex={0} role="region" aria-label={t('Kompetenser', 'Skills')}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t('Kompetens', 'Skill')}</th>
+              <th scope="col">{t('Används i', 'Used in')}</th>
+            </tr>
+          </thead>
+          {skillGroups.map((g, gi) => (
+            <tbody key={g.title.sv}>
+              <tr className="skill-group"><th scope="rowgroup" colSpan={2}>{t(g.title)}</th></tr>
+              {g.rows.map((r, i) => (
+                <tr key={i} data-row={`${gi}-${i}`}>
+                  <th scope="row">{r.skills.map((s) => t(s)).join(', ')}</th>
+                  <td>{r.proof.map((slug) => <Fragment key={slug}>{proof(slug, `${gi}-${i}`)}</Fragment>)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p><strong>{t('Fler kompetenser i mitt CV', 'More skills from my CV')}:</strong> {otherSkills.map((s) => t(s)).join(', ')}</p>
+      <p><strong>{t('Språk', 'Languages')}:</strong> {t(languages)}</p>
+    </>
   )
 }
 
