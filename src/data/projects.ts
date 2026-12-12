@@ -78,8 +78,8 @@ export const projects: Project[] = [
         title: { sv: 'Det här byggde jag', en: 'What I built' },
         text: [
           {
-            sv: 'En tokenbar i realtid, uppdelad på meddelanden, bilder, dokument, preferenser och canvas, som visar hur mycket av kontextfönstret samtalet använder – och antalet tokens för varje meddelande. Så blir AI:n ingen svart låda.',
-            en: 'A real-time token bar, split into messages, images, documents, preferences and canvas, that shows how much of the context window the conversation uses – plus the number of tokens for each message. That way the AI is not a black box.',
+            sv: 'En tokenbar i realtid, uppdelad på preferenser, dokument, bilder, meddelanden, svar och canvas, som visar hur mycket av kontextfönstret samtalet använder – och antalet tokens för varje meddelande. Så blir AI:n ingen svart låda.',
+            en: 'A real-time token bar, split into preferences, documents, images, messages, answers and canvas, that shows how much of the context window the conversation uses – plus the number of tokens for each message. That way the AI is not a black box.',
           },
           {
             sv: 'Temporär chatt bytte namn till Inkognito chatt, med en ruta som förklarar vad läget innebär. Ett ord kan ändra hur tryggt det känns.',

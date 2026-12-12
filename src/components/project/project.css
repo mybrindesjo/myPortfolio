@@ -94,15 +94,16 @@
 .demo-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .demo-track { display: flex; gap: 2px; width: 100%; height: 10px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
 .demo-seg { height: 100%; transition: width var(--dur-slow) var(--ease); }
-/* Fem egna färger, fasta oavsett accentfärg, och ett mellanrum mellan delarna.
+/* Sex egna färger, fasta oavsett accentfärg, och ett mellanrum mellan delarna.
    Alla klarar minst 3:1 mot spåret i båda temana (1.4.11). */
-.demo-stage { --c-msg: #3d5c4e; --c-img: #a87332; --c-doc: #1f5fae; --c-pref: #6b45a3; --c-canvas: #a8336f; }
-[data-theme='dark'] .demo-stage { --c-msg: #a3c4b3; --c-img: #d4a866; --c-doc: #8fb4e6; --c-pref: #c3a6e8; --c-canvas: #ee9cc4; }
+.demo-stage { --c-msg: #3d5c4e; --c-img: #a87332; --c-doc: #1f5fae; --c-pref: #6b45a3; --c-canvas: #a8336f; --c-ans: #1d6f75; }
+[data-theme='dark'] .demo-stage { --c-msg: #a3c4b3; --c-img: #d4a866; --c-doc: #8fb4e6; --c-pref: #c3a6e8; --c-canvas: #ee9cc4; --c-ans: #8fd3d6; }
 .is-msg { background: var(--c-msg); }
 .is-img { background: var(--c-img); }
 .is-doc { background: var(--c-doc); }
 .is-pref { background: var(--c-pref); }
 .is-canvas { background: var(--c-canvas); }
+.is-ans { background: var(--c-ans); }
 .demo-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
 .demo-legend li { display: flex; align-items: center; gap: var(--s-2); font-variant-numeric: tabular-nums; }
 .demo-dot { width: 10px; height: 10px; border-radius: 50%; forced-color-adjust: none; }
@@ -116,10 +117,17 @@
 .demo-form { display: grid; gap: var(--s-2); width: 100%; }
 .demo-form label { font-size: var(--fs-sm); font-weight: 600; }
 .demo-form textarea { width: 100%; padding: var(--s-2); border: 1px solid var(--line-focus); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-md); resize: vertical; }
+.demo-step { display: grid; gap: var(--s-2); justify-items: start; }
+.demo-step textarea { justify-self: stretch; }
 .demo-form .demo-actions { margin-top: var(--s-1); }
-.demo-chain { margin: 0; padding-left: 1.25rem; list-style: decimal; font-size: var(--fs-md); }
+.demo-chain { display: grid; gap: var(--s-3); width: 100%; margin: 0; padding-left: 1.25rem; list-style: decimal; font-size: var(--fs-md); }
+.case-section .demo-prompt, .case-section .demo-answer { margin: 0; color: var(--text); white-space: pre-line; }
+.case-section .demo-answer { margin-top: var(--s-1); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--soft); }
+.demo-prompt span, .demo-answer span { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.demo-text { width: 100%; margin: 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--line-strong); }
+.demo-text figcaption { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.case-section .demo-text p { margin: var(--s-1) 0 0; color: var(--text); font-size: var(--fs-md); }
 .case-section .demo-error { margin: 0 0 var(--s-2); color: var(--danger); font-size: var(--fs-md); }
-.demo-chain li + li { margin-top: var(--s-1); }
 @media (prefers-reduced-motion: reduce) { .demo-seg { transition: none; } }
 @media (forced-colors: active) {
   .demo-seg, .demo-dot { forced-color-adjust: none; }
@@ -129,4 +137,5 @@
   .is-doc { background: CanvasText; }
   .is-pref { background: repeating-linear-gradient(135deg, CanvasText 0 3px, Canvas 3px 6px); box-shadow: inset 0 0 0 1px CanvasText; }
   .is-canvas { background: repeating-linear-gradient(90deg, Highlight 0 2px, Canvas 2px 5px); box-shadow: inset 0 0 0 1px Highlight; }
+  .is-ans { background: repeating-linear-gradient(90deg, LinkText 0 2px, Canvas 2px 5px); box-shadow: inset 0 0 0 1px LinkText; }
 }
