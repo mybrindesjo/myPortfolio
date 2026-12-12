@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '../context/settings.tsx'
 import { focusComposer } from '../lib/dom.ts'
-import { profile, featured, skillGroups, languages } from '../data/profile.ts'
+import { profile, featured } from '../data/profile.ts'
 import Projects from '../components/views/Projects.tsx'
+import { SkillList } from '../components/views/Skills.tsx'
 import Experience from '../components/views/Experience.tsx'
 import Contact from '../components/views/Contact.tsx'
 import CvLink from '../components/ui/CvLink.tsx'
@@ -44,12 +45,7 @@ export default function Overview() {
 
       <section>
         <h2>{t('Kompetenser', 'Skills')}</h2>
-        <ul>
-          {skillGroups.map((g, i) => (
-            <li key={i}><strong>{t(g.title)}:</strong> {g.items.map((s) => t(s)).join(', ')}</li>
-          ))}
-          <li><strong>{t('Språk', 'Languages')}:</strong> {t(languages)}</li>
-        </ul>
+        <SkillList />
       </section>
 
       <section>

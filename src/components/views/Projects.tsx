@@ -10,7 +10,7 @@ import type { Project } from '../../types.ts'
 export default function Projects() {
   const { t } = useSettings()
   // Från översikten stängs projektet tillbaka dit (#168)
-  const state = useLocation().pathname === '/oversikt' ? { from: '/oversikt' } : undefined
+  const state = useLocation().pathname === '/oversikt' ? { from: '/oversikt', in: '.attachments' } : undefined
   const list = (items: Project[]) => (
     <ul className="attachments">
       {items.map((p) => (
