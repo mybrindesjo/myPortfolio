@@ -1,0 +1,161 @@
+import { useId, useState } from 'react'
+import { useSettings } from '../../context/settings.tsx'
+import type { Section } from '../../types.ts'
+
+// Små återskapanden av det jag byggde i Ragnar (#172) – i portfolions eget utseende,
+// utan Ragnars kod, design eller varumärke. Inget skickas någonstans.
+export type DemoKind = NonNullable<Section['demos']>[number]
+
+export default function Demo({ kind }: { kind?: DemoKind }) {
+  if (kind === 'tokens') return <TokenDemo />
+  if (kind === 'incognito') return <IncognitoDemo />
+  if (kind === 'prompt') return <PromptDemo />
+  return null
+}
+
+function Frame({ title, problem, children }: { title: string; problem: string; children: React.ReactNode }) {
+  const { t } = useSettings()
+  const id = useId()
+  return (
+    <div className="demo" role="group" aria-labelledby={id}>
+      <h4 id={id}>{title}</h4>
+      <p className="demo-problem">{problem}</p>
+      <div className="demo-stage">{children}</div>
+      <p className="demo-note">{t('Återskapad i portfolions stil – inte Ragnar.', 'Recreated in this portfolio’s style – not Ragnar.')}</p>
+    </div>
+  )
+}
+
+const LIMIT = 8000
+
+function TokenDemo() {
+  const { t, lang } = useSettings()
+  const fmt = (n: number) => n.toLocaleString(lang === 'en' ? 'en-GB' : 'sv-SE')
+  const [asked, setAsked] = useState(0)
+  // Ungefärliga, påhittade siffror för att visa idén
+  const parts = [
+    { key: 'sys', name: t('Instruktioner', 'Instructions'), n: 600 },
+    { key: 'q', name: t('Dina frågor', 'Your questions'), n: asked * 150 },
+    { key: 'a', name: t('Svar', 'Answers'), n: asked * 650 },
+  ]
+  const used = Math.min(parts.reduce((s, p) => s + p.n, 0), LIMIT)
+  const pct = Math.round((used / LIMIT) * 100)
+  const full = used + 800 > LIMIT
+  const total = `${fmt(used)} ${t('av', 'of')} ${fmt(LIMIT)} tokens (${pct}${t(' %', '%')})`
+  return (
+    <Frame
+      title={t('Tokenbar per kategori', 'Token bar by category')}
+      problem={t(
+        'Problemet: det syns inte hur mycket av kontextfönstret samtalet använder, eller vad som tar plats. Tokenbaren visar det i realtid, uppdelat per kategori.',
+        'The problem: you can’t see how much of the context window the conversation uses, or what takes up the space. The token bar shows it in real time, split by category.',
+      )}
+    >
+      <div
+        className="demo-track"
+        role="meter"
+        aria-label={t('Använt kontextfönster', 'Context window used')}
+        aria-valuemin={0}
+        aria-valuemax={LIMIT}
+        aria-valuenow={used}
+        aria-valuetext={total}
+      >
+        {parts.map((p) => <span key={p.key} className={`demo-seg is-${p.key}`} style={{ width: `${(p.n / LIMIT) * 100}%` }} />)}
+      </div>
+      <ul className="demo-legend">
+        {parts.map((p) => (
+          <li key={p.key}><span className={`demo-dot is-${p.key}`} aria-hidden="true" />{p.name}: {fmt(p.n)}</li>
+        ))}
+      </ul>
+      <p className="demo-total" role="status">
+        {total}
+        {full && <> {t('Kontextfönstret är nästan fullt – börja om för att fråga igen.', 'The context window is almost full – start over to ask again.')}</>}
+      </p>
+      <div className="demo-actions">
+        <button type="button" className="btn" aria-disabled={full} onClick={() => !full && setAsked(asked + 1)}>
+          {t('Ställ en fråga', 'Ask a question')}
+        </button>
+        <button type="button" className="btn" aria-disabled={asked === 0} onClick={() => setAsked(0)}>
+          {t('Börja om', 'Start over')}
+        </button>
+      </div>
+    </Frame>
+  )
+}
+
+function IncognitoDemo() {
+  const { t } = useSettings()
+  const [after, setAfter] = useState(true)
+  const [on, setOn] = useState(false)
+  const name = after ? t('Inkognito chatt', 'Incognito chat') : t('Temporär chatt', 'Temporary chat')
+  const group = useId()
+  return (
+    <Frame
+      title={t('Inkognito chatt – före och efter', 'Incognito chat – before and after')}
+      problem={t(
+        'Problemet: ”Temporär chatt” sa inte vad som händer med samtalet. Ett nytt namn och en kort förklaring ska göra läget tryggare.',
+        'The problem: “Temporary chat” didn’t say what happens to the conversation. A new name and a short explanation are meant to make the mode feel safer.',
+      )}
+    >
+      <fieldset className="demo-switch">
+        <legend className="sr-only">{t('Visa version', 'Show version')}</legend>
+        {[false, true].map((v) => (
+          <label key={String(v)}>
+            <input type="radio" name={group} checked={after === v} onChange={() => setAfter(v)} />
+            {v ? t('Efter', 'After') : t('Före', 'Before')}
+          </label>
+        ))}
+      </fieldset>
+      <button type="button" className="btn" aria-pressed={on} onClick={() => setOn(!on)}>
+        {name}
+      </button>
+      {on && after && (
+        <div className="demo-box">
+          <strong>{t('Inkognito chatt är på', 'Incognito chat is on')}</strong>
+          <p>{t('Här förklarar en kort text vad som händer med samtalet, till exempel att det inte sparas i historiken.', 'Here a short text explains what happens to the conversation, for example that it isn’t saved in your history.')}</p>
+        </div>
+      )}
+      {on && !after && <p className="demo-quiet">{t('Läget är på – men inget förklarar vad det innebär.', 'The mode is on – but nothing explains what it means.')}</p>}
+    </Frame>
+  )
+}
+
+function PromptDemo() {
+  const { t } = useSettings()
+  // null = orört: då visas exemplet, på det språk som är valt
+  const [first, setFirst] = useState<string | null>(null)
+  const [second, setSecond] = useState<string | null>(null)
+  const [shown, setShown] = useState(false)
+  const [missing, setMissing] = useState(false)
+  const ex1 = t('Sammanfatta texten i tre punkter.', 'Summarise the text in three points.')
+  const ex2 = t('Skriv om punkterna till ett kort mejl till en kollega.', 'Rewrite the points as a short email to a colleague.')
+  const id = useId()
+  const steps = [first ?? ex1, second ?? ex2]
+  return (
+    <Frame
+      title={t('Promptbyggare för promptkedjor', 'Prompt builder for prompt chains')}
+      problem={t(
+        'Problemet: en lång prompt som gör allt på en gång är svår att skriva och felsöka. I en promptkedja gör varje steg en sak och bygger på svaret från steget före.',
+        'The problem: one long prompt that does everything at once is hard to write and debug. In a prompt chain each step does one thing and builds on the answer from the step before.',
+      )}
+    >
+      <form className="demo-form" onSubmit={(e) => { e.preventDefault(); const empty = !steps[0].trim() || !steps[1].trim(); setMissing(empty); setShown(!empty) }}>
+        <label htmlFor={`${id}-1`}>{t('Steg 1', 'Step 1')}</label>
+        <textarea id={`${id}-1`} rows={2} value={steps[0]} onChange={(e) => { setFirst(e.target.value); setShown(false) }} />
+        <label htmlFor={`${id}-2`}>{t('Steg 2 – använder svaret från steg 1', 'Step 2 – uses the answer from step 1')}</label>
+        <textarea id={`${id}-2`} rows={2} value={steps[1]} onChange={(e) => { setSecond(e.target.value); setShown(false) }} />
+        <div className="demo-actions">
+          <button type="submit" className="btn">{t('Visa kedjan', 'Show the chain')}</button>
+        </div>
+      </form>
+      <div role="status">
+        {missing && <p className="demo-error">{t('Skriv något i båda stegen.', 'Write something in both steps.')}</p>}
+        {shown && (
+          <ol className="demo-chain" aria-label={t('Promptkedjan', 'The prompt chain')}>
+            <li>{steps[0]}</li>
+            <li>{t('Svaret från steg 1 + ', 'The answer from step 1 + ')}{steps[1]}</li>
+          </ol>
+        )}
+      </div>
+    </Frame>
+  )
+}

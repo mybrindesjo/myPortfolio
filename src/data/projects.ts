@@ -100,6 +100,16 @@ export const projects: Project[] = [
         ],
       },
       {
+        title: { sv: 'Prova själv', en: 'Try it yourself' },
+        text: [
+          {
+            sv: 'Tre små återskapanden av det jag byggde, i portfolions eget utseende. De visar idén – inte Ragnars kod, design eller varumärke – och siffror och kategorier är påhittade.',
+            en: 'Three small recreations of what I built, in this portfolio’s own look. They show the idea – not Ragnar’s code, design or brand – and the numbers and categories are made up.',
+          },
+        ],
+        demos: ['tokens', 'incognito', 'prompt'],
+      },
+      {
         title: { sv: 'Lärdomar', en: 'Lessons' },
         text: [
           {

@@ -1886,3 +1886,62 @@ test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (
   await (await download).cancel()
   await expect(page.locator('.menu-toggle')).toBeFocused()
 })
+
+test('examensarbetet har tre återskapanden från Ragnar som går att använda (#172)', async ({ page }) => {
+  await page.goto('/#/projekt/ai-for-alla')
+  const demos = page.locator('.canvas .demo')
+  await expect(demos).toHaveCount(3)
+  await expect(page.locator('.canvas .demo-note').first()).toHaveText('Återskapad i portfolions stil – inte Ragnar.')
+
+  // Tokenbaren: en fråga fyller på varje kategori, och "Börja om" nollställer
+  const tokens = demos.nth(0)
+  const meter = tokens.getByRole('meter', { name: 'Använt kontextfönster' })
+  await expect(meter).toHaveAttribute('aria-valuenow', '600')
+  await tokens.getByRole('button', { name: 'Ställ en fråga' }).click()
+  await expect(meter).toHaveAttribute('aria-valuenow', '1400')
+  await expect(tokens.getByRole('status')).toContainText('1 400 av 8 000 tokens')
+  await expect(tokens.getByText('Svar: 650')).toBeVisible()
+  // Fokus ligger kvar på knappen när den blir inaktiv (aria-disabled, inte disabled)
+  const restart = tokens.getByRole('button', { name: 'Börja om' })
+  await restart.click()
+  await expect(meter).toHaveAttribute('aria-valuenow', '600')
+  await expect(restart).toBeFocused()
+  await expect(restart).toHaveAttribute('aria-disabled', 'true')
+  // Fullt: statusen säger varför man inte kan fråga mer
+  const askBtn = tokens.getByRole('button', { name: 'Ställ en fråga' })
+  for (let i = 0; i < 9; i++) await askBtn.click()
+  await expect(askBtn).toHaveAttribute('aria-disabled', 'true')
+  await expect(tokens.getByRole('status')).toContainText('börja om för att fråga igen')
+  await restart.click()
+
+  // Inkognitorutan: före saknas förklaringen, efter finns den
+  const incognito = demos.nth(1)
+  await incognito.getByRole('button', { name: 'Inkognito chatt' }).click()
+  await expect(incognito.getByRole('button', { name: 'Inkognito chatt' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(incognito.getByText('Här förklarar en kort text')).toBeVisible()
+  await incognito.getByRole('radio', { name: 'Före' }).check()
+  await expect(incognito.getByRole('button', { name: 'Temporär chatt' })).toBeVisible()
+  await expect(incognito.getByText('Här förklarar en kort text')).toHaveCount(0)
+
+  // Promptbyggaren: två steg blir en kedja, med tangentbordet
+  const prompt = demos.nth(2)
+  await prompt.getByRole('textbox', { name: 'Steg 1', exact: true }).fill('Hitta datumen i texten.')
+  await prompt.getByRole('button', { name: 'Visa kedjan' }).focus()
+  await page.keyboard.press('Enter')
+  const chain = prompt.getByRole('list', { name: 'Promptkedjan' }).getByRole('listitem')
+  await expect(chain).toHaveText(['Hitta datumen i texten.', /^Svaret från steg 1 \+ Skriv om punkterna/])
+  await expect(prompt.locator('.demo-chain')).toHaveCSS('list-style-type', 'decimal')
+  // Tomt steg: ett meddelande säger vad som saknas
+  await prompt.getByRole('textbox', { name: 'Steg 1', exact: true }).fill('')
+  await prompt.getByRole('button', { name: 'Visa kedjan' }).click()
+  await expect(prompt.getByRole('status')).toHaveText('Skriv något i båda stegen.')
+  await audit(page, 'återskapanden från Ragnar')
+})
+
+test('återskapandena ryms på 320 px (#172)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/#/projekt/ai-for-alla')
+  await page.locator('.canvas .demo').first().scrollIntoViewIfNeeded()
+  const overflow = await page.locator('.canvas-body').evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})

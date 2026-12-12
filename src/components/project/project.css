@@ -85,3 +85,40 @@
 .lightbox figure { margin: 0; display: flex; flex-direction: column; max-height: 94vh; }
 .lightbox img { max-height: calc(94vh - 64px); width: auto; margin-inline: auto; object-fit: contain; }
 .lightbox figcaption { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.75rem; }
+
+/* Återskapanden från Ragnar i portfolions stil (#172) */
+.demo { margin: var(--s-4) 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.demo h4 { margin: 0 0 var(--s-1); font-size: var(--fs-base); }
+.case-section .demo-problem { margin: 0 0 var(--s-3); font-size: var(--fs-md); }
+.demo-stage { display: grid; gap: var(--s-3); justify-items: start; }
+.case-section .demo-note { margin: var(--s-3) 0 0; font-size: var(--fs-xs); }
+.demo-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.demo-track { display: flex; gap: 2px; width: 100%; height: 10px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
+.demo-seg { height: 100%; transition: width var(--dur-slow) var(--ease); }
+.is-sys { background: repeating-linear-gradient(135deg, var(--muted) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--muted); } /* randig: skiljs från Svar även när accenten liknar grått */
+.is-q { background: var(--seg-partial); }
+.is-a { background: var(--accent); }
+.demo-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
+.demo-legend li { display: flex; align-items: center; gap: var(--s-2); font-variant-numeric: tabular-nums; }
+.demo-dot { width: 10px; height: 10px; border-radius: 50%; forced-color-adjust: none; }
+.case-section .demo-total { margin: 0; font-size: var(--fs-sm); color: var(--text); font-variant-numeric: tabular-nums; }
+.demo-switch { display: flex; gap: var(--s-4); margin: 0; padding: 0; border: 0; font-size: var(--fs-md); }
+.demo-switch label { display: flex; align-items: center; gap: var(--s-2); min-height: 24px; cursor: pointer; }
+.demo-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.demo-box { padding: var(--s-3); border-radius: var(--r-sm); background: var(--accent-soft); border: 1px solid transparent; font-size: var(--fs-md); }
+.case-section .demo-box p, .case-section .demo-quiet { margin: var(--s-1) 0 0; font-size: var(--fs-md); }
+.demo-form { display: grid; gap: var(--s-2); width: 100%; }
+.demo-form label { font-size: var(--fs-sm); font-weight: 600; }
+.demo-form textarea { width: 100%; padding: var(--s-2); border: 1px solid var(--line-focus); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-md); resize: vertical; }
+.demo-form .demo-actions { margin-top: var(--s-1); }
+.demo-chain { margin: 0; padding-left: 1.25rem; list-style: decimal; font-size: var(--fs-md); }
+.case-section .demo-error { margin: 0 0 var(--s-2); color: var(--danger); font-size: var(--fs-md); }
+.demo-chain li + li { margin-top: var(--s-1); }
+@media (prefers-reduced-motion: reduce) { .demo-seg { transition: none; } }
+@media (forced-colors: active) {
+  .demo-seg, .demo-dot { forced-color-adjust: none; }
+  .demo-track { border: 1px solid CanvasText; }
+  .is-sys { background: repeating-linear-gradient(135deg, CanvasText 0 3px, Canvas 3px 6px); box-shadow: inset 0 0 0 1px CanvasText; }
+  .is-q { background: LinkText; }
+  .is-a { background: Highlight; }
+}
