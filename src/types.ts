@@ -89,6 +89,7 @@ export type Project = {
   color?: string
   type: Bilingual
   context?: Bilingual
+  earlier?: boolean // visas under Tidigare projekt (#170)
   summary: Bilingual
   intro: Bilingual
   tools: Text[]

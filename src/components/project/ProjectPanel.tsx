@@ -25,7 +25,12 @@ export default function ProjectPanel({ slug }: { slug: string }) {
   const close = () => {
     if (from) {
       navigate(from)
-      later(() => document.querySelector<HTMLElement>(`main a[href="#/projekt/${slug}"]`)?.focus(), 50)
+      // Ligger länken under Tidigare projekt fälls rutan ut först, så att fokus kan hamna där (#170)
+      later(() => {
+        const link = document.querySelector<HTMLElement>(`main a[href="#/projekt/${slug}"]`)
+        link?.closest('details')?.setAttribute('open', '')
+        link?.focus()
+      }, 50)
     } else {
       navigate('/')
       focusComposer(0)

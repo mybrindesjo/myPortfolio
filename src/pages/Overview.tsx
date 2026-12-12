@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '../context/settings.tsx'
 import { focusComposer } from '../lib/dom.ts'
@@ -12,6 +13,12 @@ import CvLink from '../components/ui/CvLink.tsx'
 // Sektionerna är inte namngivna landmärken: rubrikerna räcker för att navigera.
 export default function Overview() {
   const { t } = useSettings()
+  // Hopfällda Tidigare projekt fälls ut vid utskrift, så att alla projekt kommer med (#170)
+  useEffect(() => {
+    const open = () => document.querySelectorAll<HTMLDetailsElement>('.overview details').forEach((d) => { d.open = true })
+    addEventListener('beforeprint', open)
+    return () => removeEventListener('beforeprint', open)
+  }, [])
   return (
     <div className="page overview prose">
       <h1>{profile.name}</h1>

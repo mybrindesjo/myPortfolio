@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Bilingual, Topic } from '../../types.ts'
+import type { Bilingual, Project, Topic } from '../../types.ts'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { img, useSettings } from '../../context/settings.tsx'
 import { useChat } from '../../context/chat.tsx'
@@ -58,8 +58,8 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
   // Utforska och Projekt går att fälla ihop; valet sparas. En sökning visar alltid träffarna (#184)
   const [exploreOpen, setExploreOpen] = useStoredOpen('sidebar-explore')
   const [projectsOpen, setProjectsOpen] = useStoredOpen('sidebar-projects')
-  // På en projektsida är Projekt alltid utfällt, så att den aktuella sidan syns i listan
-  const onProject = pathname.startsWith('/projekt/')
+  // Tidigare projekt (#170) är hopfällt tills besökaren fäller ut det
+  const [earlierOpen, setEarlierOpen] = useStoredOpen('sidebar-earlier', false)
   const found = topics.filter((tp) => tp.id !== 'about-bot' && match(t(tp.question)))
   const foundProjects = projects.filter((p) => match(t(p.name)))
   const nothing = q && !chats.length && !found.length && !foundProjects.length
@@ -165,23 +165,10 @@ export default function Sidebar({ open, onClose, onDismiss, onCollapse }: Props)
           </nav>
         )}
 
-        {foundProjects.length > 0 && (
-          <nav aria-labelledby="side-projects">
-            <SectionToggle id="side-projects" open={projectsOpen || onProject} onToggle={() => setProjectsOpen(!projectsOpen)} disabled={!!q}>
-              {t('Projekt', 'Projects')}
-            </SectionToggle>
-            <ul className="side-list" id="side-projects-list" hidden={!projectsOpen && !onProject && !q}>
-              {foundProjects.map((p) => (
-                <li key={p.slug}>
-                  <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
-                    <ProjectMark project={p} className="side-thumb" size={14} />
-                    <span className="label">{t(p.name)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <ProjectSection id="side-projects" label={t('Projekt', 'Projects')} items={foundProjects.filter((p) => !p.earlier)}
+          open={projectsOpen} onToggle={() => setProjectsOpen(!projectsOpen)} q={q} onClose={onClose} />
+        <ProjectSection id="side-earlier" label={t('Tidigare projekt', 'Earlier projects')} items={foundProjects.filter((p) => p.earlier)}
+          open={earlierOpen} onToggle={() => setEarlierOpen(!earlierOpen)} q={q} onClose={onClose} />
       </div>
 
       {/* CV som PDF i samband med profilen (#169), eget block så att det syns även på mobil där
@@ -261,10 +248,37 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
 }
 
 // Öppet eller hopfällt avsnitt i sidopanelen, sparat i localStorage
-function useStoredOpen(key: string) {
-  const [open, setOpen] = useState(() => localStorage.getItem(key) !== 'closed')
+function useStoredOpen(key: string, initial = true) {
+  const [open, setOpen] = useState(() => {
+    const stored = localStorage.getItem(key)
+    return stored ? stored === 'open' : initial
+  })
   useEffect(() => { localStorage.setItem(key, open ? 'open' : 'closed') }, [key, open])
   return [open, setOpen] as const
+}
+
+// Ett hopfällbart avsnitt med projektlänkar. Under en sökning visas alla träffar
+function ProjectSection({ id, label, items, open, onToggle, q, onClose }: { id: string; label: string; items: Project[]; open: boolean; onToggle: () => void; q: string; onClose: () => void }) {
+  const { t } = useSettings()
+  const { pathname } = useLocation()
+  if (!items.length) return null
+  // På en projektsida är dess avsnitt alltid utfällt, så att den aktuella sidan syns; rubriken är då bara text
+  const fixed = !!q || items.some((p) => pathname === `/projekt/${p.slug}`)
+  return (
+    <nav aria-labelledby={id}>
+      <SectionToggle id={id} open={open || fixed} onToggle={onToggle} disabled={fixed}>{label}</SectionToggle>
+      <ul className="side-list" id={`${id}-list`} hidden={!open && !fixed}>
+        {items.map((p) => (
+          <li key={p.slug}>
+            <Link to={`/projekt/${p.slug}`} onClick={onClose} draggable={false} aria-current={pathname === `/projekt/${p.slug}` ? 'page' : undefined}>
+              <ProjectMark project={p} className="side-thumb" size={14} />
+              <span className="label">{t(p.name)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
 }
 
 // Rubrik som fäller ihop eller fäller ut listan under sig. Knappen ligger i rubriken,

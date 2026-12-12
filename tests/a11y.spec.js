@@ -211,8 +211,8 @@ test('den öppna mobilmenyn håller kvar fokus och stänger tillbaka till menykn
 
   // En länk i menyn stänger den och öppnar sidan som vanligt
   await toggle.click()
-  await page.locator('.side-list a', { hasText: 'BuildBoard' }).click()
-  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+  await page.locator('.side-list a', { hasText: 'AI för alla' }).click()
+  await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
   await expect(page.locator('.app-main')).not.toHaveAttribute('inert')
 })
 
@@ -902,13 +902,14 @@ test('skolprojekten är märkta på korten och i projektet, på båda språken',
   const cards = page.locator('.attachment')
   await expect(cards).toHaveCount(6)
   // Examensarbetet och jobbet först, sedan de fyra skolprojekten (#125)
-  await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Chas Academy och Jordbruksverket')
+  await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Jordbruksverket')
   await expect(cards.nth(1).locator('.attachment-context')).toHaveText('Arbete · AI-labbet')
   const school = cards.filter({ hasText: 'Skolprojekt' })
   await expect(school).toHaveCount(4)
   for (const card of await school.all()) {
     await expect(card.locator('.attachment-context')).toHaveText('Skolprojekt · Chas Academy')
   }
+  await page.locator('summary', { hasText: 'Tidigare projekt' }).click()
   await school.first().click()
   await expect(page.locator('.case-context')).toHaveText('Skolprojekt · Chas Academy')
   await audit(page, 'skolprojekt')
@@ -917,6 +918,43 @@ test('skolprojekten är märkta på korten och i projektet, på båda språken',
   await page.goto('/#/projekt/stalltid')
   await page.reload()
   await expect(page.locator('.case-context')).toHaveText('School project · Chas Academy')
+})
+
+test('skolprojekten ligger hopfällda under Tidigare projekt, i svaret och i sidopanelen (#170)', async ({ page, isMobile }) => {
+  await ask(page, 'Visa dina projekt')
+  const body = page.locator('.bot-body').last()
+  await expect(body.locator('.attachment:visible')).toHaveCount(2)
+  const earlier = ['BuildBoard', 'Stalltid', 'Todo App', 'First portfolio']
+  await expect(body.locator('.attachment', { hasText: 'Todo App' })).toBeHidden()
+  // Rubriken fälls ut med tangentbordet
+  await body.locator('summary', { hasText: 'Tidigare projekt' }).focus()
+  await page.keyboard.press('Enter')
+  for (const name of earlier) await expect(body.locator('.attachment', { hasText: name })).toBeVisible()
+  await audit(page, 'tidigare projekt')
+  // Sidopanelen: Projekt visar de två starkaste, Tidigare projekt är hopfällt tills det fälls ut
+  if (!isMobile) {
+    const side = page.locator('#sidebar')
+    await expect(side.locator('#side-projects-list a')).toHaveCount(2)
+    const toggle = side.getByRole('button', { name: 'Tidigare projekt', exact: true })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(side.getByRole('link', { name: 'Todo App' })).toBeHidden()
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    for (const name of earlier) await expect(side.getByRole('link', { name })).toBeVisible()
+    // På ett tidigare projekt är avsnittet utfällt, även efter omladdning
+    await toggle.click()
+    await page.goto('/#/projekt/stalltid')
+    await page.reload()
+    await expect(side.getByRole('link', { name: 'Stalltid' })).toHaveAttribute('aria-current', 'page')
+    // Där gör rubriken inget, så den är bara text
+    await expect(side.getByRole('button', { name: 'Tidigare projekt', exact: true })).toHaveCount(0)
+    await expect(side.getByRole('heading', { name: 'Tidigare projekt' })).toBeVisible()
+  }
+  // Översikten skriver ut alla projekt, även de hopfällda
+  await page.goto('/#/oversikt')
+  await expect(page.locator('.overview .attachment:visible')).toHaveCount(2)
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')))
+  await expect(page.locator('.overview .attachment:visible')).toHaveCount(6)
 })
 
 test('märkningen på projektkorten syns hel på smal skärm på engelska', async ({ page }) => {
@@ -1005,8 +1043,8 @@ test('projektkorten öppnar projektet även om musen rör sig lite under klicket
   await expect(page.locator('#canvas-title')).toHaveText('Todo App')
 
   // Sidopanelens projektlista och länken Agenter
-  await dragClick(page.locator('.side-list a', { hasText: 'BuildBoard' }), 6)
-  await expect(page.locator('#canvas-title')).toHaveText('BuildBoard')
+  await dragClick(page.locator('.side-list a', { hasText: 'AI för alla' }), 6)
+  await expect(page.locator('#canvas-title')).toHaveText('AI för alla')
   await dragClick(page.locator('.side-action', { hasText: 'Agenter' }), 6)
   await expect(page).toHaveURL(/#\/agenter$/)
 
@@ -1377,7 +1415,7 @@ test('flikikonen är profilbilden', async ({ page }) => {
 test('toppraden och flikraden döljs vid scroll nedåt på mobil', async ({ page, isMobile }) => {
   // Glider undan vid scroll nedåt, kommer tillbaka uppåt och när fokus hamnar i dem (#115)
   test.skip(!isMobile, 'Bara på mobil')
-  await page.locator('#ask-input').fill('Vilka projekt har du gjort?')
+  await page.locator('#ask-input').fill('Var har du jobbat och studerat?')
   await page.keyboard.press('Enter')
   await expect(page.locator('.app')).toHaveClass(/has-messages/)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(120)
@@ -1419,7 +1457,7 @@ test('toppraden och flikraden döljs vid scroll nedåt på mobil', async ({ page
 test('raderna ligger kvar under den guidade turen', async ({ page, isMobile }) => {
   // Turen pekar på flikraden och toppraden, så de får inte glida undan bakom den (#115)
   test.skip(!isMobile, 'Bara på mobil')
-  await page.locator('#ask-input').fill('Vilka projekt har du gjort?')
+  await page.locator('#ask-input').fill('Var har du jobbat och studerat?')
   await page.keyboard.press('Enter')
   await expect(page.locator('.app')).toHaveClass(/has-messages/)
   await page.locator('.tabbar').getByText('Inställningar').click()
@@ -1683,7 +1721,7 @@ test('ett ämne ur sidopanelen i en full chatt startar en ny chatt och säger de
 test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas (#184)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sidopanelen ligger i menyn på mobil')
   const side = page.locator('#sidebar')
-  for (const [name, item] of [['Utforska', side.getByRole('button', { name: 'Vem är du?' })], ['Projekt', side.getByRole('link', { name: 'BuildBoard' })]]) {
+  for (const [name, item] of [['Utforska', side.getByRole('button', { name: 'Vem är du?' })], ['Projekt', side.getByRole('link', { name: 'AI för alla' })]]) {
     const toggle = side.getByRole('button', { name, exact: true })
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(item).toBeVisible()
@@ -1691,7 +1729,7 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(item).toBeHidden()
     // Rubriken finns kvar, så avsnittet hittas fortfarande via rubriker
-    await expect(side.getByRole('heading', { name })).toBeVisible()
+    await expect(side.getByRole('heading', { name, exact: true })).toBeVisible()
   }
   await audit(page, 'hopfällda avsnitt')
   await page.reload()
@@ -1702,10 +1740,10 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
   await page.keyboard.press('Enter')
   await expect(explore).toHaveAttribute('aria-expanded', 'true')
   // En sökning visar träffarna även i ett hopfällt avsnitt, och rubriken är då bara text
-  await side.getByRole('searchbox').fill('build')
-  await expect(side.getByRole('link', { name: 'BuildBoard' })).toBeVisible()
+  await side.getByRole('searchbox').fill('alla')
+  await expect(side.getByRole('link', { name: 'AI för alla' })).toBeVisible()
   await expect(side.getByRole('button', { name: 'Projekt', exact: true })).toHaveCount(0)
-  await expect(side.getByRole('heading', { name: 'Projekt' })).toBeVisible()
+  await expect(side.getByRole('heading', { name: 'Projekt', exact: true })).toBeVisible()
 })
 
 test('Vem är du? visar yrkesnyckeltal och VM 2023 under Kul att veta (#167)', async ({ page }) => {
@@ -1733,6 +1771,7 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   await expect(page.getByRole('link', { name: 'my.brindesjo@gmail.com' })).toBeVisible()
   await audit(page, 'översikten')
   // Projekten öppnas i canvasen som vanligt
+  await page.locator('.overview summary', { hasText: 'Tidigare projekt' }).click()
   await page.locator('.overview .attachment', { hasText: 'Stalltid' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('Stalltid')
   // och stängs tillbaka till översikten, med fokus på länken som öppnade projektet

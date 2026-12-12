@@ -50,10 +50,10 @@ export const topics: Topic[] = [
     id: 'projects',
     icon: 'folder',
     question: { sv: 'Visa dina projekt', en: 'Show your projects' },
-    keywords: ['projekt', 'project', 'portfolio', 'buildboard', 'stalltid', 'todo', 'exempel', 'example', 'visa', 'show', 'arbeten', 'work samples'],
+    keywords: ['projekt', 'project', 'portfolio', 'buildboard', 'stalltid', 'todo', 'tidigare', 'earlier', 'skolprojekt', 'school project', 'exempel', 'example', 'visa', 'show', 'arbeten', 'work samples'],
     answer: {
-      sv: 'Här är mina arbeten. Först examensarbetet och jobbet på Jordbruksverkets AI-labb, sedan skolprojekt från Chas Academy som visar vägen från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
-      en: 'Here is my work. First my degree project and my job at the Swedish Board of Agriculture’s AI lab, then school projects from Chas Academy that show the path from sketch and mood board to prototype and code. Open a project to read the full case.',
+      sv: 'Överst ligger examensarbetet och mitt jobb på Jordbruksverkets AI-labb. Under Tidigare projekt hittar du mina skolprojekt från Chas Academy. De visar vägen från skiss och moodboard till prototyp och kod. Öppna ett projekt för att läsa hela caset.',
+      en: 'At the top are my degree project and my job at the Swedish Board of Agriculture’s AI lab. Under Earlier projects you’ll find my school projects from Chas Academy. They show the path from sketch and mood board to prototype and code. Open a project to read the full case.',
     },
     view: 'projects',
     followUps: ['skills', 'ragnar'],

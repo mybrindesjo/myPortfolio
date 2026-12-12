@@ -6,6 +6,7 @@
 .welcome-overview a { color: var(--accent); text-underline-offset: 3px; }
 
 @media print {
+  .is-overview .earlier summary svg { display: none; }
   .is-overview .sidebar, .is-overview .topbar, .is-overview .tabbar, .is-overview .skip-link,
   .is-overview .backdrop, .is-overview .no-print { display: none !important; }
   .is-overview .app { display: block; }
