@@ -902,7 +902,7 @@ test('skolprojekten är märkta på korten och i projektet, på båda språken',
   const cards = page.locator('.attachment')
   await expect(cards).toHaveCount(6)
   // Examensarbetet och jobbet först, sedan de fyra skolprojekten (#125)
-  await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Chas Academy och Jordbruksverket')
+  await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Jordbruksverket')
   await expect(cards.nth(1).locator('.attachment-context')).toHaveText('Arbete · AI-labbet')
   const school = cards.filter({ hasText: 'Skolprojekt' })
   await expect(school).toHaveCount(4)
