@@ -1766,15 +1766,15 @@ test('Utforska och Projekt i sidopanelen går att fälla ihop, och valet sparas 
   await expect(side.getByRole('heading', { name: 'Projekt', exact: true })).toBeVisible()
 })
 
-test('Vem är du? visar yrkesnyckeltal och VM 2023 under Kul att veta (#167)', async ({ page }) => {
+test('Vem är du? visar yrkesnyckeltal och VM 2023 under Fun fact (#167, #210)', async ({ page }) => {
   await ask(page, 'Vem är du?')
   const answer = page.locator('.bot-body').last()
   const numbers = answer.getByRole('heading', { name: 'I siffror' }).locator('xpath=following-sibling::ul[1]')
   await expect(numbers).toContainText('6 veckor')
   // Ragnars användning, bara som text (#195)
-  await expect(numbers).toContainText(/Över 100\s000 – promptar har Ragnar besvarat sedan lanseringen i oktober 2025, enligt Jordbruksverket/)
+  await expect(numbers).toContainText(/Över 100\s000 – promptar har Ragnar besvarat sedan lanseringen i oktober 2025, enligt Jordbruksverket i april 2026/)
   await expect(numbers).not.toContainText('VM 2023')
-  const fun = answer.getByRole('heading', { name: 'Kul att veta' }).locator('xpath=following-sibling::ul[1]')
+  const fun = answer.getByRole('heading', { name: 'Fun fact' }).locator('xpath=following-sibling::ul[1]')
   await expect(fun).toContainText('VM 2023')
 })
 
