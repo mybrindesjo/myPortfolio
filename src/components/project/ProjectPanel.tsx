@@ -6,6 +6,7 @@ import { projects } from '../../data/projects.ts'
 import Gallery from '../ui/Gallery.tsx'
 import Palette from './Palette.tsx'
 import Preview from './Preview.tsx'
+import Demo from './Demos.tsx'
 import Icon from '../ui/Icon.tsx'
 import ProjectMark from './ProjectMark.tsx'
 import { focusComposer, later } from '../../lib/dom.ts'
@@ -85,6 +86,7 @@ export default function ProjectPanel({ slug }: { slug: string }) {
                 {s.text.map((p, j) => <p key={j}>{t(p)}</p>)}
                 {s.links && !s.preview && <LinkRow links={s.links} />}
                 <Palette groups={s.palette} />
+                {s.demos?.map((d) => <Demo key={d} kind={d} />)}
                 {s.preview && (
                   <Preview preview={s.preview} name={t(project.name)} poster={s.images?.[0]}>
                     {s.links && <LinkRow links={s.links} />}

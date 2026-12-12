@@ -1886,3 +1886,92 @@ test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (
   await (await download).cancel()
   await expect(page.locator('.menu-toggle')).toBeFocused()
 })
+
+test('examensarbetet har tre återskapanden från Ragnar som går att använda (#172)', async ({ page }) => {
+  await page.goto('/#/projekt/ai-for-alla')
+  const demos = page.locator('.canvas .demo')
+  await expect(demos).toHaveCount(3)
+  // Märkningen som återskapanden står i avsnittets ingress
+  await expect(page.locator('.canvas .case-section').filter({ has: page.locator('.demo') })).toContainText('inte Ragnars kod, design eller varumärke')
+
+  // Tokenbaren: en fråga fyller på varje kategori, och "Börja om" nollställer
+  const tokens = demos.nth(0)
+  const meter = tokens.getByRole('meter', { name: 'Använt kontextfönster' })
+  await expect(meter).toHaveAttribute('aria-valuenow', '1500')
+  // Ragnars kategorier: meddelanden, bilder, dokument, preferenser och canvas
+  for (const name of ['Preferenser', 'Dokument', 'Bilder', 'Meddelanden', 'Svar', 'Canvas']) await expect(tokens.getByText(new RegExp(`^${name}: `))).toBeVisible()
+  await tokens.getByRole('button', { name: 'Ställ en fråga' }).click()
+  await tokens.getByRole('button', { name: 'Lägg till en bild' }).click()
+  await expect(meter).toHaveAttribute('aria-valuenow', '10500')
+  await expect(tokens.getByRole('status')).toContainText('10 500 av 90 000 tokens')
+  await expect(tokens.getByText('Bilder: 6 000')).toBeVisible()
+  // Fokus ligger kvar på knappen när den blir inaktiv (aria-disabled, inte disabled)
+  const restart = tokens.getByRole('button', { name: 'Börja om' })
+  await restart.click()
+  await expect(meter).toHaveAttribute('aria-valuenow', '1500')
+  await expect(restart).toBeFocused()
+  await expect(restart).toHaveAttribute('aria-disabled', 'true')
+  // Fullt: statusen säger varför man inte kan fråga mer
+  const askBtn = tokens.getByRole('button', { name: 'Ställ en fråga' })
+  for (let i = 0; i < 29; i++) await askBtn.click()
+  await expect(askBtn).toHaveAttribute('aria-disabled', 'true')
+  await expect(tokens.getByRole('status')).toContainText('börja om för att fråga igen')
+  await restart.click()
+
+  // Inkognitorutan: före saknas förklaringen, efter finns den
+  const incognito = demos.nth(1)
+  await incognito.getByRole('button', { name: 'Inkognito chatt' }).click()
+  await expect(incognito.getByRole('button', { name: 'Inkognito chatt' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(incognito.getByText('Här kan du dela känslig information')).toBeVisible()
+  await incognito.getByRole('radio', { name: 'Före' }).check()
+  await expect(incognito.getByRole('button', { name: 'Temporär chatt' })).toBeVisible()
+  await expect(incognito.getByText('Här kan du dela känslig information')).toHaveCount(0)
+
+  // Promptbyggaren: två steg blir en kedja, med tangentbordet
+  const prompt = demos.nth(2)
+  // Exempelkedjor fyller i båda stegen
+  const examples = prompt.getByRole('group', { name: 'Exempel:' })
+  await expect(examples.getByRole('button', { name: 'Ärende' })).toHaveAttribute('aria-pressed', 'true')
+  await examples.getByRole('button', { name: 'Klarspråk' }).click()
+  await expect(examples.getByRole('button', { name: 'Klarspråk' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(prompt.getByRole('textbox', { name: 'Steg 1', exact: true })).toHaveValue('Hitta svåra ord och krångliga meningar i texten.')
+  await expect(prompt.getByRole('textbox', { name: /^Steg 2/ })).toHaveValue('Skriv om texten i klarspråk och byt ut de svåra orden.')
+  await expect(prompt.locator('.demo-text')).toContainText('Ansökan ska inkomma senast den 1 maj.')
+  // Generera kedjan med tangentbordet: förinspelade svar, och steg 2 bygger på steg 1
+  await prompt.getByRole('button', { name: 'Generera kedja' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(prompt.getByRole('status')).toHaveText('Kedjan är genererad. Svaren står nedanför.')
+  const chain = prompt.getByRole('list', { name: 'Promptkedjan' }).getByRole('listitem')
+  await expect(chain).toHaveCount(2)
+  await expect(chain.nth(0)).toContainText('Svar (förinspelat)')
+  await expect(chain.nth(1)).toContainText('Svaret från steg 1 + Skriv om texten i klarspråk')
+  await expect(chain.nth(1)).toContainText('Skicka in ansökan senast den 1 maj.')
+  // Egen prompt: kedjan visas, men demon säger att svaren bara finns för exemplen
+  await prompt.getByRole('textbox', { name: 'Steg 1', exact: true }).fill('Hitta datumen i texten.')
+  await expect(examples.getByRole('button', { name: 'Klarspråk' })).toHaveAttribute('aria-pressed', 'false')
+  await prompt.getByRole('button', { name: 'Generera kedja' }).click()
+  await expect(chain.nth(0)).toContainText('Hitta datumen i texten.')
+  await expect(chain.nth(0)).toContainText('bara förinspelade svar till exemplen')
+  await expect(prompt.locator('.demo-chain')).toHaveCSS('list-style-type', 'decimal')
+  // Egna steg: ett tredje steg bygger på steg 2 och går att ta bort
+  await prompt.getByRole('button', { name: 'Lägg till steg' }).click()
+  await prompt.getByRole('textbox', { name: 'Steg 3 – använder svaret från steg 2' }).fill('Översätt till engelska.')
+  await prompt.getByRole('button', { name: 'Generera kedja' }).click()
+  await expect(chain).toHaveCount(3)
+  await expect(chain.nth(2)).toContainText('Svaret från steg 2 + Översätt till engelska.')
+  await prompt.getByRole('button', { name: 'Ta bort steg 3' }).click()
+  await expect(prompt.getByRole('textbox')).toHaveCount(2)
+  // Tomt steg: ett meddelande säger vad som saknas
+  await prompt.getByRole('textbox', { name: 'Steg 1', exact: true }).fill('')
+  await prompt.getByRole('button', { name: 'Generera kedja' }).click()
+  await expect(prompt.getByRole('status')).toHaveText('Skriv något i alla steg.')
+  await audit(page, 'återskapanden från Ragnar')
+})
+
+test('återskapandena ryms på 320 px (#172)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/#/projekt/ai-for-alla')
+  await page.locator('.canvas .demo').first().scrollIntoViewIfNeeded()
+  const overflow = await page.locator('.canvas-body').evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})

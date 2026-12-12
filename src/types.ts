@@ -80,6 +80,7 @@ export type Section = {
   links?: ProjectLink[]
   palette?: ColorGroup[]
   preview?: PreviewInfo
+  demos?: ('tokens' | 'incognito' | 'prompt')[] // återskapanden från Ragnar (#172)
 }
 export type Project = {
   slug: string

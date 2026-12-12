@@ -78,8 +78,8 @@ export const projects: Project[] = [
         title: { sv: 'Det här byggde jag', en: 'What I built' },
         text: [
           {
-            sv: 'En tokenbar i realtid, uppdelad per kategori, som visar hur mycket av kontextfönstret samtalet använder – och antalet tokens för varje meddelande. Så blir AI:n ingen svart låda.',
-            en: 'A real-time token bar, split by category, that shows how much of the context window the conversation uses – plus the number of tokens for each message. That way the AI is not a black box.',
+            sv: 'En tokenbar i realtid, uppdelad på preferenser, dokument, bilder, meddelanden, svar och canvas, som visar hur mycket av kontextfönstret samtalet använder – och antalet tokens för varje meddelande. Så blir AI:n ingen svart låda.',
+            en: 'A real-time token bar, split into preferences, documents, images, messages, answers and canvas, that shows how much of the context window the conversation uses – plus the number of tokens for each message. That way the AI is not a black box.',
           },
           {
             sv: 'Temporär chatt bytte namn till Inkognito chatt, med en ruta som förklarar vad läget innebär. Ett ord kan ändra hur tryggt det känns.',
@@ -98,6 +98,16 @@ export const projects: Project[] = [
             en: 'A reusable module for keyboard navigation, focus management and screen reader announcements – and a restructured codebase with clearer folders and consistent names.',
           },
         ],
+      },
+      {
+        title: { sv: 'Prova själv', en: 'Try it yourself' },
+        text: [
+          {
+            sv: 'Tre små återskapanden av det jag byggde, i portfolions eget utseende. De visar idén – inte Ragnars kod, design eller varumärke – och siffrorna är påhittade.',
+            en: 'Three small recreations of what I built, in this portfolio’s own look. They show the idea – not Ragnar’s code, design or brand – and the numbers are made up.',
+          },
+        ],
+        demos: ['tokens', 'incognito', 'prompt'],
       },
       {
         title: { sv: 'Lärdomar', en: 'Lessons' },
