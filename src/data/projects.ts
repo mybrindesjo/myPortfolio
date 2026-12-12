@@ -166,6 +166,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'buildboard',
+    earlier: true,
     name: 'BuildBoard',
     logo: 'BuildBoard/logo.webp',
     color: '#242424',
@@ -223,6 +224,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'stalltid',
+    earlier: true,
     name: 'Stalltid',
     logo: 'Stalltid/logo.webp',
     color: '#133a0d',
@@ -315,6 +317,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'todoapp',
+    earlier: true,
     name: 'Todo App',
     logo: 'TodoApp/logo.webp',
     color: '#1b1b1b',
@@ -354,6 +357,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'first-portfolio',
+    earlier: true,
     name: 'First portfolio',
     logo: 'FirstPortfolio/logo.webp',
     color: '#183b0c',

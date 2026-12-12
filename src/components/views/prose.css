@@ -63,6 +63,13 @@
 .attachment-context { color: var(--text); }
 .attachment-open { margin-left: auto; color: var(--muted); transition: transform 0.15s; }
 .attachment:hover .attachment-open { color: var(--text); transform: translateX(2px); }
+.earlier { margin: 0 0 1rem; }
+.earlier summary { list-style: none; display: inline-flex; align-items: center; gap: 0.25rem; min-height: 28px; padding-inline: 0.25rem; border-radius: var(--r-sm); font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.earlier summary:hover, .earlier[open] summary { color: var(--text); }
+.earlier[open] summary { margin-bottom: 0.5rem; }
+.earlier summary svg { transform: rotate(-90deg); transition: transform var(--dur-fast) var(--ease); }
+.earlier[open] summary svg { transform: none; }
+.earlier summary::-webkit-details-marker { display: none; }
 
 /* Tabeller */
 .table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); }
