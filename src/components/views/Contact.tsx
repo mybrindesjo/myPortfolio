@@ -14,7 +14,7 @@ export default function Contact() {
           </a>
         </li>
       ))}
-      <li className="no-print"><CvLink /></li>
+      <li className="no-print"><strong>CV:</strong> <CvLink /></li>
     </ul>
   )
 }
