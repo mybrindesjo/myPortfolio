@@ -28,7 +28,7 @@ export const stats = [
   { value: { sv: '6 veckor', en: '6 weeks' }, label: { sv: 'examensarbete där jag gjorde Ragnar mer begriplig och trygg för medarbetare utan teknisk bakgrund', en: 'a degree project in which I made Ragnar more understandable and safe for employees without a technical background' } },
 ]
 
-// Kul att veta: personligt, utanför yrket (#167). VM 2023 flyttades hit från nyckeltalen
+// Fun fakta: personligt, utanför yrket (#167). VM 2023 flyttades hit från nyckeltalen
 export const funFacts = [
   { sv: 'Jag har varit tävlande och hästskötare i svenska sportkörningslandslaget, bland annat på VM 2023.', en: 'I have been a competitor and horse handler with the Swedish carriage driving team, including at the 2023 World Championships.' },
 ]
