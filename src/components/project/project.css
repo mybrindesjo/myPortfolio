@@ -112,6 +112,7 @@
 .demo-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .demo-box { padding: var(--s-3); border-radius: var(--r-sm); background: var(--accent-soft); border: 1px solid transparent; font-size: var(--fs-md); }
 .case-section .demo-box p, .case-section .demo-quiet { margin: var(--s-1) 0 0; font-size: var(--fs-md); }
+.demo-examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); font-weight: 600; }
 .demo-form { display: grid; gap: var(--s-2); width: 100%; }
 .demo-form label { font-size: var(--fs-sm); font-weight: 600; }
 .demo-form textarea { width: 100%; padding: var(--s-2); border: 1px solid var(--line-focus); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-md); resize: vertical; }

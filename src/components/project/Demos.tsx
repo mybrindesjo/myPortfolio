@@ -135,17 +135,50 @@ function IncognitoDemo() {
   )
 }
 
+// Färdiga kedjor att utgå från: två steg där steg 2 bygger på svaret från steg 1
+const EXAMPLES = [
+  {
+    name: { sv: 'Mejl', en: 'Email' },
+    steps: [
+      { sv: 'Sammanfatta texten i tre punkter.', en: 'Summarise the text in three points.' },
+      { sv: 'Skriv om punkterna till ett kort mejl till en kollega.', en: 'Rewrite the points as a short email to a colleague.' },
+    ],
+  },
+  {
+    name: { sv: 'Klarspråk', en: 'Plain language' },
+    steps: [
+      { sv: 'Hitta svåra ord och långa meningar i texten.', en: 'Find difficult words and long sentences in the text.' },
+      { sv: 'Skriv om texten i klarspråk och byt ut de svåra orden.', en: 'Rewrite the text in plain language and replace the difficult words.' },
+    ],
+  },
+  {
+    name: { sv: 'Möte', en: 'Meeting' },
+    steps: [
+      { sv: 'Lista besluten i mötesanteckningarna och vem som ansvarar för vad.', en: 'List the decisions in the meeting notes and who is responsible for what.' },
+      { sv: 'Gör en att göra-lista med ansvarig och datum för varje beslut.', en: 'Make a to-do list with an owner and a date for each decision.' },
+    ],
+  },
+  {
+    name: { sv: 'Rubriker', en: 'Headings' },
+    steps: [
+      { sv: 'Lista rubrikerna i dokumentet och vad varje avsnitt handlar om.', en: 'List the headings in the document and what each section is about.' },
+      { sv: 'Föreslå tydligare rubriker som beskriver innehållet.', en: 'Suggest clearer headings that describe the content.' },
+    ],
+  },
+]
+
 function PromptDemo() {
   const { t } = useSettings()
+  const [example, setExample] = useState(0)
   // null = orört: då visas exemplet, på det språk som är valt
   const [first, setFirst] = useState<string | null>(null)
   const [second, setSecond] = useState<string | null>(null)
   const [shown, setShown] = useState(false)
   const [missing, setMissing] = useState(false)
-  const ex1 = t('Sammanfatta texten i tre punkter.', 'Summarise the text in three points.')
-  const ex2 = t('Skriv om punkterna till ett kort mejl till en kollega.', 'Rewrite the points as a short email to a colleague.')
   const id = useId()
-  const steps = [first ?? ex1, second ?? ex2]
+  const steps = [first ?? t(EXAMPLES[example].steps[0]), second ?? t(EXAMPLES[example].steps[1])]
+  const choose = (i: number) => { setExample(i); setFirst(null); setSecond(null); setShown(false); setMissing(false) }
+  const untouched = first === null && second === null
   return (
     <Frame
       title={t('Promptbyggare för promptkedjor', 'Prompt builder for prompt chains')}
@@ -154,6 +187,12 @@ function PromptDemo() {
         'The problem: one long prompt that does everything at once is hard to write and debug. In a prompt chain each step does one thing and builds on the answer from the step before.',
       )}
     >
+      <div className="demo-examples" role="group" aria-labelledby={`${id}-ex`}>
+        <span id={`${id}-ex`}>{t('Exempel:', 'Examples:')}</span>
+        {EXAMPLES.map((e, i) => (
+          <button key={i} type="button" className="btn" aria-pressed={untouched && example === i} onClick={() => choose(i)}>{t(e.name)}</button>
+        ))}
+      </div>
       <form className="demo-form" onSubmit={(e) => { e.preventDefault(); const empty = !steps[0].trim() || !steps[1].trim(); setMissing(empty); setShown(!empty) }}>
         <label htmlFor={`${id}-1`}>{t('Steg 1', 'Step 1')}</label>
         <textarea id={`${id}-1`} rows={2} value={steps[0]} onChange={(e) => { setFirst(e.target.value); setShown(false) }} />

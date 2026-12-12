@@ -1929,6 +1929,14 @@ test('examensarbetet har tre återskapanden från Ragnar som går att använda (
 
   // Promptbyggaren: två steg blir en kedja, med tangentbordet
   const prompt = demos.nth(2)
+  // Exempelkedjor fyller i båda stegen
+  const examples = prompt.getByRole('group', { name: 'Exempel:' })
+  await expect(examples.getByRole('button', { name: 'Mejl' })).toHaveAttribute('aria-pressed', 'true')
+  await examples.getByRole('button', { name: 'Klarspråk' }).click()
+  await expect(examples.getByRole('button', { name: 'Klarspråk' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(prompt.getByRole('textbox', { name: 'Steg 1', exact: true })).toHaveValue('Hitta svåra ord och långa meningar i texten.')
+  await expect(prompt.getByRole('textbox', { name: /^Steg 2/ })).toHaveValue('Skriv om texten i klarspråk och byt ut de svåra orden.')
+  await examples.getByRole('button', { name: 'Mejl' }).click()
   await prompt.getByRole('textbox', { name: 'Steg 1', exact: true }).fill('Hitta datumen i texten.')
   await prompt.getByRole('button', { name: 'Visa kedjan' }).focus()
   await page.keyboard.press('Enter')
