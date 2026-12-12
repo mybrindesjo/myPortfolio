@@ -91,7 +91,6 @@
 .demo h4 { margin: 0 0 var(--s-1); font-size: var(--fs-base); }
 .case-section .demo-problem { margin: 0 0 var(--s-3); font-size: var(--fs-md); }
 .demo-stage { display: grid; gap: var(--s-3); justify-items: start; }
-.case-section .demo-note { margin: var(--s-3) 0 0; font-size: var(--fs-xs); }
 .demo-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .demo-track { display: flex; gap: 2px; width: 100%; height: 10px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
 .demo-seg { height: 100%; transition: width var(--dur-slow) var(--ease); }

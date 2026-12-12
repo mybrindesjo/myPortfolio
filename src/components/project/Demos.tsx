@@ -15,14 +15,12 @@ export default function Demo({ kind }: { kind?: DemoKind }) {
 }
 
 function Frame({ title, problem, children }: { title: string; problem: string; children: React.ReactNode }) {
-  const { t } = useSettings()
   const id = useId()
   return (
     <div className="demo" role="group" aria-labelledby={id}>
       <h4 id={id}>{title}</h4>
       <p className="demo-problem">{problem}</p>
       <div className="demo-stage">{children}</div>
-      <p className="demo-note">{t('Återskapad i portfolions stil – inte Ragnar.', 'Recreated in this portfolio’s style – not Ragnar.')}</p>
     </div>
   )
 }

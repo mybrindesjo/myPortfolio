@@ -1891,7 +1891,8 @@ test('examensarbetet har tre återskapanden från Ragnar som går att använda (
   await page.goto('/#/projekt/ai-for-alla')
   const demos = page.locator('.canvas .demo')
   await expect(demos).toHaveCount(3)
-  await expect(page.locator('.canvas .demo-note').first()).toHaveText('Återskapad i portfolions stil – inte Ragnar.')
+  // Märkningen som återskapanden står i avsnittets ingress
+  await expect(page.locator('.canvas .case-section', { has: demos.first() })).toContainText('inte Ragnars kod, design eller varumärke')
 
   // Tokenbaren: en fråga fyller på varje kategori, och "Börja om" nollställer
   const tokens = demos.nth(0)
