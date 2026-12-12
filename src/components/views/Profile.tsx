@@ -16,7 +16,7 @@ export default function ProfileView() {
       <ul>
         {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
       </ul>
-      <h3>{t('Fun fakta', 'Fun fact')}</h3>
+      <h3>{t('Fun fact', 'Fun fact')}</h3>
       <ul>
         {funFacts.map((f, i) => <li key={i}>{t(f)}</li>)}
       </ul>
