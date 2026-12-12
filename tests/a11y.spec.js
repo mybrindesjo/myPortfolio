@@ -19,9 +19,12 @@ async function audit(page, name) {
 }
 
 const ask = async (page, text) => {
-  await page.locator('#ask-input').fill(text)
-  await page.locator('#ask-input').press('Enter')
-  await expect(page.locator('.actions-row').last()).toBeVisible()
+  const input = page.locator('#ask-input')
+  await input.fill(text)
+  await input.press('Enter')
+  // Fältet töms när frågan tas emot; vänta sedan på just det svaret, inte förra svarets rad (#201)
+  await expect(input).toHaveValue('')
+  await expect(page.locator('.exchange').last().locator('.actions-row')).toBeVisible()
 }
 
 test.beforeEach(async ({ page }) => {
