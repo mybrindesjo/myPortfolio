@@ -89,7 +89,6 @@ const cv = {
       { sv: 'Samlat bibliotek med promptbyggare för promptkedjor och agentvy med tydliga roller.', en: 'A unified library with a prompt builder for prompt chains, and an agent view with clear roles.' },
       { sv: 'Tangentbordsnavigering, fokushantering och skärmläsarstöd, samt omstrukturerad kodbas.', en: 'Keyboard navigation, focus management and screen reader support, plus a restructured codebase.' },
     ],
-    href: `${SITE}/#/projekt/ai-for-alla`,
   },
   education: [
     { title: { sv: 'DevSecOps med säkerhetsinriktning', en: 'DevSecOps with a security focus' }, org: { sv: 'NBI/Handelsakademin, halvfart', en: 'NBI/Handelsakademin, part-time' }, date: { sv: 'nov 2026 – maj 2027', en: 'Nov 2026 – May 2027' } },
@@ -150,31 +149,39 @@ function html(lang: Lang) {
   @font-face { font-family: Inter; src: url(${font('inter-latin-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; }
   @font-face { font-family: Inter; src: url(${font('inter-latin-ext-wght-normal.woff2')}) format('woff2'); font-weight: 100 900; unicode-range: U+0100-024F; }
   /* Samma uttryck som Mys eget CV: grönt band upptill, rubriker i versaler med grön linje */
-  @page { size: A4; margin: 22mm 0 18mm; }
-  @page :first { margin-top: 0; }
+  @page { size: A4; margin: 0 0 14mm; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 9.5pt/1.45 Inter, system-ui, sans-serif; color: #1a1a19; }
   a { color: inherit; }
-  header { margin: 0 0 16pt; padding: 16mm 18mm 12pt; background: ${GREEN}; color: #fff; }
-  main { padding-inline: 18mm; }
-  h1 { margin: 0; font-size: 28pt; line-height: 1.05; letter-spacing: -0.02em; }
-  .role { margin: 4pt 0 8pt; font-size: 11.5pt; font-weight: 600; }
-  .contact { display: flex; flex-wrap: wrap; gap: 2pt 0; margin: 0; padding: 0; list-style: none; }
-  .contact li + li { margin-left: 6pt; padding-left: 6pt; border-left: 0.75pt solid rgba(255, 255, 255, 0.7); }
+  /* Engelskan är längre: något mindre text, så att den också ryms på två sidor */
+  html[lang='en'] main { font-size: 9.2pt; line-height: 1.4; }
+  html[lang='en'] h2 { margin: 10pt 0 6pt; }
+  html[lang='en'] .entry { margin-bottom: 5pt; }
+  header { min-height: 56mm; margin: 0 0 14pt; padding: 13mm 17mm 10mm; background: ${GREEN}; color: #fff; }
+  main { padding-inline: 17mm; }
+  /* Sida 2 börjar som i originalet: Arbetslivserfarenhet (forts.) */
+  .page-2 { break-before: page; }
+  /* Sidhuvud på sida 2, som i originalet: grön kant upptill, namn och mejl */
+  .page-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 -17mm 10pt; padding: 7mm 17mm 0; border-top: 2.5mm solid ${GREEN}; }
+  .page-head strong { font-size: 15pt; font-weight: 800; color: ${GREEN}; }
+  .page-2 h2:first-of-type { margin-top: 0; }
+  h1 { margin: 0; font-size: 36pt; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  .role { margin: 6pt 0 12pt; font-size: 12.5pt; font-weight: 500; }
+  .contact { display: flex; flex-wrap: wrap; gap: 3pt 0; margin: 0; padding: 0; list-style: none; font-size: 9.5pt; }
+  .contact li + li { margin-left: 5pt; padding-left: 5pt; border-left: 0.75pt solid #fff; }
   .contact a { text-decoration: none; }
-  h2 { margin: 14pt 0 7pt; padding-bottom: 3pt; border-bottom: 1.25pt solid ${GREEN}; font-size: 10pt; letter-spacing: 0.1em; text-transform: uppercase; color: ${GREEN}; break-after: avoid; }
+  h2 { margin: 12pt 0 7pt; padding-bottom: 4pt; border-bottom: 1.5pt solid ${GREEN}; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: ${GREEN}; break-after: avoid; }
   h3 { margin: 0; font-size: 10pt; }
   p { margin: 0 0 5pt; }
   ul.list { margin: 0; padding: 0; list-style: none; }
-  .entry { margin-bottom: 8pt; break-inside: avoid; }
+  .entry { margin-bottom: 6pt; break-inside: avoid; }
   .entry-head { display: flex; justify-content: space-between; gap: 12pt; align-items: baseline; }
   .date { flex: none; color: #5f5f5b; }
   .org, .where { color: #5f5f5b; font-weight: 600; }
   .where { margin: 1pt 0 2pt; }
   .bullets { margin: 2pt 0 0; padding-left: 12pt; list-style: disc; }
   .bullets li { margin-bottom: 1.5pt; }
-  .project-link { color: ${GREEN}; }
-  .rows li { margin-bottom: 3pt; }
+  .rows li { margin-bottom: 2pt; }
 </style>
 </head>
 <body>
@@ -201,15 +208,19 @@ function html(lang: Lang) {
       <p class="where">${t(j.where)}</p>
       ${bullets(j.bullets)}
     </li>`).join('')}
-    ${cv.earlier.map(line).join('')}
   </ul>
+</section>
+
+<section class="page-2">
+  <div class="page-head" aria-hidden="true"><strong>My Brindesjö</strong><span>${EMAIL}</span></div>
+  <h2>${L('Arbetslivserfarenhet (forts.)', 'Work experience (cont.)')}</h2>
+  <ul class="list">${cv.earlier.map(line).join('')}</ul>
 </section>
 
 <section>
   <h2>${L('Utvalda projekt', 'Selected projects')}</h2>
   <p><strong>${t(cv.project.name)}</strong> – ${t(cv.project.text)}</p>
   ${bullets(cv.project.bullets)}
-  <p><a class="project-link" href="${cv.project.href}">${L('Läs caset på mybrindesjo.se', 'Read the case study at mybrindesjo.se')}</a></p>
 </section>
 
 <section>
@@ -245,12 +256,12 @@ for (const lang of ['sv', 'en'] as const) {
   const path = `${OUT}/${file(lang)}`
   const [pageWord, of] = lang === 'sv' ? ['Sida', 'av'] : ['Page', 'of']
   // tagged: struktur (rubriker, listor, länkar) för skärmläsare; outline: bokmärken från rubrikerna.
-  // Sidhuvudet syns bara från sida 2 (första sidan har ingen övre marginal), som i Mys CV.
+  // Sidhuvudet på sida 2 ligger i själva sidan (.page-head), eftersom sidbrytningen är fast.
   await page.pdf({
     path, format: 'A4', printBackground: true, tagged: true, outline: true, preferCSSPageSize: true,
     displayHeaderFooter: true,
-    headerTemplate: `<div style="width:100%;margin-top:-4mm;padding:4mm 18mm 0;border-top:3mm solid ${GREEN};display:flex;justify-content:space-between;align-items:baseline;font:8pt Inter,system-ui,sans-serif;color:${GREEN};-webkit-print-color-adjust:exact"><strong style="font-size:13pt">My Brindesjö</strong><span>${EMAIL}</span></div>`,
-    footerTemplate: `<div style="width:100%;padding:0 18mm;font:8pt Inter,system-ui,sans-serif;color:#5f5f5b;text-align:right">${pageWord} <span class="pageNumber"></span> ${of} <span class="totalPages"></span></div>`,
+    headerTemplate: '<span></span>',
+    footerTemplate: `<div style="width:100%;padding:0 17mm;font:8.5pt Inter,system-ui,sans-serif;color:#5f5f5b;text-align:right">${pageWord} <span class="pageNumber"></span> ${of} <span class="totalPages"></span></div>`,
   })
   sizes[lang] = Math.round(statSync(path).size / 1000)
   await page.close()
