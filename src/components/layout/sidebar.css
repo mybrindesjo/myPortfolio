@@ -94,7 +94,6 @@
 .sidebar-bottom { position: relative; padding-top: 0.45rem; border-top: 1px solid var(--line); }
 /* CV-länken hör ihop med profilen: samma linje ovanför, samma inzug och ikonen i bildens kolumn (#169) */
 .sidebar-cv { padding-top: 0.45rem; border-top: 1px solid var(--line); }
-.sidebar-cv + .sidebar-bottom { padding-top: 0; border-top: 0; }
 .sidebar-cv .side-action { gap: 0.65rem; padding-inline: 0.55rem; }
 .sidebar-cv .side-action svg { margin-inline: 7px; } /* 18 px ikon centrerad i profilbildens 32 px */
 /* Inställningsmenyn öppnas ovanpå länken: dölj den då, så att ingen halvt täckt länk går att nå (target-size) */
