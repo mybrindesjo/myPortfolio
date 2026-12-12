@@ -1,8 +1,8 @@
 import {
   Accessibility, ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, Check, ChevronDown, CircleHelp,
-  CircleStop, ClipboardCheck, Code, Copy, Cpu, Download, ExternalLink, Eye, File, Folder, Globe, GraduationCap, Info, Leaf, Mail, MessageCircle, Mic,
+  CircleStop, ClipboardCheck, Code, Copy, Cpu, Download, ExternalLink, Eye, File, Folder, Globe, GraduationCap, HatGlasses, Info, Leaf, Mail, MessageCircle, Mic,
   Minus, Monitor, Moon, Palette, PanelLeft, Paperclip, Pause, PenLine, Play, Plus, Printer, RotateCw, ScanLine, Search, Send, Settings,
-  Share, SkipBack, Smartphone, SkipForward, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users,
+  Share, SkipBack, Smartphone, SkipForward, Sparkle, Sun, ThumbsDown, ThumbsUp, Trash2, User, Users, VenetianMask,
   Volume2, X,
   type LucideIcon,
 } from 'lucide-react'
@@ -66,6 +66,8 @@ const icons: Record<string, LucideIcon> = {
   plus: Plus,
   phone: Smartphone,
   print: Printer,
+  incognito: HatGlasses, // Inkognito chatt i Ragnar (#172)
+  temporary: VenetianMask, // Temporär chatt, före namnbytet (#172)
 }
 
 type Props = { name: string; size?: number; style?: CSSProperties }

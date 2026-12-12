@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useSettings } from '../../context/settings.tsx'
+import Icon from '../ui/Icon.tsx'
 import type { Section } from '../../types.ts'
 
 // Små återskapanden av det jag byggde i Ragnar (#172) – i portfolions eget utseende,
@@ -121,6 +122,8 @@ function IncognitoDemo() {
         ))}
       </fieldset>
       <button type="button" className="btn" aria-pressed={on} onClick={() => setOn(!on)}>
+        {/* Samma ikoner som i Ragnar: hatt med glasögon efter, venetiansk mask före */}
+        <Icon name={after ? 'incognito' : 'temporary'} size={16} />
         {name}
       </button>
       {on && after && (
