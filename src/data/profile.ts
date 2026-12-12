@@ -1,4 +1,4 @@
-import type { Entry } from '../types.ts'
+import type { Bilingual, Entry, Text } from '../types.ts'
 
 // Allt innehåll om mig. Texter skrivs som { sv, en }.
 
@@ -277,51 +277,61 @@ export const story = {
 
 export const languages = { sv: 'svenska (modersmål), engelska (goda kunskaper)', en: 'Swedish (native), English (proficient)' }
 
-export const skillGroups = [
+// Kompetenserna med bevis (#171): varje rad visar var jag har använt dem.
+// proof är projektets slug, eller 'portfolio' för koden till den här sidan
+export const skillGroups: { title: Bilingual; rows: { skills: Text[]; proof: string[] }[] }[] = [
   {
     title: { sv: 'UX & design', en: 'UX & design' },
-    items: [
-      'UX research',
-      { sv: 'Användarbehov', en: 'User needs' },
-      { sv: 'Användbarhetstester', en: 'Usability testing' },
-      { sv: 'Interaktionsdesign', en: 'Interaction design' },
-      'Wireframing',
-      { sv: 'Prototyper', en: 'Prototyping' },
-      { sv: 'Designsystem', en: 'Design systems' },
-      { sv: 'UI & visuell design', en: 'UI & visual design' },
+    rows: [
+      { skills: ['UX research', { sv: 'Användarbehov', en: 'User needs' }], proof: ['ai-for-alla', 'buildboard'] },
+      { skills: [{ sv: 'Användbarhetstester', en: 'Usability testing' }], proof: ['buildboard'] },
+      { skills: [{ sv: 'Interaktionsdesign', en: 'Interaction design' }, 'Wireframing', { sv: 'Prototyper', en: 'Prototyping' }, { sv: 'UI & visuell design', en: 'UI & visual design' }], proof: ['stalltid', 'buildboard'] },
     ],
   },
   {
     title: { sv: 'Tillgänglighet', en: 'Accessibility' },
-    items: [
-      'WCAG',
-      { sv: 'Inkluderande design', en: 'Inclusive design' },
-      { sv: 'Tillgänglighetsgranskning', en: 'Accessibility audits' },
-      { sv: 'Skärmläsartester', en: 'Screen reader testing' },
-      { sv: 'DOS-lagen', en: 'DOS Act (Swedish web accessibility law)' },
+    rows: [
+      { skills: ['WCAG'], proof: ['ai-labbet', 'ai-for-alla', 'portfolio'] },
+      { skills: [{ sv: 'Tillgänglighetsgranskning', en: 'Accessibility audits' }], proof: ['ai-labbet'] },
+      { skills: [{ sv: 'Inkluderande design', en: 'Inclusive design' }], proof: ['ai-for-alla', 'portfolio'] },
     ],
   },
   {
     title: { sv: 'Frontend', en: 'Frontend' },
-    items: [
-      'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'React Native', 'Tailwind', 'Vite', 'Node.js',
-      { sv: 'Python (grund)', en: 'Python (basic)' },
-      { sv: 'Responsiv design', en: 'Responsive design' },
-      { sv: 'API-integration', en: 'API integration' },
+    rows: [
+      { skills: ['React'], proof: ['ai-for-alla', 'ai-labbet', 'todoapp', 'portfolio'] },
+      { skills: ['TypeScript'], proof: ['ai-for-alla', 'ai-labbet', 'portfolio'] },
+      { skills: [{ sv: 'API-integration', en: 'API integration' }], proof: ['ai-labbet'] },
+      { skills: ['HTML', 'CSS'], proof: ['first-portfolio', 'todoapp', 'portfolio'] },
+      { skills: ['JavaScript'], proof: ['todoapp'] },
+      { skills: [{ sv: 'Responsiv design', en: 'Responsive design' }], proof: ['first-portfolio', 'todoapp', 'portfolio'] },
+      { skills: ['Vite'], proof: ['portfolio'] },
     ],
   },
   {
     title: { sv: 'Verktyg & AI', en: 'Tools & AI' },
-    items: ['Figma', 'Figma Make', 'VS Code', 'Git', 'GitLab', 'GitHub', 'Copilot', 'Claude Code', 'ChatGPT'],
+    rows: [
+      { skills: ['Figma'], proof: ['stalltid', 'buildboard'] },
+      { skills: ['Git', 'GitHub', 'Claude Code'], proof: ['portfolio'] },
+    ],
   },
   {
     title: { sv: 'Arbetssätt', en: 'Ways of working' },
-    items: [
-      { sv: 'Agilt arbete', en: 'Agile ways of working' },
-      { sv: 'Kravställning', en: 'Requirements specification' },
-      { sv: 'Dokumentation', en: 'Documentation' },
-      { sv: 'Tvärfunktionellt samarbete', en: 'Cross-functional teamwork' },
-      { sv: 'Handledning', en: 'Mentoring' },
+    rows: [
+      {
+        skills: [{ sv: 'Dokumentation', en: 'Documentation' }, { sv: 'Handledning', en: 'Supervision' }],
+        proof: ['ai-labbet'],
+      },
     ],
   },
+]
+
+// Kompetenser i mitt CV som inte har något case här (#171)
+export const otherSkills: Text[] = [
+  { sv: 'Designsystem', en: 'Design systems' }, { sv: 'Skärmläsartester', en: 'Screen reader testing' },
+  { sv: 'DOS-lagen', en: 'DOS Act (Swedish web accessibility law)' },
+  'React Native', 'Tailwind', 'Node.js', { sv: 'Python (grund)', en: 'Python (basic)' },
+  'Figma Make', 'VS Code', 'GitLab', 'Copilot', 'ChatGPT',
+  { sv: 'Agilt arbete', en: 'Agile methods' }, { sv: 'Kravställning', en: 'Requirements specification' },
+  { sv: 'Tvärfunktionellt samarbete', en: 'Cross-functional collaboration' },
 ]

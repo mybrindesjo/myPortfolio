@@ -957,6 +957,24 @@ test('skolprojekten ligger hopfällda under Tidigare projekt, i svaret och i sid
   await expect(page.locator('.overview .attachment:visible')).toHaveCount(6)
 })
 
+test('varje kompetens visar var den har använts (#171)', async ({ page }) => {
+  await ask(page, 'Vilka tekniker kan du?')
+  const list = page.locator('.bot-body').last().locator('.skill-list')
+  // Varje rad i grupperna har minst ett bevis som länk
+  const rows = list.locator(':scope > li > ul > li')
+  for (const row of await rows.all()) expect(await row.getByRole('link').count()).toBeGreaterThan(0)
+  const react = rows.filter({ hasText: /^React – används i/ })
+  await expect(react.getByRole('link', { name: 'Todo App' })).toHaveAttribute('href', '#/projekt/todoapp')
+  await expect(react.getByRole('link', { name: 'den här sidans kod' })).toHaveAttribute('href', 'https://github.com/mybrindesjo/myPortfolio')
+  // Kompetenser utan case samlas för sig, utan länkar
+  const more = list.locator(':scope > li', { hasText: 'Fler kompetenser i mitt CV' })
+  await expect(more).toContainText('React Native')
+  await expect(more.getByRole('link')).toHaveCount(0)
+  await react.getByRole('link', { name: 'Todo App' }).click()
+  await expect(page.locator('#canvas-title')).toHaveText('Todo App')
+  await audit(page, 'kompetenser')
+})
+
 test('märkningen på projektkorten syns hel på smal skärm på engelska', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.evaluate(() => localStorage.setItem('language', 'en'))
@@ -1778,6 +1796,11 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   await page.keyboard.press('Escape')
   await expect(page).toHaveURL(/#\/oversikt$/)
   await expect(page.locator('.overview .attachment', { hasText: 'Stalltid' })).toBeFocused()
+  // Från kompetenslistan går fokus tillbaka till länken i samma rad, även om projektet länkas flera gånger (#171)
+  const row = page.locator('.overview .skill-list li', { hasText: 'Dokumentation' })
+  await row.getByRole('link', { name: 'Jordbruksverkets AI-labb' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.overview .skill-list li', { hasText: 'Dokumentation' }).getByRole('link', { name: 'Jordbruksverkets AI-labb' })).toBeFocused()
   // Sidopanelen (desktop) och kommandopaletten leder också hit
   if (!isMobile) {
     await page.goto('/')
