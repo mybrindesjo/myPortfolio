@@ -1896,15 +1896,18 @@ test('examensarbetet har tre återskapanden från Ragnar som går att använda (
   // Tokenbaren: en fråga fyller på varje kategori, och "Börja om" nollställer
   const tokens = demos.nth(0)
   const meter = tokens.getByRole('meter', { name: 'Använt kontextfönster' })
-  await expect(meter).toHaveAttribute('aria-valuenow', '600')
+  await expect(meter).toHaveAttribute('aria-valuenow', '400')
+  // Ragnars kategorier: meddelanden, bilder, dokument, preferenser och canvas
+  for (const name of ['Meddelanden', 'Bilder', 'Dokument', 'Preferenser', 'Canvas']) await expect(tokens.getByText(new RegExp(`^${name}: `))).toBeVisible()
   await tokens.getByRole('button', { name: 'Ställ en fråga' }).click()
-  await expect(meter).toHaveAttribute('aria-valuenow', '1400')
-  await expect(tokens.getByRole('status')).toContainText('1 400 av 8 000 tokens')
-  await expect(tokens.getByText('Svar: 650')).toBeVisible()
+  await tokens.getByRole('button', { name: 'Lägg till en bild' }).click()
+  await expect(meter).toHaveAttribute('aria-valuenow', '2400')
+  await expect(tokens.getByRole('status')).toContainText('2 400 av 8 000 tokens')
+  await expect(tokens.getByText('Bilder: 1 200')).toBeVisible()
   // Fokus ligger kvar på knappen när den blir inaktiv (aria-disabled, inte disabled)
   const restart = tokens.getByRole('button', { name: 'Börja om' })
   await restart.click()
-  await expect(meter).toHaveAttribute('aria-valuenow', '600')
+  await expect(meter).toHaveAttribute('aria-valuenow', '400')
   await expect(restart).toBeFocused()
   await expect(restart).toHaveAttribute('aria-disabled', 'true')
   // Fullt: statusen säger varför man inte kan fråga mer

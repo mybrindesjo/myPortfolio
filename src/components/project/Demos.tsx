@@ -28,26 +28,40 @@ function Frame({ title, problem, children }: { title: string; problem: string; c
 
 const LIMIT = 8000
 
+// Samma kategorier som tokenbaren i Ragnar; siffrorna är påhittade
+const COST = { msg: 800, img: 1200, doc: 1800, canvas: 1000 }
+type Added = Record<keyof typeof COST, number>
+const none: Added = { msg: 0, img: 0, doc: 0, canvas: 0 }
+
 function TokenDemo() {
   const { t, lang } = useSettings()
   const fmt = (n: number) => n.toLocaleString(lang === 'en' ? 'en-GB' : 'sv-SE')
-  const [asked, setAsked] = useState(0)
-  // Ungefärliga, påhittade siffror för att visa idén
+  const [added, setAdded] = useState<Added>(none)
   const parts = [
-    { key: 'sys', name: t('Instruktioner', 'Instructions'), n: 600 },
-    { key: 'q', name: t('Dina frågor', 'Your questions'), n: asked * 150 },
-    { key: 'a', name: t('Svar', 'Answers'), n: asked * 650 },
+    { key: 'msg', name: t('Meddelanden', 'Messages'), n: added.msg * COST.msg },
+    { key: 'img', name: t('Bilder', 'Images'), n: added.img * COST.img },
+    { key: 'doc', name: t('Dokument', 'Documents'), n: added.doc * COST.doc },
+    { key: 'pref', name: t('Preferenser', 'Preferences'), n: 400 },
+    { key: 'canvas', name: t('Canvas', 'Canvas'), n: added.canvas * COST.canvas },
   ]
   const used = Math.min(parts.reduce((s, p) => s + p.n, 0), LIMIT)
   const pct = Math.round((used / LIMIT) * 100)
-  const full = used + 800 > LIMIT
+  const fits = (k: keyof Added) => used + COST[k] <= LIMIT
+  const full = !fits('msg')
   const total = `${fmt(used)} ${t('av', 'of')} ${fmt(LIMIT)} tokens (${pct}${t(' %', '%')})`
+  const add = (k: keyof Added) => fits(k) && setAdded({ ...added, [k]: added[k] + 1 })
+  const actions: { k: keyof Added; label: string }[] = [
+    { k: 'msg', label: t('Ställ en fråga', 'Ask a question') },
+    { k: 'img', label: t('Lägg till en bild', 'Add an image') },
+    { k: 'doc', label: t('Lägg till ett dokument', 'Add a document') },
+    { k: 'canvas', label: t('Öppna i canvas', 'Open in canvas') },
+  ]
   return (
     <Frame
       title={t('Tokenbar per kategori', 'Token bar by category')}
       problem={t(
-        'Problemet: det syns inte hur mycket av kontextfönstret samtalet använder, eller vad som tar plats. Tokenbaren visar det i realtid, uppdelat per kategori.',
-        'The problem: you can’t see how much of the context window the conversation uses, or what takes up the space. The token bar shows it in real time, split by category.',
+        'Problemet: det syns inte hur mycket av kontextfönstret samtalet använder, eller vad som tar plats. Tokenbaren visar det i realtid, uppdelat på meddelanden, bilder, dokument, preferenser och canvas.',
+        'The problem: you can’t see how much of the context window the conversation uses, or what takes up the space. The token bar shows it in real time, split into messages, images, documents, preferences and canvas.',
       )}
     >
       <div
@@ -59,7 +73,7 @@ function TokenDemo() {
         aria-valuenow={used}
         aria-valuetext={total}
       >
-        {parts.map((p) => <span key={p.key} className={`demo-seg is-${p.key}`} style={{ width: `${(p.n / LIMIT) * 100}%` }} />)}
+        {parts.map((p) => p.n > 0 && <span key={p.key} className={`demo-seg is-${p.key}`} style={{ width: `${(p.n / LIMIT) * 100}%` }} />)}
       </div>
       <ul className="demo-legend">
         {parts.map((p) => (
@@ -71,10 +85,11 @@ function TokenDemo() {
         {full && <> {t('Kontextfönstret är nästan fullt – börja om för att fråga igen.', 'The context window is almost full – start over to ask again.')}</>}
       </p>
       <div className="demo-actions">
-        <button type="button" className="btn" aria-disabled={full} onClick={() => !full && setAsked(asked + 1)}>
-          {t('Ställ en fråga', 'Ask a question')}
-        </button>
-        <button type="button" className="btn" aria-disabled={asked === 0} onClick={() => setAsked(0)}>
+        {/* aria-disabled i stället för disabled: fokus stannar kvar på knappen */}
+        {actions.map((a) => (
+          <button key={a.k} type="button" className="btn" aria-disabled={!fits(a.k)} onClick={() => add(a.k)}>{a.label}</button>
+        ))}
+        <button type="button" className="btn" aria-disabled={used === 400} onClick={() => setAdded(none)}>
           {t('Börja om', 'Start over')}
         </button>
       </div>

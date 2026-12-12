@@ -95,9 +95,15 @@
 .demo-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .demo-track { display: flex; gap: 2px; width: 100%; height: 10px; overflow: hidden; border-radius: var(--r-full); background: var(--hover); }
 .demo-seg { height: 100%; transition: width var(--dur-slow) var(--ease); }
-.is-sys { background: repeating-linear-gradient(135deg, var(--muted) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--muted); } /* randig: skiljs från Svar även när accenten liknar grått */
-.is-q { background: var(--seg-partial); }
-.is-a { background: var(--accent); }
+/* Fem egna färger, fasta oavsett accentfärg, och ett mellanrum mellan delarna.
+   Alla klarar minst 3:1 mot spåret i båda temana (1.4.11). */
+.demo-stage { --c-msg: #3d5c4e; --c-img: #a87332; --c-doc: #1f5fae; --c-pref: #6b45a3; --c-canvas: #a8336f; }
+[data-theme='dark'] .demo-stage { --c-msg: #a3c4b3; --c-img: #d4a866; --c-doc: #8fb4e6; --c-pref: #c3a6e8; --c-canvas: #ee9cc4; }
+.is-msg { background: var(--c-msg); }
+.is-img { background: var(--c-img); }
+.is-doc { background: var(--c-doc); }
+.is-pref { background: var(--c-pref); }
+.is-canvas { background: var(--c-canvas); }
 .demo-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
 .demo-legend li { display: flex; align-items: center; gap: var(--s-2); font-variant-numeric: tabular-nums; }
 .demo-dot { width: 10px; height: 10px; border-radius: 50%; forced-color-adjust: none; }
@@ -118,7 +124,9 @@
 @media (forced-colors: active) {
   .demo-seg, .demo-dot { forced-color-adjust: none; }
   .demo-track { border: 1px solid CanvasText; }
-  .is-sys { background: repeating-linear-gradient(135deg, CanvasText 0 3px, Canvas 3px 6px); box-shadow: inset 0 0 0 1px CanvasText; }
-  .is-q { background: LinkText; }
-  .is-a { background: Highlight; }
+  .is-msg { background: Highlight; }
+  .is-img { background: LinkText; }
+  .is-doc { background: CanvasText; }
+  .is-pref { background: repeating-linear-gradient(135deg, CanvasText 0 3px, Canvas 3px 6px); box-shadow: inset 0 0 0 1px CanvasText; }
+  .is-canvas { background: repeating-linear-gradient(90deg, Highlight 0 2px, Canvas 2px 5px); box-shadow: inset 0 0 0 1px Highlight; }
 }
