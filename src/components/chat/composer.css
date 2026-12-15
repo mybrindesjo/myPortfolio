@@ -23,10 +23,8 @@
 .composer textarea:focus-visible { outline: none; }
 .composer textarea::placeholder { color: var(--muted); }
 .composer-bar { display: contents; } /* knapparna ligger i skrivfältets rad */
-.composer-bar .spacer { display: none; }
 .composer .plus-btn, .composer-bar .icon-action { width: 42px; height: 42px; flex: none; border-radius: var(--r-full); }
 .composer.is-listening .icon-action[aria-pressed='true'] { background: var(--danger); color: var(--on-accent); }
-.spacer { flex: 1; }
 .send {
   display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: 3px; border-radius: var(--r-full);
   background: var(--text); color: var(--bg); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
