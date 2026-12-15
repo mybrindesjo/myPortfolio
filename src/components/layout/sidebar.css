@@ -20,7 +20,6 @@
 /* Stor text: namnet bryts i stället för att klippas (1.4.4) */
 .sidebar-brand span { min-width: 0; overflow-wrap: anywhere; }
 .sidebar-top > .icon-btn { flex: none; }
-.duo-icon { flex: none; }
 .duo-my { fill: var(--accent); }
 .duo-ai { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .duo-my-dots { fill: var(--side); }
@@ -148,4 +147,3 @@
   /* Vald färg som tjock kant (box-shadow försvinner i tvingade färger), fokus som ring utanför */
   .accent-opt:has(input:checked) .accent-dot { border: 3px solid Highlight; }
 }
-@media (prefers-reduced-motion: reduce) { .accent-dot { transition: none; } }

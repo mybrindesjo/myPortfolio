@@ -23,7 +23,7 @@
   }
   .menu-open .backdrop { opacity: 1; pointer-events: auto; }
   .canvas { width: 100%; }
-  .to-bottom, .app.is-collapsed .to-bottom { left: 50%; }
+  .to-bottom { left: 50%; }
 }
 
 @media (max-width: 600px) {

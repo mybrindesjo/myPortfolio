@@ -6,7 +6,7 @@
 /* Startvy: rubrik, ingress och förslag centrerade i höjdled, skrivfältet längst ner (#184) */
 .chat.is-empty .welcome { margin-top: auto; }
 .chat.is-empty .suggestions { margin-bottom: auto; padding-bottom: var(--s-6); }
-.welcome { padding: var(--s-6) 0 var(--s-6); text-align: center; animation: rise var(--dur-slow) var(--ease) both; }
+.welcome { padding: var(--s-6) 0; text-align: center; animation: rise var(--dur-slow) var(--ease) both; }
 .welcome-logo { display: inline-block; margin-bottom: var(--s-5); }
 .welcome-logo .duo-my-dots { fill: var(--bg); } /* prickarna i sidans bakgrundsfärg */
 @media (forced-colors: active) { .welcome-logo .duo-my-dots { fill: Canvas; } }

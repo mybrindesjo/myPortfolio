@@ -3,13 +3,17 @@
 @media (max-width: 600px) {
   html { scroll-padding-top: calc(80px + env(safe-area-inset-top)); }
 
-  /* Ikonknappar utan ram upptill, med träffyta på 44 px (#184) */
   /* Toppraden har tät bakgrund, så att text som scrollar under inte krockar med knapparna */
-  .topbar { height: calc(68px + env(safe-area-inset-top)); padding-inline: var(--s-3); gap: var(--s-1); pointer-events: none; }
-  /* Fast i stället för sticky: fokus på en knapp i toppraden rullar då inte sidan till toppen (#115) */
-  .topbar { position: fixed; inset: 0 0 auto; }
+  .topbar {
+    /* Fast i stället för sticky: fokus på en knapp i toppraden rullar då inte sidan till toppen (#115) */
+    position: fixed; inset: 0 0 auto; height: calc(68px + env(safe-area-inset-top)); pointer-events: none;
+    /* Tät bakgrund utan backdrop-filter: oskärpan är tung att rita om under scroll, särskilt i Safari (#132) */
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+    transition: transform 0.25s var(--ease);
+  }
   main { padding-top: calc(68px + env(safe-area-inset-top)); }
   .topbar > * { pointer-events: auto; }
+  /* Ikonknappar utan ram upptill, med träffyta på 44 px (#184) */
   .topbar .icon-btn, .topbar .share-btn {
     width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border: 0; border-radius: var(--r-full);
     background: transparent; color: var(--text);
@@ -17,7 +21,7 @@
   /* Tryckt läge: bakgrund, färg och en inre ram, så att det inte bara syns med färg */
   .topbar .btn[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
   /* Vänsterställd titel (#109), även "Ny chatt" i tom chatt */
-  .chat-title { flex: 0 1 auto; text-align: left; }
+  .chat-title { text-align: left; }
   .topbar .palette-btn { margin-left: auto; } /* knapparna till höger, även när titeln är kort */
 
   /* Centrerad välkomst, förslagen som en lodrät lista direkt ovanför skrivfältet vid tummen (#184) */
@@ -30,13 +34,11 @@
     display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: var(--s-2) var(--s-1);
     border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent;
   }
-  .prompt-card svg { width: 18px; height: 18px; margin: 0; }
+  .prompt-card svg { margin: 0; }
   .prompt-blurb { display: none; }
 
   /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
      detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
-  /* Tät bakgrund utan backdrop-filter: oskärpan är tung att rita om under scroll, särskilt i Safari (#132) */
-  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 0.25s var(--ease); }
   /* Bara transform: flyttar på grafikkortet utan ny layout i varje bildruta, så scrollningen inte hackar (#132) */
   .composer-wrap { transition: transform 0.25s var(--ease); }
   [data-bars='hidden'] .topbar:not(:focus-within) { transform: translateY(-100%); }
