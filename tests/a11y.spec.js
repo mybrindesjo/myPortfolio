@@ -1886,3 +1886,18 @@ test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (
   await (await download).cancel()
   await expect(page.locator('.menu-toggle')).toBeFocused()
 })
+
+test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const answer = page.locator('.bot-body').last()
+  await expect(answer.getByRole('heading', { name: 'Sagt om My' })).toBeVisible()
+  await expect(answer.locator('blockquote')).toHaveCount(6)
+  await expect(answer.locator('blockquote').first()).toContainText('ser till att det blir gjort')
+  await audit(page, 'Sagt om My')
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await ask(page, 'Who are you?')
+  const en = page.locator('.bot-body').last()
+  await expect(en.getByRole('heading', { name: 'Said about My' })).toBeVisible()
+  await expect(en.locator('blockquote').first()).toContainText('“She is someone who doesn’t just see')
+})

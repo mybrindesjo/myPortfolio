@@ -1,4 +1,4 @@
-import { profile, stats, funFacts } from '../../data/profile.ts'
+import { profile, stats, funFacts, saidAbout } from '../../data/profile.ts'
 import { useSettings } from '../../context/settings.tsx'
 
 export default function ProfileView() {
@@ -15,6 +15,12 @@ export default function ProfileView() {
       <h3>{t('I siffror', 'In numbers')}</h3>
       <ul>
         {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
+      </ul>
+      <h3>{t('Sagt om My', 'Said about My')}</h3>
+      <ul className="quotes">
+        {saidAbout.map((q, i) => (
+          <li key={i}><blockquote><p>{t('”', '“')}{t(q)}”</p></blockquote></li>
+        ))}
       </ul>
       <h3>{t('Fun fact', 'Fun fact')}</h3>
       <ul>
