@@ -1887,6 +1887,22 @@ test('CV-länken i mobilmenyn stänger menyn och lämnar fokus på menyknappen (
   await expect(page.locator('.menu-toggle')).toBeFocused()
 })
 
+test('caset visar hur jag tänkte i ett block som fälls ut och in med tangentbordet (#2)', async ({ page }) => {
+  await ask(page, 'Vad har hon gjort på Jordbruksverket?')
+  const block = page.locator('.bot-body').last().locator('details.reasoning')
+  const toggle = block.locator('summary')
+  await expect(toggle).toHaveText('Visa hur jag tänkte')
+  await expect(block.getByRole('heading', { name: 'Ett samlat bibliotek' })).toBeHidden()
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(block).toHaveAttribute('open', '')
+  await expect(block.getByRole('heading', { level: 4 })).toHaveCount(4)
+  await expect(block.getByText('Det jag valde bort').first()).toBeVisible()
+  await audit(page, 'resonemanget utfällt')
+  await toggle.press('Space')
+  await expect(block).not.toHaveAttribute('open', '')
+})
+
 test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async ({ page }) => {
   await ask(page, 'Vem är du?')
   const answer = page.locator('.bot-body').last()

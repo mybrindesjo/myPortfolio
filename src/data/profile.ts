@@ -126,6 +126,33 @@ export const featured = {
       text: { sv: 'Jag byggde tangentbordsnavigering, fokushantering och skärmläsarstöd som en egen återanvändbar modul.', en: 'I built keyboard navigation, focus management and screen reader support as a reusable module of its own.' },
     },
   ],
+  // Designbeslut från examensarbetet (#2): problemet, det jag valde bort och varför
+  reasoning: [
+    {
+      title: { sv: 'Ett samlat bibliotek', en: 'All tools in one library' },
+      problem: { sv: 'Fem verktyg låg på olika ställen. Den som inte redan visste vad den letade efter tappade lätt överblicken.', en: 'Five tools were spread out in different places. Anyone who didn’t already know what they were looking for could easily lose their way.' },
+      rejected: { sv: 'Att göra menyn kortare genom att ta bort verktyg.', en: 'Making the menu shorter by removing tools.' },
+      why: { sv: 'Jag samlade verktygen i ett bibliotek. Målet var överblick, utan att någon förlorar en funktion.', en: 'I gathered the tools in one library. The aim was an overview, without anyone losing a feature.' },
+    },
+    {
+      title: { sv: 'Tokenbar per kategori', en: 'Token bar split by category' },
+      problem: { sv: 'Kontextfönstret var osynligt. Det var oklart varför AI:n glömde tidigare delar av samtalet.', en: 'The context window was invisible. It was unclear why the AI forgot earlier parts of the conversation.' },
+      rejected: { sv: 'Att låta begränsningen vara osynlig för att gränssnittet skulle se enklare ut.', en: 'Keeping the limit invisible to make the interface look simpler.' },
+      why: { sv: 'Jag lät baren visa helheten per kategori och antalet tokens vid varje meddelande, så att det syns vad som tar plats. Målet var att begränsningen skulle bli lättare att förstå, även utan teknisk bakgrund.', en: 'I made the bar show the whole picture by category, plus the number of tokens on each message, so you can see what takes up space. The aim was to make the limit easier to understand, even without a technical background.' },
+    },
+    {
+      title: { sv: 'Agenter med tydliga roller', en: 'Agents with clear roles' },
+      problem: { sv: 'Det var svårt att veta vad assistenten var bra på, så det var lätt att förvänta sig fel saker.', en: 'It was hard to know what the assistant was good at, so it was easy to expect the wrong things.' },
+      rejected: { sv: 'Att låta användaren upptäcka styrkor och begränsningar medan samtalet pågår.', en: 'Letting users discover strengths and limitations as the conversation goes on.' },
+      why: { sv: 'Jag gav fem agenter var sin tydlig roll, så att styrkor och begränsningar syns innan samtalet börjar. Målet var realistiska förväntningar och mer förtroende.', en: 'I gave five agents a clear role each, so strengths and limitations show before the conversation starts. The aim was realistic expectations and more trust.' },
+    },
+    {
+      title: { sv: 'Inställningar i tre grupper', en: 'Settings in three groups' },
+      problem: { sv: 'Inställningar för hur AI:n beter sig är svåra att förstå för den som inte är tekniskt insatt.', en: 'Settings for how the AI behaves are hard to make sense of if you’re not familiar with the technology.' },
+      rejected: { sv: 'En lista där användaren själv måste lista ut vad varje inställning påverkar.', en: 'A list where users have to work out for themselves what each setting affects.' },
+      why: { sv: 'Jag delade in inställningarna i grupperna Utseende, Kommunikation och AI-beteende, så att det syns direkt vad de påverkar.', en: 'I sorted the settings into three groups – Appearance, Communication and AI behaviour – so it’s clear at once what they affect.' },
+    },
+  ],
   quote: {
     text: { sv: 'My kombinerar känsla för design med förmågan att faktiskt bygga.', en: 'My combines a feel for design with the ability to actually build.' },
     by: { sv: 'AI-strateg, Jordbruksverket', en: 'AI strategist, Swedish Board of Agriculture' },

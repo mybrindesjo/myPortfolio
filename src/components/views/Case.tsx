@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { featured } from '../../data/profile.ts'
 import { useSettings } from '../../context/settings.tsx'
+import Icon from '../ui/Icon.tsx'
 
 export default function Case() {
   const { t } = useSettings()
@@ -23,6 +24,23 @@ export default function Case() {
       <ol>
         {featured.insights.map((x, i) => <li key={i}><strong>{t(x.title)}.</strong> {t(x.text)}</li>)}
       </ol>
+      {/* Designbesluten fälls ut på begäran, likt AI-tjänsternas tankeblock (#2) */}
+      <details className="reasoning">
+        <summary>{t('Visa hur jag tänkte', 'Show my reasoning')}<Icon name="chevron" size={16} /></summary>
+        {featured.reasoning.map((r) => (
+          <section key={t(r.title)} className="reasoning-item">
+            <h4>{t(r.title)}</h4>
+            <dl>
+              <dt>{t('Problemet', 'The problem')}</dt>
+              <dd>{t(r.problem)}</dd>
+              <dt>{t('Det jag valde bort', 'What I ruled out')}</dt>
+              <dd>{t(r.rejected)}</dd>
+              <dt>{t('Varför', 'Why')}</dt>
+              <dd>{t(r.why)}</dd>
+            </dl>
+          </section>
+        ))}
+      </details>
       <p>
         <strong>{t('Tekniker:', 'Tech:')}</strong>{' '}
         {featured.tags.map((tag, i) => (
