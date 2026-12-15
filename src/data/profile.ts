@@ -288,7 +288,7 @@ export const story = {
 export const languages = { sv: 'svenska (modersmål), engelska (goda kunskaper)', en: 'Swedish (native), English (proficient)' }
 
 // Kompetenserna med bevis (#171): varje rad visar var jag har använt dem.
-// proof är projektets slug, eller 'portfolio' för koden till den här sidan
+// proof är projektens slug
 export const skillGroups: { title: Bilingual; rows: { skills: Text[]; proof: string[] }[] }[] = [
   {
     title: { sv: 'UX & design', en: 'UX & design' },
@@ -312,17 +312,19 @@ export const skillGroups: { title: Bilingual; rows: { skills: Text[]; proof: str
       { skills: ['React'], proof: ['ai-for-alla', 'ai-labbet', 'todoapp', 'portfolio'] },
       { skills: ['TypeScript'], proof: ['ai-for-alla', 'ai-labbet', 'portfolio'] },
       { skills: [{ sv: 'API-integration', en: 'API integration' }], proof: ['ai-labbet'] },
-      { skills: ['HTML', 'CSS'], proof: ['first-portfolio', 'todoapp', 'portfolio'] },
-      { skills: ['JavaScript'], proof: ['todoapp'] },
+      { skills: ['HTML', 'CSS'], proof: ['ai-for-alla', 'ai-labbet', 'first-portfolio', 'todoapp', 'portfolio'] },
+      { skills: ['JavaScript'], proof: ['ai-for-alla', 'ai-labbet', 'todoapp'] },
       { skills: [{ sv: 'Responsiv design', en: 'Responsive design' }], proof: ['first-portfolio', 'todoapp', 'portfolio'] },
-      { skills: ['Vite'], proof: ['portfolio'] },
+      { skills: ['Vite'], proof: ['ai-for-alla', 'ai-labbet', 'portfolio'] },
     ],
   },
   {
     title: { sv: 'Verktyg & AI', en: 'Tools & AI' },
     rows: [
-      { skills: ['Figma'], proof: ['stalltid', 'buildboard'] },
-      { skills: ['Git', 'GitHub', 'Claude Code'], proof: ['portfolio'] },
+      { skills: ['Figma'], proof: ['ai-labbet', 'stalltid', 'buildboard'] },
+      { skills: ['Git'], proof: ['ai-labbet', 'portfolio'] },
+      { skills: ['GitLab'], proof: ['ai-labbet'] },
+      { skills: ['GitHub', 'Claude Code'], proof: ['portfolio'] },
     ],
   },
   {
@@ -341,7 +343,7 @@ export const otherSkills: Text[] = [
   { sv: 'Designsystem', en: 'Design systems' }, { sv: 'Skärmläsartester', en: 'Screen reader testing' },
   { sv: 'DOS-lagen', en: 'DOS Act (Swedish web accessibility law)' },
   'React Native', 'Tailwind', 'Node.js', { sv: 'Python (grund)', en: 'Python (basic)' },
-  'Figma Make', 'VS Code', 'GitLab', 'Copilot', 'ChatGPT',
+  'Figma Make', 'VS Code', 'Copilot', 'ChatGPT',
   { sv: 'Agilt arbete', en: 'Agile methods' }, { sv: 'Kravställning', en: 'Requirements specification' },
   { sv: 'Tvärfunktionellt samarbete', en: 'Cross-functional collaboration' },
 ]
