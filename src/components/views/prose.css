@@ -89,3 +89,6 @@
 /* Vid utskrift döljs CV-raden i kontakttabellen; då är raden före den sista */
 @media print { .prose tbody tr:has(+ tr.no-print:last-child) > * { border-bottom: 0; } }
 .nowrap { white-space: nowrap; }
+
+/* Sagt om My (#216): citaten som lista, så att skärmläsare säger hur många de är */
+.prose .quotes { list-style: none; padding: 0; }
