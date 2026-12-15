@@ -1,5 +1,7 @@
 /* ---------- Mobil: luftigare appkänsla (#80) ---------- */
 .tabbar { display: none; }
+/* Den korta presentationen finns bara på mobil */
+.intro-short { display: none; }
 @media (max-width: 600px) {
   html { scroll-padding-top: calc(80px + env(safe-area-inset-top)); }
 
@@ -36,6 +38,8 @@
   }
   .prompt-card svg { margin: 0; }
   .prompt-blurb { display: none; }
+  .intro-long { display: none; }
+  .intro-short { display: inline; }
 
   /* Toppraden glider undan vid scroll nedåt och kommer tillbaka uppåt (#115); flikraden gör
      detsamma i blocket nedan. De visas alltid när fokus ligger i dem. Statusfältet på iPhone täcks hela tiden. */
@@ -88,12 +92,4 @@
 /* Lågt fönster: skrivfältet får inte växa över svaret när man skriver långt */
 @media (max-height: 500px) {
   .composer textarea { max-height: 20dvh; }
-}
-
-
-/* Den korta presentationen finns bara på mobil */
-.intro-short { display: none; }
-@media (max-width: 600px) {
-  .intro-long { display: none; }
-  .intro-short { display: inline; }
 }
