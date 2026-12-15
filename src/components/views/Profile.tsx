@@ -16,10 +16,10 @@ export default function ProfileView() {
       <ul>
         {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
       </ul>
-      <h3>{t('Sagt om My', 'Said about My')}</h3>
-      {/* Ett samlat block, varje citat i eget stycke med egna citattecken (#221) */}
-      <blockquote className="said-about">
-        {saidAbout.map((q, i) => <p key={i}>{t('”', '“')}{t(q)}”</p>)}
+      <h3>{t('Sagt om mig', 'Said about me')}</h3>
+      {/* Ett samlat citat i flytande text, med svenska eller engelska citattecken (#221) */}
+      <blockquote>
+        <p>{t('”', '“')}{t(saidAbout)}”</p>
       </blockquote>
       <h3>{t('Fun fact', 'Fun fact')}</h3>
       <ul>

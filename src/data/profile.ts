@@ -33,15 +33,12 @@ export const funFacts = [
   { sv: 'Jag har varit tävlande och hästskötare i svenska sportkörningslandslaget, bland annat på VM 2023.', en: 'I have been a competitor and horse handler with the Swedish carriage driving team, including at the 2023 World Championships.' },
 ]
 
-// Sagt om My (#216): ett urval ur citaten My lämnat, med samtycke från de som sagt dem
-export const saidAbout = [
-  { sv: 'Hon är en person som inte bara ser vad som behöver göras, utan också ser till att det blir gjort.', en: 'She is someone who doesn’t just see what needs to be done, but also makes sure it gets done.' },
-  { sv: 'Hon har en ovanlig kombination av teknisk förståelse, känsla för design och genuint intresse för människan bakom tekniken.', en: 'She has an unusual combination of technical understanding, a feel for design and a genuine interest in the human behind the technology.' },
-  { sv: 'Hon har en förmåga att göra det komplexa begripligt och det svåra användbart.', en: 'She has a way of making the complex understandable and the difficult usable.' },
-  { sv: 'Hon har ett särskilt öga för detaljer som andra lätt missar, inte minst när det gäller tillgänglighet och användbarhet.', en: 'She has a particular eye for details that others can easily miss, not least when it comes to accessibility and usability.' },
-  { sv: 'Hon är nyfiken nog att ifrågasätta, modig nog att testa och målmedveten nog att slutföra.', en: 'She is curious enough to question, brave enough to try and determined enough to see things through.' },
-  { sv: 'Ge henne ett problem och hon kommer tillbaka med ett förslag på en lösning.', en: 'Give her a problem and she’ll come back with a suggested solution.' },
-]
+// Sagt om mig (#216, #221): det som andra har sagt om mig, med deras samtycke, samlat i
+// flytande text. Citattecknen sätts i Profile.tsx
+export const saidAbout = {
+  sv: 'My ser inte bara vad som behöver göras, utan ser också till att det blir gjort. Hon väntar inte på färdiga instruktioner, utan tar initiativ och driver arbetet framåt – självgående, utan att tappa förmågan att samarbeta. Hon har en ovanlig kombination av teknisk förståelse, känsla för design och ett genuint intresse för människan bakom tekniken, och hon nöjer sig inte med att designa en lösning – hon har kunskapen och drivkraften att bygga den också. Hon har en förmåga att göra det komplexa begripligt och det svåra användbart, och inte minst när det gäller tillgänglighet och användbarhet har hon ett särskilt öga för detaljer som andra lätt missar. Hon är nyfiken nog att ifrågasätta, modig nog att testa och målmedveten nog att slutföra. Ge henne ett problem, så kommer hon tillbaka med ett förslag på en lösning.',
+  en: 'My doesn’t just see what needs to be done, but also makes sure it gets done. She doesn’t wait for ready-made instructions; she takes the initiative and drives the work forward – self-directed, without losing the ability to collaborate. She has an unusual combination of technical understanding, a feel for design and a genuine interest in the human behind the technology, and she isn’t content with designing a solution – she has the knowledge and drive to build it too. She has a way of making the complex understandable and the difficult usable, and not least when it comes to accessibility and usability, she has a particular eye for details that others can easily miss. She is curious enough to question, brave enough to try and determined enough to see things through. Give her a problem and she’ll come back with a suggested solution.',
+}
 
 export const principles = [
   {
