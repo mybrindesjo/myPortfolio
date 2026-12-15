@@ -17,7 +17,7 @@
   display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.6rem; border-radius: var(--r-sm); cursor: pointer;
   font-size: 0.93rem;
 }
-.palette-option > svg { flex: none; color: var(--muted); }
+.palette-option > svg { color: var(--muted); }
 .palette-option[aria-selected='true'] { background: var(--accent-soft); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
 .palette-option[aria-selected='true'] > svg { color: var(--accent); }
 .palette-option[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }

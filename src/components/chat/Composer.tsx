@@ -158,7 +158,6 @@ export default function Composer({ inputRef }: { inputRef: RefObject<HTMLTextAre
             onChange={(e) => { if (e.target.files?.length) addFiles(e.target.files); e.target.value = '' }}
           />
           <span className="sr-only" role="status">{note}</span>
-          <span className="spacer" />
           {Recognition && (
             <button type="button" className="icon-action" onClick={toggleMic} aria-pressed={listening} data-tip={listening ? t('Sluta lyssna', 'Stop listening') : t('Röstinmatning (webbläsarens taligenkänning)', 'Voice input (the browser’s speech recognition)')}>
               <Icon name="mic" />
