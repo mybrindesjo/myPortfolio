@@ -105,5 +105,5 @@
 /* Vid utskrift syns resonemanget alltid, utan knappen */
 @media print { .reasoning summary { display: none; } .reasoning::details-content { content-visibility: visible; } }
 
-/* Sagt om My (#216): citaten som lista, så att skärmläsare säger hur många de är */
-.prose .quotes { list-style: none; padding: 0; }
+/* Sagt om My (#221): ett samlat block, luft mellan citaten */
+.prose .said-about p + p { margin-top: var(--s-2); }

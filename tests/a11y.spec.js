@@ -1903,12 +1903,14 @@ test('caset visar hur jag tänkte i ett block som fälls ut och in med tangentbo
   await expect(block).not.toHaveAttribute('open', '')
 })
 
-test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async ({ page }) => {
+test('Vem är du? visar citaten under Sagt om My i ett block på båda språken (#216, #221)', async ({ page }) => {
   await ask(page, 'Vem är du?')
   const answer = page.locator('.bot-body').last()
   await expect(answer.getByRole('heading', { name: 'Sagt om My' })).toBeVisible()
-  await expect(answer.locator('blockquote')).toHaveCount(6)
-  await expect(answer.locator('blockquote').first()).toContainText('ser till att det blir gjort')
+  // Ett samlat block med sex citat (#221)
+  await expect(answer.locator('blockquote')).toHaveCount(1)
+  await expect(answer.locator('blockquote p')).toHaveCount(6)
+  await expect(answer.locator('blockquote p').first()).toContainText('ser till att det blir gjort')
   await audit(page, 'Sagt om My')
   await page.evaluate(() => localStorage.setItem('language', 'en'))
   await page.reload()
