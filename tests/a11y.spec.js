@@ -1917,3 +1917,14 @@ test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async
   await expect(en.getByRole('heading', { name: 'Said about My' })).toBeVisible()
   await expect(en.locator('blockquote').first()).toContainText('“She is someone who doesn’t just see')
 })
+
+test('översikten fyller sidans bredd vid utskrift i liggande format (#219)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'utskriftens bredd beror inte på enheten')
+  // Liggande A4 ger en sida bredare än 900 px, där rutnätet annars har sidopanelens kolumn kvar
+  await page.setViewportSize({ width: 1100, height: 780 })
+  await page.goto('/#/oversikt')
+  await page.emulateMedia({ media: 'print' })
+  const main = await page.locator('main').boundingBox()
+  expect(main.width).toBeGreaterThan(1000)
+  await page.emulateMedia({ media: 'screen' })
+})
