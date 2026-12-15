@@ -9,12 +9,10 @@
   display: inline-flex; align-items: center; gap: 0.3rem; min-height: 24px; padding: 0; border-radius: 4px;
   background: none; color: var(--muted); font: inherit; text-decoration: none; text-underline-offset: 3px;
 }
-.source svg { flex: none; }
 /* Klickbara källor har en diskret understrykning hela tiden (syns även utan hover, t.ex. på pekskärm) */
 a.source, button.source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 a.source:hover, button.source:hover:not(:disabled), .source:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
-button.source:disabled { text-decoration: none; }
-button.source:disabled { opacity: 0.6; cursor: default; }
+button.source:disabled { opacity: 0.6; cursor: default; text-decoration: none; }
 @media (forced-colors: active) {
   a.source, button.source { text-decoration-color: currentColor; }
   button.source:disabled { color: GrayText; }

@@ -104,4 +104,6 @@
 .reasoning dd { margin: 0; }
 /* Vid utskrift syns resonemanget alltid, utan knappen */
 @media print { .reasoning summary { display: none; } .reasoning::details-content { content-visibility: visible; } }
-@media (prefers-reduced-motion: reduce) { .reasoning summary svg { transition: none; } }
+
+/* Sagt om My (#216): citaten som lista, så att skärmläsare säger hur många de är */
+.prose .quotes { list-style: none; padding: 0; }
