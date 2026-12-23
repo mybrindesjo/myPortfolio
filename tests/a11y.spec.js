@@ -1917,3 +1917,15 @@ test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async
   await expect(en.getByRole('heading', { name: 'Said about My' })).toBeVisible()
   await expect(en.locator('blockquote').first()).toContainText('“She is someone who doesn’t just see')
 })
+
+test('besöksstatistiken skickar inget från localhost och syns inte på sidan (#222)', async ({ page }) => {
+  const anrop = []
+  page.on('request', (r) => {
+    if (/goatcounter|gc\.zgo\.at/.test(r.url())) anrop.push(r.url())
+  })
+  await page.goto('/')
+  await page.goto('/#/oversikt')
+  await page.waitForLoadState('networkidle')
+  expect(anrop).toEqual([])
+  await expect(page.locator('script[data-goatcounter]')).toHaveCount(0)
+})
