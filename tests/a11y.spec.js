@@ -1903,19 +1903,20 @@ test('caset visar hur jag tänkte i ett block som fälls ut och in med tangentbo
   await expect(block).not.toHaveAttribute('open', '')
 })
 
-test('Vem är du? visar citat under Sagt om My på båda språken (#216)', async ({ page }) => {
+test('Vem är du? visar Sagt om mig som flytande text på båda språken (#216, #221)', async ({ page }) => {
   await ask(page, 'Vem är du?')
   const answer = page.locator('.bot-body').last()
-  await expect(answer.getByRole('heading', { name: 'Sagt om My' })).toBeVisible()
-  await expect(answer.locator('blockquote')).toHaveCount(6)
-  await expect(answer.locator('blockquote').first()).toContainText('ser till att det blir gjort')
-  await audit(page, 'Sagt om My')
+  await expect(answer.getByRole('heading', { name: 'Sagt om mig' })).toBeVisible()
+  // Ett samlat citat i flytande text (#221)
+  await expect(answer.locator('blockquote p')).toHaveCount(1)
+  await expect(answer.locator('blockquote p')).toHaveText(/^”My ser inte bara vad som behöver göras.* förslag på en lösning\.”$/)
+  await audit(page, 'Sagt om mig')
   await page.evaluate(() => localStorage.setItem('language', 'en'))
   await page.reload()
   await ask(page, 'Who are you?')
   const en = page.locator('.bot-body').last()
-  await expect(en.getByRole('heading', { name: 'Said about My' })).toBeVisible()
-  await expect(en.locator('blockquote').first()).toContainText('“She is someone who doesn’t just see')
+  await expect(en.getByRole('heading', { name: 'Said about me' })).toBeVisible()
+  await expect(en.locator('blockquote p')).toHaveText(/^“My doesn’t just see what needs to be done.* suggested solution\.”$/)
 })
 
 test('besöksstatistiken skickar inget från localhost och syns inte på sidan (#222)', async ({ page }) => {

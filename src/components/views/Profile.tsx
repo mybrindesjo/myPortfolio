@@ -16,12 +16,11 @@ export default function ProfileView() {
       <ul>
         {stats.map((s, i) => <li key={i}><strong>{t(s.value)}</strong> – {t(s.label)}</li>)}
       </ul>
-      <h3>{t('Sagt om My', 'Said about My')}</h3>
-      <ul className="quotes">
-        {saidAbout.map((q, i) => (
-          <li key={i}><blockquote><p>{t('”', '“')}{t(q)}”</p></blockquote></li>
-        ))}
-      </ul>
+      <h3>{t('Sagt om mig', 'Said about me')}</h3>
+      {/* Ett samlat citat i flytande text, med svenska eller engelska citattecken (#221) */}
+      <blockquote>
+        <p>{t('”', '“')}{t(saidAbout)}”</p>
+      </blockquote>
       <h3>{t('Fun fact', 'Fun fact')}</h3>
       <ul>
         {funFacts.map((f, i) => <li key={i}>{t(f)}</li>)}
