@@ -42,7 +42,7 @@ export const projects: Project[] = [
       sv: 'Mitt examensarbete på Chas Academy 2026, gjort på sex veckor åt Jordbruksverkets AI-labb. Jag undersökte hur gränssnittet i myndighetens interna AI-assistent Ragnar kan göra AI begriplig, trygg och användbar för medarbetare utan teknisk bakgrund – och byggde förbättringarna själv i React och TypeScript.',
       en: 'My degree project at Chas Academy in 2026, done in six weeks for the Swedish Board of Agriculture’s AI lab. I explored how the interface of the agency’s internal AI assistant Ragnar can make AI understandable, safe and useful for employees without a technical background – and built the improvements myself in React and TypeScript.',
     },
-    tools: [{ sv: 'Expertgranskning', en: 'Expert review' }, 'React', 'TypeScript', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }],
+    tools: [{ sv: 'Expertgranskning', en: 'Expert review' }, 'React', 'TypeScript', 'JavaScript', 'HTML & CSS', 'Vite', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }],
     sections: [
       {
         title: { sv: 'Frågeställningar', en: 'Research questions' },
@@ -129,7 +129,7 @@ export const projects: Project[] = [
       sv: 'Jag har varit på Jordbruksverkets AI-labb i Jönköping (hybrid) sedan november 2025 – först på LIA och med examensarbetet, sedan på ett vikariat. Där ansvarar jag för frontenden i Ragnar, Jordbruksverkets AI-assistent som alla medarbetare har tillgång till. Den lanserades i oktober 2025 och körs på myndighetens egna servrar, så att även känsliga uppgifter kan hanteras säkert.',
       en: 'I have been at the Swedish Board of Agriculture’s AI lab in Jönköping (hybrid) since November 2025 – first as an intern doing my degree project, then in a fixed-term position. There I own the frontend of Ragnar, the agency’s AI assistant, which every employee has access to. It launched in October 2025 and runs on the agency’s own servers, so even sensitive information can be handled securely.',
     },
-    tools: ['React', 'TypeScript', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
+    tools: ['React', 'TypeScript', 'JavaScript', 'HTML & CSS', 'Vite', 'GitLab', 'Figma', 'WCAG', { sv: 'UX för AI', en: 'UX for AI' }, 'API'],
     sections: [
       {
         title: { sv: 'Frontend för Ragnar', en: 'Frontend for Ragnar' },
@@ -161,6 +161,75 @@ export const projects: Project[] = [
             en: 'I contributed to an open-source version of the AI assistant and supervised interns.',
           },
         ],
+      },
+    ],
+  },
+  // Sidan själv som case (#174). Ärligt om vad AI-agenterna gör och vad jag gör
+  {
+    slug: 'portfolio',
+    name: { sv: 'Den här portfolion', en: 'This portfolio' },
+    icon: 'code',
+    type: { sv: 'Eget projekt · Frontend och tillgänglighet', en: 'Personal project · Frontend and accessibility' },
+    context: { sv: 'Eget projekt · mybrindesjo.se', en: 'Personal project · mybrindesjo.se' },
+    summary: {
+      sv: 'Hur den här sidan är byggd: design, teknik, tillgänglighet, kvalitet och mitt arbete med AI-agenter.',
+      en: 'How this site is built: design, technology, accessibility, quality and my work with AI agents.',
+    },
+    intro: {
+      sv: 'Portfolion visar hur jag arbetar med frontend och tillgänglighet. Den ser ut som en chatt med en AI-assistent, eftersom UX för AI är det jag arbetar med, och varje ändring testas automatiskt för tillgänglighet innan den når sidan.',
+      en: 'This portfolio shows how I work with frontend and accessibility. It looks like a chat with an AI assistant, because UX for AI is what I work with, and every change is tested automatically for accessibility before it reaches the site.',
+    },
+    tools: ['React', 'TypeScript', 'Vite', 'Playwright', 'axe', 'Lighthouse', 'GitHub Actions', 'Claude Code'],
+    sections: [
+      {
+        title: { sv: 'Idé och design', en: 'Idea and design' },
+        text: [
+          {
+            sv: 'Sidan ser ut som en chatt med en AI-assistent. Svaren är skrivna i förväg och hämtas i webbläsaren, så inget skickas till en språkmodell. Den som hellre vill skumma kan läsa allt på översikten.',
+            en: 'The site looks like a chat with an AI assistant. The answers are written in advance and loaded in the browser, so nothing is sent to a language model. Anyone who prefers to skim can read everything on the overview.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Teknik', en: 'Technology' },
+        text: [
+          {
+            sv: 'React, TypeScript och Vite, publicerat på GitHub Pages. Allt innehåll finns på svenska och engelska och ligger i egna datafiler, skilt från komponenterna.',
+            en: 'React, TypeScript and Vite, published on GitHub Pages. All content is in Swedish and English and lives in its own data files, separate from the components.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Tillgänglighet', en: 'Accessibility' },
+        text: [
+          {
+            sv: 'Sidan ska klara WCAG 2.2 AA: allt går att använda med tangentbord, fokus syns alltid och sidan fungerar med skärmläsare, i högkontrastläge och utan animationer. Röntgenläget visar strukturen ovanpå gränssnittet.',
+            en: 'The site aims to meet WCAG 2.2 AA: everything works with a keyboard, focus is always visible, and the site works with screen readers, in high contrast mode and with reduced motion. X-ray mode shows the structure on top of the interface.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Kvalitet', en: 'Quality' },
+        text: [
+          {
+            sv: 'Drygt 80 automatiska tester i Playwright körs i dator- och mobilvy, med axe för tillgänglighet. Lighthouse kräver full poäng i tillgänglighet. Testerna körs vid varje pull request, och en ändring slås bara ihop när allt är grönt.',
+            en: 'More than 80 automated Playwright tests run in desktop and mobile views, with axe for accessibility. Lighthouse requires a perfect accessibility score. The tests run on every pull request, and a change is only merged when everything passes.',
+          },
+        ],
+      },
+      {
+        title: { sv: 'Arbetssätt med AI-agenter', en: 'Working with AI agents' },
+        text: [
+          {
+            sv: 'Jag beskriver vad jag vill ha, och Claude Code skriver ett issue med beskrivning och checklista. AI-agenter skriver sedan koden på en egen branch, och andra agenter granskar tillgänglighet och text. Jag bestämmer vad som ska göras, granskar resultatet och godkänner varje pull request – inget når sidan utan mitt godkännande.',
+            en: 'I describe what I want, and Claude Code writes an issue with a description and a checklist. AI agents then write the code on their own branch, and other agents review accessibility and text. I decide what to do, review the result and approve every pull request – nothing reaches the site without my approval.',
+          },
+          {
+            sv: 'Hittills har det blivit över 100 issues och över 90 pull requests.',
+            en: 'So far that adds up to more than 100 issues and more than 90 pull requests.',
+          },
+        ],
+        links: [{ label: { sv: 'Koden på GitHub', en: 'The code on GitHub' }, href: 'https://github.com/mybrindesjo/myPortfolio' }],
       },
     ],
   },
