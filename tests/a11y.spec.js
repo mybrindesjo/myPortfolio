@@ -1959,4 +1959,11 @@ test('anställningen på Jordbruksverket står som avslutad och Just nu är bort
   await expect(main).not.toContainText('Just nu')
   await expect(main).toContainText('nov 2025 – dec 2026')
   await expect(main).not.toContainText('nov 2025 – nu')
+  // Samma på engelska
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await expect(main.getByRole('heading', { level: 2, name: 'Featured case: AI for everyone' })).toBeVisible()
+  await expect(main).not.toContainText('Right now')
+  await expect(main).not.toContainText('present')
+  await expect(main).toContainText('Nov 2025 – Dec 2026')
 })

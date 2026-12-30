@@ -21,7 +21,7 @@ export const topics: Topic[] = [
     id: 'ragnar',
     icon: 'star',
     question: { sv: 'Vad har du gjort på Jordbruksverket?', en: 'What have you done at the Swedish Board of Agriculture?' },
-    keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant', 'nuvarande', 'current'],
+    keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant'],
     answer: {
       sv: 'Mitt största arbete hittills är frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till. Jag gjorde den begriplig och trygg för användare utan teknisk bakgrund – från expertgranskning och Figma till React, TypeScript och en WCAG-åtgärdsplan.',
       en: 'My biggest piece of work so far is the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to. I made it understandable and safe for people without a technical background – from expert review and Figma to React, TypeScript and a WCAG action plan.',
@@ -62,7 +62,7 @@ export const topics: Topic[] = [
     id: 'experience',
     icon: 'briefcase',
     question: { sv: 'Var har du jobbat och studerat?', en: 'Where have you worked and studied?' },
-    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'vocational', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen'],
+    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'vocational', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen', 'nuvarande', 'current'],
     answer: {
       sv: 'Från november 2025 till december 2026 var jag UX/UI-designer och frontendutvecklare på Jordbruksverkets AI-labb. Jag har en YH-examen från Chas Academy med specialisering inom tillgänglighet och läser nu DevSecOps på halvfart.',
       en: 'From November 2025 to December 2026 I was a UX/UI designer and frontend developer at the Swedish Board of Agriculture’s AI lab. I hold a higher vocational degree from Chas Academy specialising in accessibility and am now studying DevSecOps part-time.',

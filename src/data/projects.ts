@@ -148,7 +148,7 @@ export const projects: Project[] = [
         title: { sv: 'Rådgivningsbrev med generativ AI', en: 'Advisory letters with generative AI' },
         text: [
           {
-            sv: 'Jag har byggt en dashboard för en generativ AI-lösning som gör fältkontroller till begripliga rådgivningsbrev.',
+            sv: 'Jag byggde en dashboard för en generativ AI-lösning som gör fältkontroller till begripliga rådgivningsbrev.',
             en: 'I built a dashboard for a generative AI solution that turns field inspections into clear advisory letters.',
           },
         ],
