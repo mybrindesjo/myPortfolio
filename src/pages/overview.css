@@ -2,7 +2,6 @@
 .overview-role { margin-bottom: var(--s-4); font-weight: 600; }
 /* Enkel, tydlig och luftig att skumma (#208) */
 .overview .page-intro { max-width: 62ch; margin-bottom: var(--s-5); font-size: var(--fs-lg); line-height: 1.6; color: var(--text); }
-.overview-now { margin: 0 0 var(--s-5); padding: var(--s-4) var(--s-5); border: 1px solid transparent; border-radius: var(--r); background: var(--accent-soft); font-weight: 600; line-height: 1.5; }
 .overview section { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--line); }
 .overview.prose h2 { margin-bottom: var(--s-4); }
 .overview.prose h3 { margin: var(--s-6) 0 var(--s-3); }
@@ -16,7 +15,6 @@
   /* Rutnätet blir ett vanligt block, annars hamnar innehållet i sidopanelens kolumn i liggande format (#219) */
   .app.is-overview { display: block; }
   .is-overview .earlier summary svg { display: none; }
-  .is-overview .overview-now { padding: 0; }
   .is-overview .sidebar, .is-overview .topbar, .is-overview .tabbar, .is-overview .skip-link,
   .is-overview .backdrop, .is-overview .no-print { display: none !important; }
   .is-overview .app-main, .is-overview main { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; }

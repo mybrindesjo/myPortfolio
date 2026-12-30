@@ -1947,3 +1947,23 @@ test('översikten fyller sidans bredd vid utskrift i liggande format (#219)', as
     await page.emulateMedia({ media: 'screen' })
   }
 })
+
+test('anställningen på Jordbruksverket står som avslutad och Just nu är borttagen (#230)', async ({ page }) => {
+  await ask(page, 'Vem är du?')
+  const answer = page.locator('.bot-body').last()
+  await expect(answer.getByRole('heading', { name: 'Snabbfakta' })).toBeVisible()
+  await expect(answer).not.toContainText('Just nu')
+  await page.goto('/#/oversikt')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { level: 1, name: 'My Brindesjö' })).toBeVisible()
+  await expect(main).not.toContainText('Just nu')
+  await expect(main).toContainText('nov 2025 – dec 2026')
+  await expect(main).not.toContainText('nov 2025 – nu')
+  // Samma på engelska
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await expect(main.getByRole('heading', { level: 2, name: 'Featured case: AI for everyone' })).toBeVisible()
+  await expect(main).not.toContainText('Right now')
+  await expect(main).not.toContainText('present')
+  await expect(main).toContainText('Nov 2025 – Dec 2026')
+})

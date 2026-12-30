@@ -11,8 +11,8 @@ export const topics: Topic[] = [
     question: { sv: 'Vem är du?', en: 'Who are you?' },
     keywords: ['vem', 'who', 'om dig', 'about', 'presentera dig', 'yourself', 'presentera', 'introduce', 'hej', 'hello'],
     answer: {
-      sv: 'Jag heter My Brindesjö och är UX/UI-designer och frontendutvecklare med specialisering inom digital tillgänglighet (WCAG) och UX för AI. Jag gillar när saker blir enkla – för alla. Just nu ansvarar jag för frontenden i AI-assistenten Ragnar på Jordbruksverkets AI-labb.',
-      en: 'I’m My Brindesjö, a UX/UI designer and frontend developer specialising in digital accessibility (WCAG) and UX for AI. I like it when things get simple – for everyone. Right now I own the frontend of the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab.',
+      sv: 'Jag heter My Brindesjö och är UX/UI-designer och frontendutvecklare med specialisering inom digital tillgänglighet (WCAG) och UX för AI. Jag gillar när saker blir enkla – för alla. På Jordbruksverkets AI-labb ansvarade jag för frontenden i AI-assistenten Ragnar.',
+      en: 'I’m My Brindesjö, a UX/UI designer and frontend developer specialising in digital accessibility (WCAG) and UX for AI. I like it when things get simple – for everyone. At the Swedish Board of Agriculture’s AI lab I owned the frontend of the AI assistant Ragnar.',
     },
     view: 'profile',
     followUps: ['ragnar', 'principles', 'background', 'contact'],
@@ -21,7 +21,7 @@ export const topics: Topic[] = [
     id: 'ragnar',
     icon: 'star',
     question: { sv: 'Vad har du gjort på Jordbruksverket?', en: 'What have you done at the Swedish Board of Agriculture?' },
-    keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant', 'nuvarande', 'current'],
+    keywords: ['ragnar', 'jordbruksverket', 'ai-labb', 'ai lab', 'examensarbete', 'degree project', 'case', 'assistent', 'assistant'],
     answer: {
       sv: 'Mitt största arbete hittills är frontenden i AI-assistenten Ragnar, som hela Jordbruksverket har tillgång till. Jag gjorde den begriplig och trygg för användare utan teknisk bakgrund – från expertgranskning och Figma till React, TypeScript och en WCAG-åtgärdsplan.',
       en: 'My biggest piece of work so far is the frontend of the AI assistant Ragnar, which the whole Swedish Board of Agriculture has access to. I made it understandable and safe for people without a technical background – from expert review and Figma to React, TypeScript and a WCAG action plan.',
@@ -62,10 +62,10 @@ export const topics: Topic[] = [
     id: 'experience',
     icon: 'briefcase',
     question: { sv: 'Var har du jobbat och studerat?', en: 'Where have you worked and studied?' },
-    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'vocational', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen'],
+    keywords: ['erfarenhet', 'experience', 'jobb', 'job', 'jobbat', 'worked', 'utbild', 'educat', 'skola', 'school', 'chas', 'yh', 'examen', 'vocational', 'kurs', 'course', 'devsecops', 'studer', 'stud', 'cv', 'resume', 'skansen', 'nuvarande', 'current'],
     answer: {
-      sv: 'Sedan november 2025 är jag UX/UI-designer och frontendutvecklare på Jordbruksverkets AI-labb. Jag har en YH-examen från Chas Academy med specialisering inom tillgänglighet och läser nu DevSecOps på halvfart.',
-      en: 'I have been a UX/UI designer and frontend developer at the Swedish Board of Agriculture’s AI lab since November 2025. I hold a higher vocational degree from Chas Academy specialising in accessibility and am now studying DevSecOps part-time.',
+      sv: 'Från november 2025 till december 2026 var jag UX/UI-designer och frontendutvecklare på Jordbruksverkets AI-labb. Jag har en YH-examen från Chas Academy med specialisering inom tillgänglighet och läser nu DevSecOps på halvfart.',
+      en: 'From November 2025 to December 2026 I was a UX/UI designer and frontend developer at the Swedish Board of Agriculture’s AI lab. I hold a higher vocational degree from Chas Academy specialising in accessibility and am now studying DevSecOps part-time.',
     },
     view: 'experience',
     images: ['Mood/studiebord.webp'],

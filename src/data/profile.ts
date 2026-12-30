@@ -14,10 +14,6 @@ export const profile = {
     sv: 'Jag designar och bygger digitala tjänster som alla kan använda. Jag är specialiserad på digital tillgänglighet (WCAG) och UX för AI och arbetar hela vägen från användarbehov och Figma till React och TypeScript.',
     en: 'I design and build digital services that everyone can use. I specialise in digital accessibility (WCAG) and UX for AI, and work all the way from user needs and Figma to React and TypeScript.',
   },
-  now: {
-    sv: 'Just nu bygger jag frontenden i AI-assistenten Ragnar på Jordbruksverkets AI-labb.',
-    en: 'Right now I’m building the frontend of the AI assistant Ragnar at the Swedish Board of Agriculture’s AI lab.',
-  },
 }
 
 export const stats = [
@@ -167,7 +163,7 @@ export const work: Entry[] = [
   {
     name: { sv: 'Jordbruksverket, AI-labbet', en: 'Swedish Board of Agriculture, AI lab' },
     role: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
-    date: { sv: 'nov 2025 – nu', en: 'Nov 2025 – present' },
+    date: { sv: 'nov 2025 – dec 2026', en: 'Nov 2025 – Dec 2026' },
     details: {
       sv: 'LIA och examensarbete, därefter vikariat. Jönköping (hybrid). Jag handledde praktikanter och bidrog till en öppen källkodsversion av AI-assistenten.',
       en: 'Internship and degree project, then a fixed-term position. Jönköping (hybrid). I supervised interns and contributed to an open-source version of the AI assistant.',

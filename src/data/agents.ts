@@ -36,11 +36,11 @@ export const agents: Agent[] = [
     },
     starters: ['who', 'match', 'experience', 'contact'],
     lens: {
-      who: { sv: 'Kort sagt: jag kan både designa och bygga, med WCAG och UX för AI som specialitet. Jag är anställd på Jordbruksverkets AI-labb sedan november 2025.', en: 'In short: I can both design and build, specialising in WCAG and UX for AI. I have been employed at the Swedish Board of Agriculture’s AI lab since November 2025.' },
+      who: { sv: 'Kort sagt: jag kan både designa och bygga, med WCAG och UX för AI som specialitet. Från november 2025 till december 2026 arbetade jag på Jordbruksverkets AI-labb.', en: 'In short: I can both design and build, specialising in WCAG and UX for AI. From November 2025 to December 2026 I worked at the Swedish Board of Agriculture’s AI lab.' },
       ragnar: { sv: 'Relevant för er: jag har tagit ett verkligt AI-gränssnitt från analys till kod. Det är i drift och hela Jordbruksverket har tillgång till det.', en: 'Relevant for you: I have taken a real AI interface from analysis to code. It is live and the whole Swedish Board of Agriculture has access to it.' },
-      experience: { sv: 'I korthet: YH-examen 2026, UX/UI-designer och frontendutvecklare sedan november 2025 och DevSecOps på halvfart. Mina tidigare jobb har gett mig vana vid ansvar och högt tempo.', en: 'In brief: higher vocational degree in 2026, UX/UI designer and frontend developer since November 2025, and DevSecOps part-time. My earlier jobs got me used to responsibility and a fast pace.' },
+      experience: { sv: 'I korthet: YH-examen 2026, drygt ett år som UX/UI-designer och frontendutvecklare på Jordbruksverket (nov 2025 – dec 2026) och nu studier i DevSecOps på halvfart. Mina tidigare jobb har gett mig vana vid ansvar och högt tempo.', en: 'In brief: higher vocational degree in 2026, just over a year as a UX/UI designer and frontend developer at the Swedish Board of Agriculture (Nov 2025 – Dec 2026), and now part-time studies in DevSecOps. My earlier jobs got me used to responsibility and a fast pace.' },
       skills: { sv: 'Tips: klistra in er jobbannons i skrivfältet så ser du direkt vilka krav som matchar.', en: 'Tip: paste your job ad into the message field to see right away which requirements match.' },
-      projects: { sv: 'Börja med Ragnar-caset – det är mitt största och mest aktuella arbete.', en: 'Start with the Ragnar case – it is my biggest and most recent work.' },
+      projects: { sv: 'Börja med Ragnar-caset – det är mitt största och senaste arbete.', en: 'Start with the Ragnar case – it is my biggest and most recent work.' },
     },
   },
   {
