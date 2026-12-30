@@ -1933,3 +1933,17 @@ test('besöksstatistiken skickar inget från localhost och syns inte på sidan (
   expect(anrop).toEqual([])
   await expect(page.locator('script[data-goatcounter]')).toHaveCount(0)
 })
+
+test('översikten fyller sidans bredd vid utskrift i liggande format (#219)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Utskriftens bredd beror inte på enheten')
+  // Liggande A4 är ungefär 1123 × 794 px; stående ungefär 794 × 1123
+  for (const size of [{ width: 1123, height: 794 }, { width: 794, height: 1123 }]) {
+    await page.setViewportSize(size)
+    await page.goto('/#/oversikt')
+    await page.emulateMedia({ media: 'print' })
+    const appWidth = await page.locator('.app').evaluate((el) => el.getBoundingClientRect().width)
+    const mainWidth = await page.locator('.app-main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(mainWidth, `Innehållet ska fylla bredden vid ${size.width} px`).toBeGreaterThanOrEqual(appWidth - 1)
+    await page.emulateMedia({ media: 'screen' })
+  }
+})
