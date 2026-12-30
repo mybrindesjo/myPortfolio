@@ -128,7 +128,7 @@ const competences: Competence[] = [
     id: 'public',
     label: { sv: 'Offentlig sektor', en: 'Public sector' },
     keywords: ['offentlig', 'myndighet', 'public sector', 'government', 'kommunal', 'kommunen', 'kommuner', 'regionen', 'region '],
-    evidence: { sv: 'Jag arbetar på en statlig myndighet, Jordbruksverket.', en: 'I work at a government agency, the Swedish Board of Agriculture.' },
+    evidence: { sv: 'Jag har arbetat på en statlig myndighet, Jordbruksverket.', en: 'I have worked at a government agency, the Swedish Board of Agriculture.' },
     link: { topic: 'experience' },
   },
   {
@@ -212,8 +212,8 @@ export const sampleAd: Bilingual = {
 
 // Visas när annonsen verkar kräva flera års erfarenhet – i resultatet och i sammanfattningen
 export const seniorNote: Bilingual = {
-  sv: 'Annonsen verkar efterfråga flera års erfarenhet. Jag tog examen 2026 och har arbetat som UX/UI-designer och frontendutvecklare sedan november 2025.',
-  en: 'The ad seems to ask for several years of experience. I graduated in 2026 and have worked as a UX/UI designer and frontend developer since November 2025.',
+  sv: 'Annonsen verkar efterfråga flera års erfarenhet. Jag tog examen 2026 och arbetade som UX/UI-designer och frontendutvecklare från november 2025 till december 2026.',
+  en: 'The ad seems to ask for several years of experience. I graduated in 2026 and worked as a UX/UI designer and frontend developer from November 2025 to December 2026.',
 }
 
 // Sammanfattning av matchningen som ren text, att kopiera och skicka vidare (#4).
