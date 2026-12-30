@@ -1801,7 +1801,10 @@ test('översikten visar det viktigaste på en sida utan chatten (#168)', async (
   // Från kompetenslistan går fokus tillbaka till länken i samma rad, även om projektet länkas flera gånger (#171)
   const row = page.locator('.overview .skill-list tr', { hasText: 'Dokumentation' })
   await row.getByRole('link', { name: 'Jordbruksverkets AI-labb' }).click()
+  // Vänta tills canvasen är öppen innan Escape, annars hinner den inte lyssna på tangenten (#225)
+  await expect(page.locator('#canvas-title')).toHaveText('Jordbruksverkets AI-labb')
   await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#\/oversikt$/)
   await expect(page.locator('.overview .skill-list tr', { hasText: 'Dokumentation' }).getByRole('link', { name: 'Jordbruksverkets AI-labb' })).toBeFocused()
   // Sidopanelen (desktop) och kommandopaletten leder också hit
   if (!isMobile) {
