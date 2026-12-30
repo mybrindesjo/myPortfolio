@@ -7,8 +7,14 @@ import type { Lang } from '../types.ts'
 export const later = (fn: () => void, delay?: number | null) => (delay == null ? fn() : setTimeout(fn, delay))
 
 // Fokus till skrivfältet. scroll: false (standard) = sidan rullar inte dit.
+// Efter ett sidbyte kan fältet saknas en kort stund, så försök igen i upp till en sekund (#211)
 export function focusComposer(delay?: number | null, { scroll = false } = {}) {
-  later(() => document.getElementById('ask-input')?.focus(scroll ? undefined : { preventScroll: true }), delay)
+  const attempt = (triesLeft: number) => {
+    const input = document.getElementById('ask-input')
+    if (input) input.focus(scroll ? undefined : { preventScroll: true })
+    else if (triesLeft > 0) setTimeout(() => attempt(triesLeft - 1), 50)
+  }
+  later(() => attempt(20), delay)
 }
 
 // Fokus till sidans rubrik, så att skärmläsaren hör var man hamnat
