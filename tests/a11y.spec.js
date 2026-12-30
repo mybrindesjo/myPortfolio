@@ -11,6 +11,25 @@ async function audit(page, name) {
     await down.click()
     await expect(down).toHaveCount(0)
   }
+  // Vänta tills den mjuka scrollningen stannat – annars kan axe mäta en länk som
+  // tillfälligt ligger under inmatningsfältet och rapportera för litet mål
+  // (och tills paneler som glider in är på plats)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+    .map((a) => a.finished.catch(() => {}))))
+  await page.evaluate(() => new Promise((done) => {
+    const pos = () => [window.scrollY, ...[...document.querySelectorAll('*')]
+      .filter((el) => el.scrollHeight > el.clientHeight).map((el) => el.scrollTop)].join()
+    let last = pos(), still = 0
+    const tick = () => {
+      const now = pos()
+      still = now === last ? still + 1 : 0
+      last = now
+      if (still >= 5) done()
+      else requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }))
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()
@@ -900,8 +919,8 @@ test('projekt i canvas', async ({ page }) => {
 test('skolprojekten är märkta på korten och i projektet, på båda språken', async ({ page }) => {
   await ask(page, 'Visa dina projekt')
   const cards = page.locator('.attachment')
-  await expect(cards).toHaveCount(6)
-  // Examensarbetet och jobbet först, sedan de fyra skolprojekten (#125)
+  await expect(cards).toHaveCount(7)
+  // Examensarbetet och jobbet först, sedan portfolion (#174) och de fyra skolprojekten (#125)
   await expect(cards.nth(0).locator('.attachment-context')).toHaveText('Examensarbete · Jordbruksverket')
   await expect(cards.nth(1).locator('.attachment-context')).toHaveText('Arbete · AI-labbet')
   const school = cards.filter({ hasText: 'Skolprojekt' })
@@ -923,7 +942,7 @@ test('skolprojekten är märkta på korten och i projektet, på båda språken',
 test('skolprojekten ligger hopfällda under Tidigare projekt, i svaret och i sidopanelen (#170)', async ({ page, isMobile }) => {
   await ask(page, 'Visa dina projekt')
   const body = page.locator('.bot-body').last()
-  await expect(body.locator('.attachment:visible')).toHaveCount(2)
+  await expect(body.locator('.attachment:visible')).toHaveCount(3)
   const earlier = ['BuildBoard', 'Stalltid', 'Todo App', 'First portfolio']
   await expect(body.locator('.attachment', { hasText: 'Todo App' })).toBeHidden()
   // Rubriken fälls ut med tangentbordet
@@ -931,10 +950,10 @@ test('skolprojekten ligger hopfällda under Tidigare projekt, i svaret och i sid
   await page.keyboard.press('Enter')
   for (const name of earlier) await expect(body.locator('.attachment', { hasText: name })).toBeVisible()
   await audit(page, 'tidigare projekt')
-  // Sidopanelen: Projekt visar de två starkaste, Tidigare projekt är hopfällt tills det fälls ut
+  // Sidopanelen: Projekt visar de tre starkaste, Tidigare projekt är hopfällt tills det fälls ut
   if (!isMobile) {
     const side = page.locator('#sidebar')
-    await expect(side.locator('#side-projects-list a')).toHaveCount(2)
+    await expect(side.locator('#side-projects-list a')).toHaveCount(3)
     const toggle = side.getByRole('button', { name: 'Tidigare projekt', exact: true })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(side.getByRole('link', { name: 'Todo App' })).toBeHidden()
@@ -952,9 +971,9 @@ test('skolprojekten ligger hopfällda under Tidigare projekt, i svaret och i sid
   }
   // Översikten skriver ut alla projekt, även de hopfällda
   await page.goto('/#/oversikt')
-  await expect(page.locator('.overview .attachment:visible')).toHaveCount(2)
+  await expect(page.locator('.overview .attachment:visible')).toHaveCount(3)
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')))
-  await expect(page.locator('.overview .attachment:visible')).toHaveCount(6)
+  await expect(page.locator('.overview .attachment:visible')).toHaveCount(7)
 })
 
 test('varje kompetens visar var den har använts (#171)', async ({ page }) => {
@@ -967,14 +986,26 @@ test('varje kompetens visar var den har använts (#171)', async ({ page }) => {
   for (const row of await rows.all()) expect(await row.getByRole('link').count()).toBeGreaterThan(0)
   const react = table.getByRole('row', { name: /^React / })
   await expect(react.getByRole('link', { name: 'Todo App' })).toHaveAttribute('href', '#/projekt/todoapp')
-  await expect(react.getByRole('link', { name: 'den här sidans kod' })).toHaveAttribute('href', 'https://github.com/mybrindesjo/myPortfolio')
+  await expect(react.getByRole('link', { name: 'Den här portfolion' })).toHaveAttribute('href', '#/projekt/portfolio')
   // Kompetenser utan case samlas för sig, utan länkar
   const more = body.locator('p', { hasText: 'Fler kompetenser i mitt CV' })
   await expect(more).toContainText('React Native')
   await expect(more.getByRole('link')).toHaveCount(0)
+  // Granska tabellen innan projektet öppnas: på mobil täcker panelen chatten (och axe mäter då
+  // länkar som ligger halvt utanför skärmen bakom panelen)
+  await audit(page, 'kompetenser')
   await react.getByRole('link', { name: 'Todo App' }).click()
   await expect(page.locator('#canvas-title')).toHaveText('Todo App')
-  await audit(page, 'kompetenser')
+})
+
+test('portfolion finns som case med arbetssätt och länk till koden (#174)', async ({ page }) => {
+  await page.goto('/#/projekt/portfolio')
+  await expect(page.locator('#canvas-title')).toHaveText('Den här portfolion')
+  for (const name of ['Idé och design', 'Teknik', 'Tillgänglighet', 'Kvalitet', 'Arbetssätt med AI-agenter']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
+  await expect(page.getByRole('link', { name: /Koden på GitHub/ })).toHaveAttribute('href', 'https://github.com/mybrindesjo/myPortfolio')
+  await audit(page, 'portfolion som case')
 })
 
 test('märkningen på projektkorten syns hel på smal skärm på engelska', async ({ page }) => {
@@ -983,7 +1014,7 @@ test('märkningen på projektkorten syns hel på smal skärm på engelska', asyn
   await page.reload()
   await ask(page, 'Show your projects')
   const labels = page.locator('.attachment-context')
-  await expect(labels).toHaveCount(6)
+  await expect(labels).toHaveCount(7)
   await expect(labels.filter({ hasText: 'School project · Chas Academy' })).toHaveCount(4)
   for (const label of await labels.all()) {
     expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)

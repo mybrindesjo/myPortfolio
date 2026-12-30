@@ -26,12 +26,15 @@ export default function ProjectPanel({ slug }: { slug: string }) {
   const close = () => {
     if (from) {
       navigate(from)
-      // Ligger länken under Tidigare projekt fälls rutan ut först, så att fokus kan hamna där (#170)
-      later(() => {
+      // Ligger länken under Tidigare projekt fälls rutan ut först, så att fokus kan hamna där (#170).
+      // Försök igen en kort stund tills översikten hunnit ritas upp
+      const focusLink = (tries: number) => {
         const link = document.querySelector<HTMLElement>(`main ${area} a[href="#/projekt/${slug}"]`)
-        link?.closest('details')?.setAttribute('open', '')
-        link?.focus()
-      }, 50)
+        if (!link) return tries > 0 && later(() => focusLink(tries - 1), 50)
+        link.closest('details')?.setAttribute('open', '')
+        link.focus()
+      }
+      later(() => focusLink(10), 50)
     } else {
       navigate('/')
       focusComposer(0)
@@ -109,6 +112,7 @@ function LinkRow({ links }: { links: ProjectLink[] }) {
       {links.map((l) => (
         <a key={l.href} className="btn" href={l.href} target="_blank" rel="noreferrer">
           {t(l.label)} <Icon name="external" size={14} />
+          <span className="sr-only"> {t('(öppnas i ny flik)', '(opens in a new tab)')}</span>
         </a>
       ))}
     </div>
