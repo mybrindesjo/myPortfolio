@@ -41,7 +41,7 @@ const cv = {
   work: [
     {
       title: { sv: 'UX/UI-designer och frontendutvecklare', en: 'UX/UI designer and frontend developer' },
-      date: { sv: 'nov 2025 – pågående', en: 'Nov 2025 – present' },
+      date: { sv: 'nov 2025 – dec 2026', en: 'Nov 2025 – Dec 2026' },
       where: {
         sv: 'Jordbruksverket, AI-labbet | Jönköping (hybrid) | LIA/examensarbete, därefter vikariat',
         en: 'Swedish Board of Agriculture, AI lab | Jönköping (hybrid) | Internship/degree project, then fixed-term position',
