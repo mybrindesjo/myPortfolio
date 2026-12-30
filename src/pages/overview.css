@@ -13,6 +13,8 @@
 .welcome-overview a { color: var(--accent); text-underline-offset: 3px; }
 
 @media print {
+  /* Rutnätet blir ett block, annars hamnar innehållet i sidopanelens kolumn i liggande format (#219) */
+  .app.is-overview { display: block; }
   .is-overview .earlier summary svg { display: none; }
   .is-overview .overview-now { padding: 0; }
   .is-overview .sidebar, .is-overview .topbar, .is-overview .tabbar, .is-overview .skip-link,
